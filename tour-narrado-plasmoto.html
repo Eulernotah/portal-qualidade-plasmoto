@@ -1218,6 +1218,7 @@
             hideCinemaCard();
             await ensurePage(sc.page || 'portal-qualidade-plasmoto.html');
             if (!isPlaying || myToken !== runToken) return;
+            ensureLightThemeInIframe();
             clickQuick('#btnCloseModal');
             if (sc.id !== 2) clickQuick('#btnExitTvMode');
           }
@@ -1270,8 +1271,17 @@
         }
       }
 
+      function ensureLightThemeInIframe() {
+        try { localStorage.setItem('plasmoto_sgq_theme_v1', 'light'); } catch (e) {}
+        const d = getDoc();
+        if (d && d.documentElement && d.documentElement.classList.contains('dark-theme')) {
+          d.documentElement.classList.remove('dark-theme');
+        }
+      }
+
       function startPlayback() {
         document.getElementById('startOverlay').classList.add('hidden');
+        ensureLightThemeInIframe();
         runToken++;
         isPlaying = true;
         updatePlayUi();

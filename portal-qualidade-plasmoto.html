@@ -530,6 +530,56 @@
     html.dark-theme #viewMoldes thead {
       background-color: #0d1627 !important;
     }
+    /* Garante contraste 100% legível em modais imprimíveis (#printArea) mesmo no Tema Escuro */
+    html.dark-theme #printArea {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+    html.dark-theme #printArea .bg-white,
+    html.dark-theme #printArea .bg-white\/80,
+    html.dark-theme #printArea .bg-white\/90 {
+      background-color: #ffffff !important;
+    }
+    html.dark-theme #printArea .bg-slate-50,
+    html.dark-theme #printArea .bg-slate-50\/70 {
+      background-color: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+    }
+    html.dark-theme #printArea .bg-slate-100 {
+      background-color: #f1f5f9 !important;
+      border-color: #e2e8f0 !important;
+    }
+    html.dark-theme #printArea .bg-blue-50,
+    html.dark-theme #printArea .bg-blue-50\/70 {
+      background-color: #eff6ff !important;
+      border-color: #bfdbfe !important;
+    }
+    html.dark-theme #printArea .bg-emerald-50 {
+      background-color: #ecfdf5 !important;
+      border-color: #a7f3d0 !important;
+    }
+    html.dark-theme #printArea .bg-indigo-50,
+    html.dark-theme #printArea .bg-indigo-50\/70 {
+      background-color: #eef2ff !important;
+      border-color: #c7d2fe !important;
+    }
+    html.dark-theme #printArea .bg-amber-50 {
+      background-color: #fffbeb !important;
+      border-color: #fde68a !important;
+    }
+    html.dark-theme #printArea .bg-slate-900,
+    html.dark-theme #printArea .bg-slate-900 *,
+    html.dark-theme #printArea .bg-indigo-600,
+    html.dark-theme #printArea .bg-blue-600,
+    html.dark-theme #printArea .bg-emerald-600,
+    html.dark-theme #printArea .bg-rose-600 {
+      color: #ffffff !important;
+    }
+    html.dark-theme #printArea input {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
 
   </style>
 </head>
@@ -644,7 +694,7 @@
           <button type="button" data-main-tab="moldes" id="tabBtnMoldes" class="tab-pill flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer">
             <i data-lucide="boxes" class="w-4 h-4"></i>
             <span>Moldes</span>
-            <span id="badgeTabMoldes" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-500/25 text-blue-200">287</span>
+            <span id="badgeTabMoldes" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-600 text-white">287</span>
           </button>
           <button type="button" data-main-tab="rnc" id="tabBtnRnc" class="tab-pill flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer">
             <i data-lucide="shield-alert" class="w-4 h-4"></i>
@@ -2097,7 +2147,7 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <a href="./gestao-moldes-plasmoto.html" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-extrabold transition" title="Abrir o sistema dedicado de Gestão de Moldes &amp; Ferramentaria (OS, Etiquetas e Movimentações)">
+          <a href="https://eulernotah.github.io/portal-qualidade-plasmoto/gestao-moldes-plasmoto.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-extrabold transition" title="Abrir o sistema dedicado de Gestão de Moldes &amp; Ferramentaria (OS, Etiquetas e Movimentações)">
             <i data-lucide="external-link" class="w-3.5 h-3.5 text-indigo-600"></i>
             <span>Ferramentaria Completa</span>
           </a>
