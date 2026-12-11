@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vídeo Narrado Cinematográfico — Portal Qualidade Plasmoto &amp; Moldes</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #060b16;
+      color: #f8fafc;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    /* Cinematic Camera Rig (iframe + FX overlay zoom together in exact pixel lock!) */
+    #cameraRig {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-origin: 50% 50%;
+      transform: scale(1);
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform-origin 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    #fxLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      overflow: hidden;
+    }
+
+    /* Highlight ring around active target */
+    #fxRing {
+      position: absolute;
+      border-radius: 14px;
+      border: 3px solid #38bdf8;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28), 0 0 28px rgba(37, 99, 235, 0.55);
+      opacity: 0;
+      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), top 0.45s cubic-bezier(0.22, 1, 0.36, 1), width 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, border-color 0.3s ease;
+    }
+    #fxRing.tone-emerald { border-color: #10b981; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.30), 0 0 28px rgba(16, 185, 129, 0.55); }
+    #fxRing.tone-rose    { border-color: #f43f5e; box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.35), 0 0 30px rgba(244, 63, 94, 0.65); }
+    #fxRing.tone-amber   { border-color: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35), 0 0 28px rgba(245, 158, 11, 0.55); }
+
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+    }
+    #fxRing.active { animation: ringPulse 1.6s ease-in-out infinite; }
+
+    /* Animated curved SVG arrow */
+    #fxArrowSvg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    #fxArrowPath {
+      fill: none;
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+      transition: opacity 0.25s ease;
+    }
+
+    /* Callout badge attached to arrow */
+    #fxCallout {
+      position: absolute;
+      max-width: 280px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #ffffff;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      border: 1.5px solid #60a5fa;
+      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.55);
+      opacity: 0;
+      transform: translateY(6px) scale(0.95);
+      transition: opacity 0.32s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), left 0.45s cubic-bezier(0.22, 1, 0.36, 1), top 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: normal;
+    }
+    #fxCallout.show { opacity: 1; transform: translateY(0) scale(1); }
+    #fxCallout.tone-emerald { background: linear-gradient(135deg, #064e3b 0%, #059669 100%); border-color: #6ee7b7; }
+    #fxCallout.tone-rose    { background: linear-gradient(135deg, #881337 0%, #e11d48 100%); border-color: #fda4af; }
+    #fxCallout.tone-amber   { background: linear-gradient(135deg, #78350f 0%, #d97706 100%); border-color: #fde68a; }
+
+    /* Virtual Mouse Cursor */
+    #fxCursor {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 26px;
+      height: 26px;
+      opacity: 0;
+      transform: translate(-3px, -2px);
+      transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1), top 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+      z-index: 18;
+    }
+
+    /* Click Ripple */
+    @keyframes clickRipple {
+      0%   { width: 10px; height: 10px; opacity: 0.95; border-width: 3px; }
+      100% { width: 58px; height: 58px; opacity: 0; border-width: 1px; }
+    }
+    .fx-ripple {
+      position: absolute;
+      border-radius: 9999px;
+      border: 3px solid #38bdf8;
+      transform: translate(-50%, -50%);
+      animation: clickRipple 0.65s ease-out forwards;
+      pointer-events: none;
+      z-index: 17;
+    }
+
+    /* Cinematic Subtitle Bar */
+    .subtitle-box {
+      background: rgba(9, 15, 29, 0.90);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(59, 130, 246, 0.38);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.58);
+    }
+    .scene-pill { transition: all 0.16s ease; }
+    .scene-pill.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35);
+    }
+    @keyframes recBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+    .rec-dot { animation: recBlink 1s infinite; }
+
+    /* ===== CINEMA INTRO & OUTRO ANIMATIONS ===== */
+    .cinema-backdrop {
+      background:
+        radial-gradient(circle at 28% 22%, rgba(37, 99, 235, 0.32) 0%, transparent 50%),
+        radial-gradient(circle at 75% 78%, rgba(16, 185, 129, 0.24) 0%, transparent 50%),
+        linear-gradient(145deg, #030712 0%, #0b152c 52%, #071326 100%);
+    }
+    .cinema-grid {
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 46px 46px;
+    }
+    @keyframes logoReveal {
+      0%   { opacity: 0; transform: scale(0.76) translateY(18px); filter: blur(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+    }
+    @keyframes haloPulse {
+      0%, 100% { box-shadow: 0 0 45px rgba(37, 99, 235, 0.48), 0 0 95px rgba(16, 185, 129, 0.25); }
+      50%      { box-shadow: 0 0 65px rgba(56, 189, 248, 0.68), 0 0 120px rgba(16, 185, 129, 0.42); }
+    }
+    @keyframes riseFade {
+      0%   { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes barFill {
+      0%   { width: 0%; }
+      100% { width: 100%; }
+    }
+    .anim-logo-in { animation: logoReveal 1.0s cubic-bezier(0.22, 1, 0.36, 1) forwards, haloPulse 3.2s ease-in-out 1.0s infinite; }
+    .anim-rise-1  { opacity: 0; animation: riseFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards; }
+    .anim-rise-2  { opacity: 0; animation: riseFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.60s forwards; }
+    .anim-rise-3  { opacity: 0; animation: riseFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards; }
+    .anim-rise-4  { opacity: 0; animation: riseFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.10s forwards; }
+    .anim-bar     { animation: barFill 7.5s linear forwards; }
+
+    /* Clean Recording Mode hides player chrome so exported MP4 is 100% clean! */
+    body.recording-clean #topPlayerHeader,
+    body.recording-clean #bottomChapterBar {
+      display: none !important;
+    }
+    #cleanRecStopPill {
+      opacity: 0.14;
+      transition: opacity 0.25s ease;
+    }
+    #cleanRecStopPill:hover { opacity: 1; }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col select-none">
+
+  <!-- TOP PLAYER BAR -->
+  <header id="topPlayerHeader" class="shrink-0 bg-slate-950/95 border-b border-slate-800 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-30">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shrink-0 shadow">
+        <i data-lucide="clapperboard" class="w-4 h-4 text-white"></i>
+      </span>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-xs sm:text-sm font-black tracking-tight text-white truncate">Vídeo Narrado — Portal Plasmoto</h1>
+          <span id="sceneBadgeTop" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-500/20 text-blue-300 border border-blue-400/30">Cena 1 / 14</span>
+          <span id="voiceQualityBadge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">Verificando voz...</span>
+        </div>
+        <p id="sceneTitleTop" class="text-[11px] text-slate-400 truncate">Zoom dinâmico, setas animadas e narração natural em Português</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      <button id="btnPrev" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer" title="Cena anterior">⏮</button>
+      <button id="btnPlayPause" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow cursor-pointer">
+        <i data-lucide="play" id="playIcon" class="w-3.5 h-3.5"></i>
+        <span id="playLabel">Iniciar Vídeo</span>
+      </button>
+      <button id="btnNext" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer" title="Próxima cena">⏭</button>
+
+      <button id="btnToggleFx" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-600/25 hover:bg-blue-600/40 border border-blue-400/40 text-[11px] font-extrabold text-blue-200 cursor-pointer" title="Ativar/Desativar Zoom e Setas Animadas">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        <span id="fxToggleLabel" class="hidden md:inline">Zoom + Setas: ON</span>
+      </button>
+
+      <button id="btnVoiceStudio" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200 cursor-pointer" title="Escolher voz Neural ou gravar sua própria voz">
+        <i data-lucide="mic" class="w-3.5 h-3.5 text-amber-300"></i>
+        <span class="hidden lg:inline">Estúdio Voz</span>
+      </button>
+
+      <select id="selRate" title="Ritmo da narração" class="bg-slate-900 border border-slate-700 text-slate-200 text-[11px] font-bold rounded-xl px-2 py-1.5 outline-none">
+        <option value="0.95">0.95x</option>
+        <option value="1.0" selected>1.0x Natural</option>
+        <option value="1.1">1.1x</option>
+        <option value="1.2">1.2x</option>
+      </select>
+
+      <button id="btnMute" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer" title="Ativar/Silenciar Narração">
+        <i data-lucide="volume-2" id="muteIcon" class="w-3.5 h-3.5"></i>
+      </button>
+
+      <button id="btnRecord" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-xs font-extrabold text-white cursor-pointer" title="Gravar apresentação limpa em arquivo de vídeo (.mp4)">
+        <span id="recDot" class="w-2 h-2 rounded-full bg-white hidden rec-dot"></span>
+        <span id="recLabel">Gravar MP4</span>
+      </button>
+
+      <button id="btnFullscreen" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer" title="Tela cheia">
+        <i data-lucide="maximize" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- LIVE STAGE WITH CAMERA RIG (ZOOM + ARROWS + CURSOR) -->
+  <main class="relative flex-1 bg-slate-950 overflow-hidden">
+    <div id="cameraRig">
+      <iframe id="stageFrame" src="./portal-qualidade-plasmoto.html" class="w-full h-full border-0 bg-white"></iframe>
+
+      <!-- FX OVERLAY (Moves & Zooms in exact sync with iframe!) -->
+      <div id="fxLayer">
+        <div id="fxRing"></div>
+        <svg id="fxArrowSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <defs>
+            <marker id="arrowHeadBlue" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+              <polygon points="0 0, 9 3.5, 0 7" fill="#38bdf8" />
+            </marker>
+            <marker id="arrowHeadEmerald" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+              <polygon points="0 0, 9 3.5, 0 7" fill="#10b981" />
+            </marker>
+            <marker id="arrowHeadRose" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+              <polygon points="0 0, 9 3.5, 0 7" fill="#f43f5e" />
+            </marker>
+            <marker id="arrowHeadAmber" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+              <polygon points="0 0, 9 3.5, 0 7" fill="#f59e0b" />
+            </marker>
+          </defs>
+          <path id="fxArrowPath" d="" opacity="0" />
+        </svg>
+        <div id="fxCallout"></div>
+        <!-- Glowing Virtual Cursor -->
+        <svg id="fxCursor" viewBox="0 0 28 28" fill="none">
+          <path d="M4 2L23 13.2L14.3 15.4L10.2 24L4 2Z" fill="#ffffff" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- START OVERLAY -->
+    <div id="startOverlay" class="absolute inset-0 cinema-backdrop flex items-center justify-center p-4 z-20">
+      <div class="max-w-2xl w-full bg-slate-900/90 border border-slate-700/80 rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-2xl backdrop-blur-md">
+        <div class="w-24 h-24 mx-auto rounded-full overflow-hidden bg-white ring-4 ring-blue-500/40 shadow-2xl">
+          <img src="./logo-plasmoto-intro.jpg" alt="Plasmoto" class="w-full h-full object-cover scale-[1.04]" />
+        </div>
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Projeto Industrial • Indústria 4.0</span>
+          <h2 class="mt-2 text-xl sm:text-2xl font-black text-white">Apresentação Oficial — Portal Qualidade Plasmoto</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Vídeo completo com <strong>abertura institucional da Plasmoto</strong>, <strong>14 cenas operacionais</strong> com zoom suave, setas curvas animadas, narração natural em Português e <strong>exportação limpa em MP4</strong>.
+        </p>
+        <div id="overlayVoiceTip" class="p-3 rounded-2xl bg-blue-950/60 border border-blue-500/30 text-xs text-blue-200 text-left flex items-start gap-2.5">
+          <i data-lucide="sparkles" class="w-4 h-4 text-sky-400 shrink-0 mt-0.5"></i>
+          <span id="overlayVoiceTipText">Verificando vozes Neurais PT-BR disponíveis no navegador...</span>
+        </div>
+        <div class="pt-1 flex flex-wrap items-center justify-center gap-3">
+          <button id="btnOverlayStart" type="button" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold shadow-lg inline-flex items-center gap-2 cursor-pointer transition">
+            <i data-lucide="play-circle" class="w-5 h-5"></i>
+            <span>Assistir Apresentação</span>
+          </button>
+          <button id="btnOverlayRecStart" type="button" class="px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-extrabold shadow-lg inline-flex items-center gap-2 cursor-pointer transition">
+            <i data-lucide="video" class="w-4 h-4"></i>
+            <span id="overlayRecBtnLabel">Gravar Vídeo (.mp4) + Iniciar</span>
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-400">Ao clicar em Gravar, escolha <strong>"Esta guia"</strong> e marque <strong>"Compartilhar áudio da guia"</strong>. As barras do player somem automaticamente para gerar um vídeo limpo!</p>
+      </div>
+    </div>
+
+    <!-- CINEMATIC INTRO / OUTRO OVERLAY (COM LOGO PLASMOTO) -->
+    <div id="cinemaCardOverlay" class="hidden absolute inset-0 z-25 cinema-backdrop flex items-center justify-center p-6 overflow-hidden">
+      <div class="cinema-grid absolute inset-0 opacity-60"></div>
+      <div id="cinemaCardInner" class="relative z-10 max-w-3xl w-full text-center space-y-5"></div>
+    </div>
+
+    <!-- SUBTLE FLOATING STOP BUTTON DURING CLEAN RECORDING (HOVER TOP-RIGHT OR ESC) -->
+    <button id="cleanRecStopPill" type="button" class="hidden fixed top-3 right-3 z-40 px-3 py-1.5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold shadow-lg inline-flex items-center gap-1.5 cursor-pointer" title="Parar gravação e salvar vídeo (ou pressione ESC)">
+      <span class="w-2 h-2 rounded-full bg-white rec-dot"></span>
+      <span>Parar &amp; Salvar Vídeo (ESC)</span>
+    </button>
+
+    <!-- CINEMATIC SUBTITLE BAR -->
+    <div id="subtitleWrap" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 w-[94%] max-w-4xl z-20 pointer-events-none">
+      <div class="subtitle-box rounded-2xl px-4 sm:px-5 py-2.5 space-y-1">
+        <div class="flex items-center justify-between gap-2 text-[11px]">
+          <span id="subChapter" class="font-extrabold uppercase tracking-wider text-sky-400">Cena 1 • Visão Geral</span>
+          <span id="subProfile" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 font-bold text-[10px]">Perfil: Público / Gestão</span>
+        </div>
+        <p id="subText" class="text-xs sm:text-sm font-semibold text-white leading-relaxed"></p>
+      </div>
+    </div>
+  </main>
+
+  <!-- VOICE STUDIO MODAL -->
+  <div id="voiceModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-xl w-full p-5 sm:p-6 space-y-4 shadow-2xl text-slate-100">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-extrabold flex items-center gap-2"><i data-lucide="mic" class="w-4 h-4 text-amber-400"></i> Estúdio de Narração Natural</h3>
+        <button id="btnCloseVoiceModal" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center cursor-pointer">×</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">1. Voz do Navegador (Recomendado: Microsoft Edge Online Natural)</label>
+          <select id="selVoice" class="w-full bg-slate-950 border border-slate-700 text-slate-100 text-xs font-semibold rounded-xl px-3 py-2 outline-none"></select>
+          <div class="mt-2 flex items-center justify-between gap-2">
+            <span id="voiceQualityDesc" class="text-[11px] text-slate-400"></span>
+            <button id="btnTestVoice" type="button" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer shrink-0">Testar Voz 🔊</button>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2">
+          <p class="font-extrabold text-amber-300">2. Voz Ultra-Realista (Opcional — OpenAI / ElevenLabs)</p>
+          <p class="text-[11px] text-slate-400">Se você quiser narração de estúdio profissional (locutor humano), cole uma chave da <strong>OpenAI</strong> (modelo <code>tts-1</code> voz <code>nova</code>/<code>onyx</code>) ou abra via <strong>abrir-tour-narrado.bat</strong> no Microsoft Edge (que já usa a voz Neural <strong>Francisca Online</strong> gratuita!).</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="inpOpenAiKey" type="password" placeholder="sk-... (opcional, só local)" class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white outline-none" />
+            <select id="selOpenAiVoice" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white outline-none">
+              <option value="nova">Nova (Feminina)</option>
+              <option value="onyx">Onyx (Masculina)</option>
+              <option value="shimmer">Shimmer (Suave)</option>
+              <option value="alloy">Alloy (Neutra)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2">
+          <p class="font-extrabold text-emerald-300">3. Gravar Sua Própria Voz por Cena (100% Humano)</p>
+          <p class="text-[11px] text-slate-400">Escolha uma cena abaixo e grave sua voz direto pelo microfone — quando a cena passar, o player toca a sua gravação real!</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="selRecScene" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white outline-none"></select>
+            <button id="btnMicRec" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold cursor-pointer">🎙️ Gravar</button>
+            <button id="btnMicClear" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">Limpar</button>
+          </div>
+          <p id="micStatus" class="text-[11px] text-slate-400">Nenhuma gravação personalizada nesta cena.</p>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-slate-800">
+        <button id="btnSaveVoiceModal" type="button" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">Aplicar e Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM 14-SCENE CHAPTER BAR -->
+  <footer id="bottomChapterBar" class="shrink-0 bg-slate-950 border-t border-slate-800 px-3 py-2 flex items-center gap-1.5 overflow-x-auto z-30">
+    <div id="chapterStrip" class="flex items-center gap-1.5"></div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const frame = document.getElementById('stageFrame');
+      const cameraRig = document.getElementById('cameraRig');
+      const fxRing = document.getElementById('fxRing');
+      const fxArrowSvg = document.getElementById('fxArrowSvg');
+      const fxArrowPath = document.getElementById('fxArrowPath');
+      const fxCallout = document.getElementById('fxCallout');
+      const fxCursor = document.getElementById('fxCursor');
+      const fxLayer = document.getElementById('fxLayer');
+
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const getDoc = () => { try { return frame.contentDocument || frame.contentWindow.document; } catch (e) { return null; } };
+
+      let fxEnabled = true;
+      let curIdx = 0;
+      let isPlaying = false;
+      let isMuted = false;
+      let runToken = 0;
+      let voices = [];
+      let customVoiceBlobs = {}; // sceneId -> objectURL
+      let currentAudio = null;
+      let mediaRecorder = null;
+      let recChunks = [];
+      let recStream = null;
+      let micRecorder = null;
+      let micChunks = [];
+
+      // ===== CAMERA ZOOM, ARROWS & CURSOR FX ENGINE =====
+      function resetCamera() {
+        cameraRig.style.transformOrigin = '50% 50%';
+        cameraRig.style.transform = 'scale(1)';
+      }
+
+      function clearFx(keepCamera) {
+        fxRing.style.opacity = '0';
+        fxRing.classList.remove('active', 'tone-emerald', 'tone-rose', 'tone-amber');
+        fxArrowPath.setAttribute('opacity', '0');
+        fxCallout.classList.remove('show', 'tone-emerald', 'tone-rose', 'tone-amber');
+        if (!keepCamera) resetCamera();
+      }
+
+      function spawnRipple(x, y, color) {
+        if (!fxEnabled) return;
+        const r = document.createElement('div');
+        r.className = 'fx-ripple';
+        r.style.left = x + 'px';
+        r.style.top = y + 'px';
+        if (color) r.style.borderColor = color;
+        fxLayer.appendChild(r);
+        setTimeout(() => r.remove(), 700);
+      }
+
+      async function focusTarget(selector, opts = {}) {
+        const {
+          zoom = 1.42,
+          label = '',
+          tone = 'blue', // 'blue' | 'emerald' | 'rose' | 'amber'
+          click = false,
+          scroll = true
+        } = opts;
+
+        const d = getDoc();
+        if (!d) return null;
+        const el = d.querySelector(selector);
+        if (!el) return null;
+
+        if (scroll) {
+          try { el.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' }); } catch (e) {}
+          await wait(90);
+        }
+
+        const rect = el.getBoundingClientRect();
+        const W = fxLayer.clientWidth || window.innerWidth;
+        const H = fxLayer.clientHeight || window.innerHeight;
+        if (rect.width === 0 && rect.height === 0) return el;
+
+        const cx = Math.max(20, Math.min(W - 20, rect.left + rect.width / 2));
+        const cy = Math.max(20, Math.min(H - 20, rect.top + rect.height / 2));
+
+        if (fxEnabled) {
+          // 1. Glide virtual cursor to target
+          fxCursor.style.opacity = '1';
+          fxCursor.style.left = cx + 'px';
+          fxCursor.style.top = cy + 'px';
+
+          // 2. Highlight ring around target
+          const pad = 6;
+          fxRing.classList.remove('tone-emerald', 'tone-rose', 'tone-amber');
+          if (tone !== 'blue') fxRing.classList.add('tone-' + tone);
+          fxRing.style.left = Math.max(2, rect.left - pad) + 'px';
+          fxRing.style.top = Math.max(2, rect.top - pad) + 'px';
+          fxRing.style.width = Math.min(W - 8, rect.width + pad * 2) + 'px';
+          fxRing.style.height = Math.min(H - 8, rect.height + pad * 2) + 'px';
+          fxRing.style.opacity = '1';
+          fxRing.classList.add('active');
+
+          // 3. Draw animated curved arrow + callout pill cleanly avoiding overlap
+          if (label) {
+            const palette = {
+              blue:    { stroke: '#38bdf8', marker: 'url(#arrowHeadBlue)' },
+              emerald: { stroke: '#10b981', marker: 'url(#arrowHeadEmerald)' },
+              rose:    { stroke: '#f43f5e', marker: 'url(#arrowHeadRose)' },
+              amber:   { stroke: '#f59e0b', marker: 'url(#arrowHeadAmber)' }
+            }[tone] || { stroke: '#38bdf8', marker: 'url(#arrowHeadBlue)' };
+
+            fxCallout.className = tone !== 'blue' ? `tone-${tone}` : '';
+            fxCallout.textContent = label;
+            const boxW = Math.max(120, Math.min(280, fxCallout.offsetWidth || 220));
+            const boxH = Math.max(32, fxCallout.offsetHeight || 38);
+
+            // Place callout in the quadrant with most breathing room
+            const placeRight = cx < W * 0.55;
+            const placeBelow = cy < H * 0.48;
+            const offsetX = Math.min(180, Math.max(85, rect.width * 0.45 + 68));
+            const offsetY = Math.min(110, Math.max(54, rect.height * 0.45 + 44));
+
+            let bx = placeRight ? cx + offsetX : cx - offsetX - boxW;
+            let by = placeBelow ? cy + offsetY : cy - offsetY - boxH;
+            bx = Math.max(16, Math.min(W - boxW - 16, bx));
+            by = Math.max(16, Math.min(H - 135, by));
+
+            fxCallout.style.left = bx + 'px';
+            fxCallout.style.top = by + 'px';
+            fxCallout.classList.add('show');
+
+            // Curved SVG arrow from callout edge to target border
+            fxArrowSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+            const startX = placeRight ? bx - 2 : bx + boxW + 2;
+            const startY = by + boxH / 2;
+            const endX = placeRight ? Math.min(W - 8, rect.right + 10) : Math.max(8, rect.left - 10);
+            const endY = cy;
+            const ctrlX = (startX + endX) / 2;
+            const ctrlY = Math.min(startY, endY) - 28;
+            const dStr = `M ${startX} ${startY} Q ${ctrlX} ${ctrlY} ${endX} ${endY}`;
+
+            fxArrowPath.setAttribute('d', dStr);
+            fxArrowPath.setAttribute('stroke', palette.stroke);
+            fxArrowPath.setAttribute('marker-end', palette.marker);
+            fxArrowPath.setAttribute('opacity', '1');
+            try {
+              const len = fxArrowPath.getTotalLength();
+              fxArrowPath.style.transition = 'none';
+              fxArrowPath.style.strokeDasharray = `${len}`;
+              fxArrowPath.style.strokeDashoffset = `${len}`;
+              fxArrowPath.getBoundingClientRect();
+              fxArrowPath.style.transition = 'stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1)';
+              fxArrowPath.style.strokeDashoffset = '0';
+            } catch (e) {}
+          } else {
+            fxArrowPath.setAttribute('opacity', '0');
+            fxCallout.classList.remove('show');
+          }
+
+          // 4. Smooth Camera Zoom focused on target (clamped 0%-100% -> zero black edges!)
+          if (zoom > 1.01) {
+            const oxPct = Math.max(4, Math.min(96, (cx / W) * 100));
+            const oyPct = Math.max(4, Math.min(92, (cy / H) * 100));
+            cameraRig.style.transformOrigin = `${oxPct.toFixed(1)}% ${oyPct.toFixed(1)}%`;
+            cameraRig.style.transform = `scale(${zoom})`;
+          } else {
+            resetCamera();
+          }
+        }
+
+        if (click) {
+          await wait(480);
+          spawnRipple(cx, cy, tone === 'rose' ? '#f43f5e' : (tone === 'emerald' ? '#10b981' : '#38bdf8'));
+          el.click();
+          await wait(240);
+        }
+        return el;
+      }
+
+      async function ensurePage(file) {
+        const winHref = (() => { try { return frame.contentWindow.location.pathname || ''; } catch (e) { return ''; } })();
+        if (winHref.endsWith(file)) return;
+        clearFx(false);
+        await new Promise(resolve => {
+          const onLoad = () => { frame.removeEventListener('load', onLoad); setTimeout(resolve, 600); };
+          frame.addEventListener('load', onLoad);
+          frame.src = './' + file;
+        });
+      }
+
+      function clickQuick(sel) {
+        const d = getDoc(); if (!d) return false;
+        const el = d.querySelector(sel);
+        if (el) { el.click(); return true; }
+        return false;
+      }
+
+      function setVal(sel, val) {
+        const d = getDoc(); if (!d) return;
+        const el = d.querySelector(sel);
+        if (!el) return;
+        el.value = val;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      async function loginPin(targetSelector, name, pin) {
+        const d = getDoc(); if (!d) return;
+        clickQuick('#btnCloseModal');
+        clickQuick('#btnExitTvMode');
+        clickQuick('#tabBtnFabrica');
+        await wait(220);
+        const logoutBtn = d.getElementById('btnWsLogout');
+        const ws = d.getElementById('fabricaWorkspace');
+        if (logoutBtn && ws && !ws.classList.contains('hidden')) {
+          logoutBtn.click();
+          await wait(320);
+        }
+        if (targetSelector) {
+          await focusTarget(targetSelector, { zoom: 1.25, label: 'Selecionando posto de acesso', tone: 'blue', click: true });
+        }
+        setVal('#inpLoginOperatorName', name);
+        await focusTarget('#pinDotsContainer', { zoom: 1.45, label: `Digitando PIN ${pin} no teclado touch`, tone: 'amber', click: false });
+        clickQuick('#btnPinClear');
+        for (const ch of String(pin)) {
+          clickQuick(`[data-pin-digit="${ch}"]`);
+          await wait(160);
+        }
+        await wait(350);
+        const wsAfter = d.getElementById('fabricaWorkspace');
+        if (wsAfter && wsAfter.classList.contains('hidden')) {
+          clickQuick('#btnPinSubmit');
+          await wait(350);
+        }
+        resetCamera();
+      }
+
+      // ===== CORPORATE CHIME (WEB AUDIO API) & CINEMA INTRO/OUTRO =====
+      function playChime(type) {
+        if (isMuted) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const notes = type === 'outro'
+            ? [
+                { f: 523.25, t: 0.00, d: 1.4, g: 0.11 }, // C5
+                { f: 659.25, t: 0.12, d: 1.4, g: 0.10 }, // E5
+                { f: 783.99, t: 0.24, d: 1.5, g: 0.10 }, // G5
+                { f: 1046.5, t: 0.38, d: 1.8, g: 0.08 }  // C6
+              ]
+            : [
+                { f: 261.63, t: 0.00, d: 1.2, g: 0.09 }, // C4 warm pad
+                { f: 392.00, t: 0.10, d: 1.1, g: 0.09 }, // G4
+                { f: 523.25, t: 0.24, d: 1.2, g: 0.11 }, // C5
+                { f: 659.25, t: 0.40, d: 1.3, g: 0.10 }, // E5
+                { f: 783.99, t: 0.56, d: 1.6, g: 0.09 }  // G5
+              ];
+          notes.forEach(n => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(n.f, ctx.currentTime + n.t);
+            gain.gain.setValueAtTime(0.0001, ctx.currentTime + n.t);
+            gain.gain.exponentialRampToValueAtTime(n.g, ctx.currentTime + n.t + 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + n.t + n.d);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + n.t);
+            osc.stop(ctx.currentTime + n.t + n.d + 0.05);
+          });
+          setTimeout(() => { try { ctx.close(); } catch (e) {} }, 2800);
+        } catch (e) {}
+      }
+
+      function showCinemaCard(mode) {
+        const ov = document.getElementById('cinemaCardOverlay');
+        const inner = document.getElementById('cinemaCardInner');
+        if (!ov || !inner) return;
+        clearFx(false);
+        fxCursor.style.opacity = '0';
+        if (mode === 'intro') {
+          inner.innerHTML = `
+            <div class="w-40 h-40 sm:w-48 sm:h-48 mx-auto rounded-full overflow-hidden bg-white ring-4 ring-white/25 anim-logo-in">
+              <img src="./logo-plasmoto-intro.jpg" alt="Plasmoto" class="w-full h-full object-cover scale-[1.04]" />
+            </div>
+            <div class="anim-rise-1">
+              <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-[0.22em] bg-blue-500/20 text-sky-300 border border-sky-400/35">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                Projeto de Transformação Digital • Indústria 4.0
+              </span>
+            </div>
+            <div class="anim-rise-2 space-y-2">
+              <h2 class="text-3xl sm:text-5xl font-black tracking-tight text-white">Portal Qualidade <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-emerald-400">Plasmoto</span></h2>
+              <p class="text-sm sm:text-base font-semibold text-slate-300">Qualidade e inovação é a nossa marca</p>
+            </div>
+            <div class="anim-rise-3 flex flex-wrap items-center justify-center gap-2.5 pt-1 text-xs font-extrabold">
+              <span class="px-3.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-white">1 Tablet por Injetora</span>
+              <span class="px-3.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-emerald-300">Operador • Trocador • Regulador</span>
+              <span class="px-3.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-sky-300">POPs, RNC &amp; Laudos A4</span>
+              <span class="px-3.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-amber-300">Gestão de Moldes &amp; Ferramentaria</span>
+            </div>
+            <div class="anim-rise-4 max-w-md mx-auto pt-3">
+              <div class="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-blue-500 via-sky-400 to-emerald-400 anim-bar"></div>
+              </div>
+            </div>
+          `;
+          playChime('intro');
+        } else {
+          inner.innerHTML = `
+            <div class="w-36 h-36 sm:w-44 sm:h-44 mx-auto rounded-full overflow-hidden bg-white ring-4 ring-emerald-400/40 anim-logo-in">
+              <img src="./logo-plasmoto-intro.jpg" alt="Plasmoto" class="w-full h-full object-cover scale-[1.04]" />
+            </div>
+            <div class="anim-rise-1">
+              <span class="inline-flex items-center px-3.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-[0.2em] bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">Ecossistema Completo Plasmoto</span>
+            </div>
+            <div class="anim-rise-2 space-y-2">
+              <h2 class="text-2xl sm:text-4xl font-black text-white">Injeção, Qualidade e Ferramentaria <span class="text-emerald-400">100% Integradas</span></h2>
+              <p class="text-sm text-slate-300">Menos papel • Mais rastreabilidade • Decisões em tempo real</p>
+            </div>
+            <div class="anim-rise-3 grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl mx-auto text-xs font-bold pt-2">
+              <div class="p-3 rounded-2xl bg-white/8 border border-white/15"><p class="text-xl font-black text-sky-400">11</p><p class="text-slate-300">Tablets (1/máquina)</p></div>
+              <div class="p-3 rounded-2xl bg-white/8 border border-white/15"><p class="text-xl font-black text-emerald-400">5</p><p class="text-slate-300">Perfis por PIN</p></div>
+              <div class="p-3 rounded-2xl bg-white/8 border border-white/15"><p class="text-xl font-black text-amber-400">100%</p><p class="text-slate-300">Rastreável A4</p></div>
+              <div class="p-3 rounded-2xl bg-white/8 border border-white/15"><p class="text-xl font-black text-indigo-300">A–E</p><p class="text-slate-300">Mapa de Moldes</p></div>
+            </div>
+          `;
+          playChime('outro');
+        }
+        ov.classList.remove('hidden');
+      }
+
+      function hideCinemaCard() {
+        const ov = document.getElementById('cinemaCardOverlay');
+        if (ov) ov.classList.add('hidden');
+      }
+
+      // ===== NATURAL CONVERSATIONAL BRAZILIAN PORTUGUESE CHOREOGRAPHY (PASSO A PASSO REAL DA FÁBRICA) =====
+      const SCENES = [
+        {
+          id: 0, short: '0. Abertura', title: 'Abertura Oficial — Projeto Portal Qualidade Plasmoto', profile: 'Apresentação Institucional', isCard: true, page: 'portal-qualidade-plasmoto.html',
+          beats: [
+            {
+              say: 'Plasmoto: qualidade e inovação é a nossa marca. Apresentamos o projeto do Portal Qualidade Plasmoto — com um tablet dedicado em cada injetora, integrando trocador de molde, regulador, qualidade, operador e ferramentaria em tempo real.',
+              act: async () => {
+                showCinemaCard('intro');
+                await ensurePage('portal-qualidade-plasmoto.html');
+                await wait(1200);
+              }
+            }
+          ]
+        },
+        {
+          id: 1, short: '1. Visão Geral', title: 'Visão Geral Pública & Resumo Gerencial', profile: 'Público / Gestão', page: 'portal-qualidade-plasmoto.html',
+          beats: [
+            {
+              say: 'Logo na tela inicial, a gestão acompanha o pulso da fábrica inteira em tempo real — da máquina 1 até a máquina 11.',
+              act: async () => {
+                await focusTarget('#publicExecMetricsWrap', { zoom: 1.35, label: 'Painel ao vivo das 11 injetoras', tone: 'emerald' });
+              }
+            },
+            {
+              say: 'Com um toque, dá para alternar a visão entre cartões visuais e tabela executiva, ou gerar o Resumo Gerencial em PDF em formato A4 na hora.',
+              act: async () => {
+                await focusTarget('#btnGeralViewTable', { zoom: 1.45, label: 'Alterna Cartões ↔ Tabela', tone: 'blue', click: true });
+                await wait(950);
+                await focusTarget('#btnGeralViewCards', { zoom: 1.25, label: 'Volta para visão em Cartões', tone: 'blue', click: true });
+                await focusTarget('#btnExecReportModal', { zoom: 1.48, label: 'Gera Resumo Gerencial A4/PDF', tone: 'blue', click: true });
+                await wait(600);
+                resetCamera();
+                clearFx(true);
+              }
+            }
+          ]
+        },
+        {
+          id: 2, short: '2. Modo TV', title: 'Modo TV — Gestão à Vista na Fábrica', profile: 'TV / Chão de Fábrica', page: 'portal-qualidade-plasmoto.html',
+          beats: [
+            {
+              say: 'Clicando em Modo TV, o portal entra em alto contraste para televisores no chão de fábrica, atualizando automaticamente a cada trinta segundos.',
+              act: async () => {
+                clickQuick('#btnCloseModal');
+                await focusTarget('#btnEnterTvMode', { zoom: 1.55, label: 'Ativa Gestão à Vista (Modo TV)', tone: 'amber', click: true });
+                await wait(700);
+                resetCamera();
+                await focusTarget('#tvKpiStrip', { zoom: 1.3, label: 'Atualização automática a cada 30s', tone: 'emerald', scroll: false });
+              }
+            },
+            {
+              say: 'Agora vamos ver na prática o passo a passo completo de uma ordem de produção na fábrica — do momento em que o trocador busca o molde até o operador iniciar a produção.',
+              act: async () => {
+                await focusTarget('#btnExitTvMode', { zoom: 1.45, label: 'Inicia passo a passo da fábrica', tone: 'blue', click: true, scroll: false });
+                resetCamera();
+              }
+            }
+          ]
+        },
+        {
+          id: 3, short: '3. Localizar Molde', title: 'Passo 1 — Trocador localiza a ferramenta na Aba Moldes', profile: 'Trocador de Molde', page: 'portal-qualidade-plasmoto.html',
+          beats: [
+            {
+              say: 'Tudo começa na aba Moldes. Em vez de procurar em folhas impressas, o Trocador pesquisa o molde da próxima ordem de produção — por exemplo o molde quatorze — e já confere a ficha técnica, cavidades, ciclo e em qual máquina ele roda.',
+              act: async () => {
+                await focusTarget('#tabBtnMoldes', { zoom: 1.45, label: 'Passo 1: Localizar ferramenta na aba Moldes', tone: 'blue', click: true, scroll: false });
+                await wait(450);
+                await focusTarget('#moldesSearchInput', { zoom: 1.42, label: 'Busca instantânea pelo nº do molde ou peça', tone: 'blue' });
+                setVal('#moldesSearchInput', '14');
+                await wait(500);
+                await focusTarget('[data-mold-view]', { zoom: 1.45, label: 'Ficha Técnica: Máquina 1 • Locação B-46', tone: 'emerald', click: true });
+                await wait(500);
+                resetCamera();
+                clearFx(true);
+              }
+            },
+            {
+              say: 'E clicando no Mapa de Locação, ele vê exatamente o corredor e a prateleira — de A até E, ou no Chão — para ir direto buscar a ferramenta certa sem perda de tempo.',
+              act: async () => {
+                clickQuick('#btnCloseModal');
+                clickQuick('#btnClearMoldSearch');
+                await focusTarget('#btnMoldViewMap', { zoom: 1.5, label: 'Mapa Visual das Prateleiras A–E e Chão', tone: 'blue', click: true });
+                await wait(500);
+                await focusTarget('[data-map-sector="B"]', { zoom: 1.45, label: 'Prateleira B — posição exata no rack', tone: 'amber', click: true });
+                await wait(600);
+                resetCamera();
+                await focusTarget('.mold-slot-card', { zoom: 1.52, label: 'Cada posição mostra molde e status', tone: 'emerald' });
+                clickQuick('#btnMoldViewTable');
+              }
+            }
+          ]
+        },
+        {
+          id: 4, short: '4. Troca Molde', title: 'Passo 2 — Trocador monta o molde no Tablet da Máquina (PIN 5555)', profile: 'Trocador (PIN 5555)', page: 'portal-qualidade-plasmoto.html',
+          beats: [
+            {
+              say: 'O plano do projeto é instalar um tablet dedicado em cada uma das onze injetoras, onde trocador, regulador e operador apontam tudo no pé da máquina. Com o molde em mãos, o Trocador entra no tablet da máquina 1 com o PIN cinco cinco cinco cinco.',
+              act: async () => {
+                await loginPin('[data-login-target="TROCADOR"]', 'Trocador Demo', '5555');
+              }
+            },
+            {
+              say: 'Olha a trava inteligente contra erro: se alguém tentar lançar o molde quatro oito cinco na máquina 1, acende na hora um alerta vermelho avisando que esse molde pertence à máquina 4.',
+              act: async () => {
+                setVal('#inpSetupMolde', '485');
+                await wait(350);
+                await focusTarget('#setupMoldInsight', { zoom: 1.45, label: '⚠️ Bloqueio visual: Molde 485 é da Máquina 4!', tone: 'rose' });
+              }
+            },
+            {
+              say: 'Colocando o molde quatorze, aparece o selo verde Compatível com a máquina 1, já puxando a locação B quarenta e seis e o ciclo padrão. Ele cronometra a troca e confirma — chamando automaticamente o Regulador.',
+              act: async () => {
+                setVal('#inpSetupPeca', '');
+                setVal('#inpSetupMolde', '14');
+                await wait(350);
+                await focusTarget('#setupMoldInsight', { zoom: 1.48, label: '✓ Compatível com Máquina 1 • Locação B-46', tone: 'emerald' });
+                setVal('#inpSetupPeca', '');
+                setVal('#inpSetupMolde', '');
+              }
+            }
+          ]
+        },
+        {
+          id: 5, short: '5. Regulagem', title: 'Passo 3 — Regulador ajusta o processo e aponta Refugo (PIN 5555)', profile: 'Regulador (PIN 5555)', page: 'portal-qualidade-plasmoto.html',
+          beats: [
+            {
+              say: 'Com o molde montado, no mesmo tablet da máquina 1 entra o Regulador de Processo com o perfil dele. Ele usa o cronômetro exclusivo para medir o tempo real de regulagem.',
+              act: async () => {
+                await loginPin('[data-login-target="REGULADOR"]', 'Regulador Demo', '5555');
+                await wait(350);
+                await focusTarget('#swRegDisplay', { zoom: 1.48, label: 'Cronômetro exclusivo de Regulagem', tone: 'blue' });
+              }
+            },
+            {
+              say: 'Ao finalizar os ajustes, o Regulador aponta aqui a quantidade de refugos gerados na regulagem e descreve as ações tomadas — liberando a máquina automaticamente para a vistoria da Qualidade.',
+              act: async () => {
+                setVal('#inpRegMin', '15');
+                setVal('#inpRegRefugo', '12');
+                setVal('#inpRegMotivo', 'Ajustada pressão de recalque e temperatura zona 3.');
+                await focusTarget('#inpRegRefugo', { zoom: 1.52, label: 'Aponta refugo de regulagem na ordem de produção', tone: 'rose' });
+                await wait(700);
+                await focusTarget('#inpRegMotivo', { zoom: 1.45, label: 'Registra ações tomadas e chama a Qualidade', tone: 'emerald' });
+                setVal('#inpRegMin', '');
+                setVal('#inpRegRefugo', '0');
+                setVal('#inpRegMotivo', '');
+              }
+            }
+          ]
+        },
+        {
+          id: 6, short: '6. Vistoria SGQ', title: 'Passo 4 — Qualidade faz Vistoria, fixa POP e Libera Máquina (PIN 9999)', profile: 'Qualidade SGQ (PIN 9999)', page: 'portal-qualidade-plasmoto.html',
+          beats: [
+            {
+              say: 'Agora entra a etapa três: a Qualidade acessa com o PIN nove nove nove nove para fazer a vistoria inicial. O painel mostra o progresso obrigatório das três etapas: troca de molde, regulagem e vistoria.',
+              act: async () => {
+                await loginPin('[data-login-target="QUALIDADE"]', 'Qualidade Demo', '9999');
+                await focusTarget('#btnWsModeAdmin', { zoom: 1.4, label: 'Painel de Vistoria e Liberação (Qualidade)', tone: 'blue', click: true });
+                await wait(400);
+                await focusTarget('#admWorkflowBar', { zoom: 1.38, label: 'Fluxo obrigatório em 3 etapas', tone: 'emerald' });
+              }
+            },
+            {
+              say: 'A Qualidade escolhe o beneficiamento da ordem de produção — como Pintura ABS — e o POP ilustrado abre ao vivo na lateral, ficando fixado para orientar o operador durante todo o turno.',
+              act: async () => {
+                await focusTarget('#btnBenefMenuToggle', { zoom: 1.5, label: 'Fixa o POP oficial da Ordem de Produção', tone: 'amber', click: true });
+                await wait(400);
+                clickQuick('[data-benef-choice="Pintura (ABS)"]');
+                await wait(500);
+                await focusTarget('#wsPopColumn', { zoom: 1.32, label: 'Slides do POP-INJ-016 fixados p/ o operador', tone: 'emerald' });
+              }
+            },
+            {
+              say: 'Depois de conferir peso, matéria-prima em quilos e aprovar a primeira peça, a Qualidade lança o primeiro apontamento e clica em Dar OK e Liberar Produção — liberando a máquina para o operador começar.',
+              act: async () => {
+                await focusTarget('#admFirstProd', { zoom: 1.45, label: '1º Apontamento + Cálculo de Matéria-Prima', tone: 'blue' });
+                await wait(650);
+                await focusTarget('#btnAdminReleaseNewOp', { zoom: 1.48, label: 'Libera a máquina para início de produção!', tone: 'emerald' });
+              }
+            }
+          ]
+        },
+        {
+          id: 7, short: '7. Operador', title: 'Passo 5 — Operador faz login no Tablet e inicia Produção (PIN 1001)', profile: 'Operador Máquina 1 (PIN 1001)', page: 'portal-qualidade-plasmoto.html',
+          beats: [
+            {
+              say: 'Máquina liberada! Agora o Operador da máquina 1 se loga no mesmo tablet com seu nome e PIN um zero zero um — e o sistema trava o acesso exclusivamente no posto dele.',
+              act: async () => {
+                await loginPin('[data-login-target="M01"]', 'Operador Demo', '1001');
+                await focusTarget('#wsSubModeTabs', { zoom: 1.4, label: 'Operador logado e travado na Máquina 1', tone: 'emerald' });
+              }
+            },
+            {
+              say: 'Aqui ele inicia o processo acompanhando o POP visual ao lado, aponta peças boas, registra eventuais refugos entre quinze defeitos categorizados e usa o cronômetro de paradas sempre que precisar.',
+              act: async () => {
+                await focusTarget('#inpRefugoTipo', { zoom: 1.45, label: 'Apontamento de produção + 15 tipos de refugo', tone: 'blue' });
+                await wait(650);
+                await focusTarget('#btnWsModeParada', { zoom: 1.45, label: 'Registro de paradas com cronômetro', tone: 'amber', click: true });
+                await wait(350);
+                await focusTarget('#btnSwParadaStart', { zoom: 1.55, label: 'Inicia cronômetro de parada ao vivo', tone: 'emerald', click: true });
+                await wait(900);
+                clickQuick('#btnSwParadaPause');
+                clickQuick('#btnSwParadaReset');
+              }
+            }
+          ]
+        },
+        {
+          id: 8, short: '8. Cockpit SGQ', title: 'Qualidade — Cockpit Executivo, Moinhos & Tema Escuro', profile: 'Qualidade SGQ (PIN 9999)', page: 'portal-qualidade-plasmoto.html',
+          beats: [
+            {
+              say: 'Enquanto a produção roda, a Qualidade acompanha o cockpit executivo completo na Visão Geral: cinco indicadores, gráficos de avanço de ordem de produção, paradas e refugo por máquina, além do Tema Escuro.',
+              act: async () => {
+                await loginPin('[data-login-target="QUALIDADE"]', 'Qualidade Demo', '9999');
+                await focusTarget('#tabBtnGeral', { zoom: 1.4, label: 'Cockpit Executivo completo da Qualidade', tone: 'emerald', click: true, scroll: false });
+                await wait(450);
+                await focusTarget('[data-chart-mode="paradas"]', { zoom: 1.45, label: 'Gráfico de Paradas (min) por máquina', tone: 'amber', click: true });
+                await wait(700);
+                await focusTarget('[data-chart-mode="refugo"]', { zoom: 1.45, label: 'Gráfico de Refugo (%) com alerta > 2,5%', tone: 'rose', click: true });
+                await wait(650);
+                clickQuick('[data-chart-mode="progresso"]');
+                await focusTarget('#btnThemeToggle', { zoom: 1.45, label: 'Alterna Modo Escuro / Claro', tone: 'blue', click: true, scroll: false });
+                await wait(1000);
+                clickQuick('#btnThemeToggle');
+              }
+            },
+            {
+              say: 'A Qualidade também controla o status dos onze moinhos em tempo real para impedir contaminação cruzada entre resinas.',
+              act: async () => {
+                await focusTarget('#tabBtnFabrica', { zoom: 1.35, label: 'Acesso ao Controle de Moinhos', tone: 'blue', click: true, scroll: false });
+                await wait(350);
+                await focusTarget('#btnWsModeMoinho', { zoom: 1.45, label: 'Panorama anti-contaminação dos 11 moinhos', tone: 'emerald', click: true });
+                await wait(550);
+                resetCamera();
+              }
+            }
+          ]
+        },
+        {
+          id: 9, short: '9. RNC', title: 'Registro de Não Conformidades (FOR-SGQ-RNC-001)', profile: 'Qualidade SGQ', page: 'portal-qualidade-plasmoto.html',
+          beats: [
+            {
+              say: 'Na aba RNC, para agilizar o tratamento de desvios, o portal traz um Assistente de Diagnóstico: selecionando o defeito, como rebarba, ele já preenche descrição, ação de contenção imediata e causa raiz, pronto para impressão em A4.',
+              act: async () => {
+                await focusTarget('#tabBtnRnc', { zoom: 1.45, label: 'Módulo RNC (FOR-SGQ-RNC-001)', tone: 'rose', click: true, scroll: false });
+                await wait(450);
+                await focusTarget('#rncTipScenarioSelect', { zoom: 1.5, label: 'Assistente preenche Contenção e CAPA', tone: 'blue' });
+                setVal('#rncTipScenarioSelect', 'rebarba');
+                await wait(700);
+                await focusTarget('#rncListContainer', { zoom: 1.3, label: 'Histórico de RNCs com impressão A4', tone: 'rose' });
+              }
+            }
+          ]
+        },
+        {
+          id: 10, short: '10. Laudos', title: 'Arquivo Virtual de Laudos de Produção A4', profile: 'Qualidade SGQ', page: 'portal-qualidade-plasmoto.html',
+          beats: [
+            {
+              say: 'Ao encerrar cada ordem de produção, a aba Laudos arquiva automaticamente o laudo completo por máquina e data, pronto para auditoria ou download em PDF.',
+              act: async () => {
+                await focusTarget('#tabBtnLaudos', { zoom: 1.45, label: 'Arquivo Virtual de Laudos A4', tone: 'emerald', click: true, scroll: false });
+                await wait(450);
+                await focusTarget('#laudoFilterMaquina', { zoom: 1.45, label: 'Filtros rápidos por Máquina e Data', tone: 'blue' });
+              }
+            }
+          ]
+        },
+        {
+          id: 11, short: '11. Ferramentaria', title: 'Sistema Dedicado — Catálogo Sincronizado & Etiquetas', profile: 'Ferramentaria', page: 'gestao-moldes-plasmoto.html',
+          beats: [
+            {
+              say: 'O projeto também inclui um sistema dedicado para a Ferramentaria e Gestão de Moldes, sincronizado em tempo real com o Portal da Qualidade — repara nos moldes aparecendo automaticamente como Em Máquina.',
+              act: async () => {
+                await focusTarget('#kpiRunning', { zoom: 1.55, label: 'Sincronizado ao vivo com Máquinas 1 a 11!', tone: 'emerald' });
+              }
+            },
+            {
+              say: 'Com um clique em Etiqueta, o sistema gera a identificação gigante do molde pronta para imprimir e colar na prateleira ou na própria ferramenta.',
+              act: async () => {
+                await focusTarget('[data-label-mold]', { zoom: 1.55, label: 'Gera Etiqueta pronta p/ impressão', tone: 'blue', click: true });
+                await wait(600);
+                resetCamera();
+                clearFx(true);
+              }
+            }
+          ]
+        },
+        {
+          id: 12, short: '12. OS Moldes', title: 'Ferramentaria — Ordens de Serviço de Manutenção (OS)', profile: 'Ferramentaria', page: 'gestao-moldes-plasmoto.html',
+          beats: [
+            {
+              say: 'Na aba Ferramentaria, abrimos Ordens de Serviço preventivas ou corretivas. Digitando o molde duzentos e setenta e um, ele já puxa os dados e permite sinalizar o molde como Em Manutenção no mapa inteiro.',
+              act: async () => {
+                clickQuick('#btnCloseModal');
+                await focusTarget('[data-tab="manutencao"]', { zoom: 1.48, label: 'Abertura de OS de Ferramentaria', tone: 'rose', click: true, scroll: false });
+                await wait(450);
+                await focusTarget('#osMoldeNum', { zoom: 1.5, label: 'Busca automática do molde na OS', tone: 'blue' });
+                setVal('#osMoldeNum', '271');
+                await wait(450);
+                await focusTarget('#osLockMold', { zoom: 1.5, label: 'Trava visual "Em Manutenção" no mapa', tone: 'rose' });
+              }
+            }
+          ]
+        },
+        {
+          id: 13, short: '13. Terceiros', title: 'Movimentações, Terceiros, Gráficos & Backup JSON', profile: 'Ferramentaria / Gestão', page: 'gestao-moldes-plasmoto.html',
+          beats: [
+            {
+              say: 'E em Movimentações e Terceiros temos gráficos da distribuição por prateleira e por fornecedor externo, histórico de envios e retornos, além de backup completo em JSON.',
+              act: async () => {
+                await focusTarget('[data-tab="movimentacoes"]', { zoom: 1.42, label: 'Gráficos + Controle de Terceiros', tone: 'amber', click: true, scroll: false });
+                await wait(550);
+                resetCamera();
+                await focusTarget('#chartSectors', { zoom: 1.28, label: 'Ocupação das prateleiras A–E e Externos', tone: 'blue' });
+                await wait(650);
+                await focusTarget('#btnBackupJson', { zoom: 1.5, label: 'Backup / Restauração completa JSON', tone: 'emerald', click: true, scroll: false });
+                await wait(1100);
+                clickQuick('#btnCloseModal');
+                clearFx(false);
+              }
+            }
+          ]
+        },
+        {
+          id: 14, short: '14. Final', title: 'Encerramento — Portal Qualidade Plasmoto', profile: 'Projeto Plasmoto', isCard: true, page: 'gestao-moldes-plasmoto.html',
+          beats: [
+            {
+              say: 'Esse é o projeto do Portal Qualidade Plasmoto: um tablet em cada injetora conectando trocador, regulador, qualidade, operador e ferramentaria — menos papel no chão de fábrica, rastreabilidade completa e decisões em tempo real. Obrigado por assistir!',
+              act: async () => {
+                showCinemaCard('outro');
+                await wait(1500);
+              }
+            }
+          ]
+        }
+      ];
+
+      // ===== VOICE ENGINE (Neural Priority + Optional OpenAI TTS + Own Mic Recording) =====
+      function scoreVoice(v) {
+        const name = (v.name || '').toLowerCase();
+        const lang = (v.lang || '').toLowerCase();
+        let s = 0;
+        if (lang.includes('pt-br') || lang.includes('pt_br')) s += 100;
+        else if (lang.startsWith('pt')) s += 40;
+        if (name.includes('natural') || name.includes('neural') || name.includes('online')) s += 80;
+        if (name.includes('francisca') || name.includes('antonio') || name.includes('thalita')) s += 50;
+        if (name.includes('google')) s += 35;
+        if (name.includes('desktop')) s -= 20;
+        return s;
+      }
+
+      function populateVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const all = window.speechSynthesis.getVoices() || [];
+        const pt = all.filter(v => /pt/i.test(v.lang) || /portugu|brazil|brasil/i.test(v.name));
+        voices = (pt.length > 0 ? pt : all).slice().sort((a, b) => scoreVoice(b) - scoreVoice(a));
+
+        const sel = document.getElementById('selVoice');
+        if (sel) {
+          sel.innerHTML = voices.map((v, i) => {
+            const isNeural = /natural|neural|online/i.test(v.name);
+            return `<option value="${i}">${isNeural ? '★ Neural • ' : ''}${v.name} (${v.lang})</option>`;
+          }).join('');
+        }
+        updateVoiceQualityUi();
+      }
+
+      function updateVoiceQualityUi() {
+        const sel = document.getElementById('selVoice');
+        const v = voices[Number(sel ? sel.value : 0)];
+        const badge = document.getElementById('voiceQualityBadge');
+        const desc = document.getElementById('voiceQualityDesc');
+        const tip = document.getElementById('overlayVoiceTipText');
+        const hasKey = Boolean((document.getElementById('inpOpenAiKey')?.value || '').trim());
+
+        if (hasKey) {
+          if (badge) { badge.textContent = '★ Voz Estúdio (OpenAI)'; badge.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'; }
+          if (desc) desc.textContent = 'Usando voz neural de estúdio via OpenAI TTS.';
+          if (tip) tip.innerHTML = '<strong>Voz de Estúdio ativada!</strong> A narração será gerada com voz neural ultra-humana.';
+          return;
+        }
+        if (v && /natural|neural|online|google/i.test(v.name)) {
+          if (badge) { badge.textContent = '★ Voz Neural Natural'; badge.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'; }
+          if (desc) desc.textContent = `Excelente! Voz neural ativa: ${v.name}`;
+          if (tip) tip.innerHTML = `<strong>Voz Neural humana detectada (${v.name})!</strong> Pronta para uma narração natural e fluida.`;
+        } else {
+          if (badge) { badge.textContent = 'Voz padrão (use Edge p/ Neural)'; badge.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40'; }
+          if (desc) desc.textContent = 'Voz local padrão detectada. Abra no Microsoft Edge para liberar a voz Neural Francisca Online gratuitamente, ou grave sua própria voz abaixo.';
+          if (tip) tip.innerHTML = '<strong>Dica para voz mais humana:</strong> Abra pelo <strong>Microsoft Edge</strong> (o atalho <code>abrir-tour-narrado.bat</code> já abre direto nele!) para liberar automaticamente a voz Neural <strong>Francisca Online</strong> gratuita — ou use o botão <strong>Estúdio Voz</strong> para gravar a sua própria voz.';
+        }
+      }
+
+      if ('speechSynthesis' in window) {
+        populateVoices();
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+
+      async function speakOpenAi(text, token) {
+        const key = (document.getElementById('inpOpenAiKey')?.value || '').trim();
+        const voice = document.getElementById('selOpenAiVoice')?.value || 'nova';
+        const resp = await fetch('https://api.openai.com/v1/audio/speech', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: 'tts-1', voice, input: text, speed: Number(document.getElementById('selRate').value) || 1.0 })
+        });
+        if (!resp.ok) throw new Error('TTS API failed');
+        const blob = await resp.blob();
+        if (token !== runToken) return;
+        const url = URL.createObjectURL(blob);
+        await playAudioUrl(url, token);
+        URL.revokeObjectURL(url);
+      }
+
+      function playAudioUrl(url, token) {
+        return new Promise(resolve => {
+          if (currentAudio) { try { currentAudio.pause(); } catch (e) {} }
+          const a = new Audio(url);
+          currentAudio = a;
+          a.onended = resolve;
+          a.onerror = resolve;
+          if (token !== runToken) { resolve(); return; }
+          a.play().catch(resolve);
+        });
+      }
+
+      function normalizeSpokenPtBr(rawText) {
+        return String(rawText || '')
+          .replace(/\bM0?(\d{1,2})\s*[–-]\s*M0?(\d{1,2})\b/gi, (_, a, b) => `máquinas ${parseInt(a, 10)} a ${parseInt(b, 10)}`)
+          .replace(/\bM0?(\d{1,2})\b/gi, (_, n) => `máquina ${parseInt(n, 10)}`)
+          .replace(/\bOPs\b/g, 'ordens de produção')
+          .replace(/\bOP\b/g, 'ordem de produção');
+      }
+
+      async function speakBeat(text, token) {
+        const spokenText = normalizeSpokenPtBr(text);
+        if (isMuted) {
+          await wait(Math.max(3000, spokenText.length * 40));
+          return;
+        }
+        const key = (document.getElementById('inpOpenAiKey')?.value || '').trim();
+        if (key) {
+          try { await speakOpenAi(spokenText, token); return; } catch (e) {}
+        }
+        if (!('speechSynthesis' in window)) {
+          await wait(Math.max(3200, spokenText.length * 42));
+          return;
+        }
+        return new Promise(resolve => {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+          const u = new SpeechSynthesisUtterance(spokenText);
+          u.lang = 'pt-BR';
+          u.rate = Number(document.getElementById('selRate').value) || 1.0;
+          u.pitch = 1.0;
+          const vIdx = Number(document.getElementById('selVoice')?.value || 0);
+          if (voices[vIdx]) u.voice = voices[vIdx];
+          let done = false;
+          const finish = () => { if (!done) { done = true; resolve(); } };
+          u.onend = finish;
+          u.onerror = finish;
+          setTimeout(finish, Math.max(10000, spokenText.length * 95));
+          if (token !== runToken) { finish(); return; }
+          window.speechSynthesis.speak(u);
+        });
+      }
+
+      // ===== PLAYBACK ENGINE =====
+      function renderChapters() {
+        const strip = document.getElementById('chapterStrip');
+        strip.innerHTML = SCENES.map((s, i) => `
+          <button type="button" data-go-scene="${i}" class="scene-pill px-2.5 py-1 rounded-xl border text-[11px] font-bold whitespace-nowrap cursor-pointer ${i === curIdx ? 'active' : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'}">
+            ${s.short}${customVoiceBlobs[s.id] ? ' 🎙️' : ''}
+          </button>
+        `).join('');
+        strip.querySelectorAll('[data-go-scene]').forEach(b => {
+          b.addEventListener('click', () => {
+            curIdx = Number(b.dataset.goScene);
+            startPlayback();
+          });
+        });
+      }
+
+      function updatePlayUi() {
+        document.getElementById('playIcon').setAttribute('data-lucide', isPlaying ? 'pause' : 'play');
+        document.getElementById('playLabel').textContent = isPlaying ? 'Pausar' : 'Reproduzir';
+        if (window.lucide) lucide.createIcons();
+      }
+
+      async function playLoop(myToken) {
+        document.getElementById('subtitleWrap').classList.remove('hidden');
+        while (isPlaying && myToken === runToken && curIdx < SCENES.length) {
+          const sc = SCENES[curIdx];
+          if (!sc.isCard) {
+            hideCinemaCard();
+            await ensurePage(sc.page || 'portal-qualidade-plasmoto.html');
+            if (!isPlaying || myToken !== runToken) return;
+            clickQuick('#btnCloseModal');
+            if (sc.id !== 2) clickQuick('#btnExitTvMode');
+          }
+          const lastId = SCENES[SCENES.length - 1].id;
+          const totalOps = SCENES.filter(s => !s.isCard).length;
+          document.getElementById('sceneBadgeTop').textContent = sc.id === 0 ? 'Abertura' : (sc.id === lastId ? 'Final' : `Cena ${sc.id} / ${totalOps}`);
+          document.getElementById('sceneTitleTop').textContent = sc.title;
+          document.getElementById('subChapter').textContent = sc.id === 0 ? 'Abertura Oficial • Plasmoto' : (sc.id === lastId ? 'Encerramento • Plasmoto' : `Cena ${sc.id} de ${totalOps} • ${sc.title}`);
+          document.getElementById('subProfile').textContent = `Perfil: ${sc.profile}`;
+          renderChapters();
+
+          // If user recorded their own voice for this scene, play it across the scene's beats!
+          const customUrl = customVoiceBlobs[sc.id];
+          if (customUrl && !isMuted) {
+            const voiceP = playAudioUrl(customUrl, myToken);
+            for (const beat of sc.beats) {
+              if (!isPlaying || myToken !== runToken) return;
+              document.getElementById('subText').textContent = beat.say;
+              await beat.act().catch(() => {});
+              await wait(1600);
+            }
+            await voiceP;
+          } else {
+            for (const beat of sc.beats) {
+              if (!isPlaying || myToken !== runToken) return;
+              document.getElementById('subText').textContent = beat.say;
+              const actP = beat.act().catch(() => {});
+              const voiceP = speakBeat(beat.say, myToken);
+              await Promise.all([actP, voiceP]);
+              if (!isPlaying || myToken !== runToken) return;
+              await wait(450);
+            }
+          }
+
+          clearFx(false);
+          if (!isPlaying || myToken !== runToken) return;
+          await wait(350);
+          curIdx++;
+        }
+
+        if (myToken === runToken && curIdx >= SCENES.length) {
+          isPlaying = false;
+          curIdx = 0;
+          clearFx(false);
+          fxCursor.style.opacity = '0';
+          updatePlayUi();
+          if (mediaRecorder && mediaRecorder.state === 'recording') stopRecording();
+          document.getElementById('subChapter').textContent = 'Apresentação Concluída ✓';
+          document.getElementById('subText').textContent = 'Demonstração completa das 14 cenas finalizada! Clique em qualquer cena abaixo para rever.';
+        }
+      }
+
+      function startPlayback() {
+        document.getElementById('startOverlay').classList.add('hidden');
+        runToken++;
+        isPlaying = true;
+        updatePlayUi();
+        playLoop(runToken);
+      }
+
+      function pausePlayback() {
+        runToken++;
+        isPlaying = false;
+        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+        if (currentAudio) { try { currentAudio.pause(); } catch (e) {} }
+        clearFx(false);
+        updatePlayUi();
+      }
+
+      // ===== NATIVE MP4 (H.264/AAC) / WEBM CLEAN RECORDER =====
+      function detectBestRecordFormat() {
+        if (typeof MediaRecorder === 'undefined') return { mime: 'video/webm', ext: 'webm', label: 'WebM' };
+        const candidates = [
+          { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4', label: 'MP4' },
+          { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4', label: 'MP4' },
+          { mime: 'video/mp4', ext: 'mp4', label: 'MP4' },
+          { mime: 'video/webm;codecs=vp9,opus', ext: 'webm', label: 'WebM' },
+          { mime: 'video/webm;codecs=vp8,opus', ext: 'webm', label: 'WebM' },
+          { mime: 'video/webm', ext: 'webm', label: 'WebM' }
+        ];
+        for (const c of candidates) {
+          try { if (MediaRecorder.isTypeSupported(c.mime)) return c; } catch (e) {}
+        }
+        return { mime: 'video/webm', ext: 'webm', label: 'WebM' };
+      }
+
+      const bestRecFmt = detectBestRecordFormat();
+      const recLabelEl = document.getElementById('recLabel');
+      if (recLabelEl) recLabelEl.textContent = `Gravar ${bestRecFmt.label}`;
+      const ovRecLbl = document.getElementById('overlayRecBtnLabel');
+      if (ovRecLbl) ovRecLbl.textContent = `Gravar Vídeo (.${bestRecFmt.ext}) + Iniciar`;
+
+      function setCleanRecordingMode(active) {
+        document.body.classList.toggle('recording-clean', active);
+        const stopPill = document.getElementById('cleanRecStopPill');
+        if (stopPill) stopPill.classList.toggle('hidden', !active);
+      }
+
+      async function startRecording() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+          alert('Use Microsoft Edge ou Google Chrome para gravar o vídeo.');
+          return false;
+        }
+        try {
+          recStream = await navigator.mediaDevices.getDisplayMedia({
+            video: { frameRate: 30, width: { ideal: 1920 }, height: { ideal: 1080 } },
+            audio: true,
+            preferCurrentTab: true
+          });
+          recChunks = [];
+          const fmt = detectBestRecordFormat();
+          mediaRecorder = new MediaRecorder(recStream, {
+            mimeType: fmt.mime,
+            videoBitsPerSecond: 6000000,
+            audioBitsPerSecond: 192000
+          });
+          mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            setCleanRecordingMode(false);
+            const blob = new Blob(recChunks, { type: fmt.mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Video_Apresentacao_Portal_Plasmoto_${new Date().toISOString().slice(0,10)}.${fmt.ext}`;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 3000);
+            if (recStream) recStream.getTracks().forEach(t => t.stop());
+            document.getElementById('recDot').classList.add('hidden');
+            document.getElementById('recLabel').textContent = `Gravar ${fmt.label}`;
+          };
+          setCleanRecordingMode(true);
+          mediaRecorder.start(500);
+          document.getElementById('recDot').classList.remove('hidden');
+          document.getElementById('recLabel').textContent = `Parar & Salvar ${fmt.label}`;
+          return true;
+        } catch (e) {
+          setCleanRecordingMode(false);
+          return false;
+        }
+      }
+      function stopRecording() {
+        if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+        else setCleanRecordingMode(false);
+      }
+      document.getElementById('cleanRecStopPill').addEventListener('click', () => { pausePlayback(); stopRecording(); });
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && mediaRecorder && mediaRecorder.state === 'recording') {
+          pausePlayback(); stopRecording();
+        }
+      });
+
+      // ===== OWN VOICE STUDIO =====
+      const selRecScene = document.getElementById('selRecScene');
+      selRecScene.innerHTML = SCENES.map(s => `<option value="${s.id}">Cena ${s.id}: ${s.title}</option>`).join('');
+      const refreshMicStatus = () => {
+        const sid = Number(selRecScene.value);
+        document.getElementById('micStatus').textContent = customVoiceBlobs[sid]
+          ? `✓ Voz humana gravada para a Cena ${sid}!`
+          : `Nenhuma gravação personalizada na Cena ${sid} (usando voz do navegador).`;
+      };
+      selRecScene.addEventListener('change', refreshMicStatus);
+
+      document.getElementById('btnMicRec').addEventListener('click', async () => {
+        const btn = document.getElementById('btnMicRec');
+        if (micRecorder && micRecorder.state === 'recording') {
+          micRecorder.stop();
+          btn.textContent = '🎙️ Gravar';
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          micChunks = [];
+          const sid = Number(selRecScene.value);
+          micRecorder = new MediaRecorder(stream);
+          micRecorder.ondataavailable = e => { if (e.data.size > 0) micChunks.push(e.data); };
+          micRecorder.onstop = () => {
+            stream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(micChunks, { type: 'audio/webm' });
+            if (customVoiceBlobs[sid]) URL.revokeObjectURL(customVoiceBlobs[sid]);
+            customVoiceBlobs[sid] = URL.createObjectURL(blob);
+            refreshMicStatus();
+            renderChapters();
+          };
+          micRecorder.start();
+          btn.textContent = '⏹ Parar Gravação';
+          document.getElementById('micStatus').textContent = '🔴 Gravando sua voz... Leia a narração da cena e clique em Parar.';
+        } catch (e) {
+          alert('Não foi possível acessar o microfone.');
+        }
+      });
+      document.getElementById('btnMicClear').addEventListener('click', () => {
+        const sid = Number(selRecScene.value);
+        if (customVoiceBlobs[sid]) { URL.revokeObjectURL(customVoiceBlobs[sid]); delete customVoiceBlobs[sid]; }
+        refreshMicStatus(); renderChapters();
+      });
+
+      // ===== UI EVENTS =====
+      document.getElementById('btnPlayPause').addEventListener('click', () => { if (isPlaying) pausePlayback(); else startPlayback(); });
+      document.getElementById('btnOverlayStart').addEventListener('click', startPlayback);
+      document.getElementById('btnOverlayRecStart').addEventListener('click', async () => { curIdx = 0; const ok = await startRecording(); if (ok) startPlayback(); });
+      document.getElementById('btnRecord').addEventListener('click', () => { if (mediaRecorder && mediaRecorder.state === 'recording') stopRecording(); else startRecording(); });
+      document.getElementById('btnPrev').addEventListener('click', () => { curIdx = Math.max(0, curIdx - 1); startPlayback(); });
+      document.getElementById('btnNext').addEventListener('click', () => { curIdx = Math.min(SCENES.length - 1, curIdx + 1); startPlayback(); });
+      document.getElementById('btnToggleFx').addEventListener('click', () => {
+        fxEnabled = !fxEnabled;
+        if (!fxEnabled) { clearFx(false); fxCursor.style.opacity = '0'; }
+        document.getElementById('fxToggleLabel').textContent = fxEnabled ? 'Zoom + Setas: ON' : 'Zoom + Setas: OFF';
+      });
+      document.getElementById('btnMute').addEventListener('click', () => {
+        isMuted = !isMuted;
+        if (isMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+        document.getElementById('muteIcon').setAttribute('data-lucide', isMuted ? 'volume-x' : 'volume-2');
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById('btnFullscreen').addEventListener('click', () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+        else document.exitFullscreen().catch(() => {});
+      });
+
+      // Voice Studio Modal
+      document.getElementById('btnVoiceStudio').addEventListener('click', () => {
+        populateVoices(); refreshMicStatus();
+        document.getElementById('voiceModal').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById('btnCloseVoiceModal').addEventListener('click', () => document.getElementById('voiceModal').classList.add('hidden'));
+      document.getElementById('btnSaveVoiceModal').addEventListener('click', () => { updateVoiceQualityUi(); document.getElementById('voiceModal').classList.add('hidden'); });
+      document.getElementById('selVoice').addEventListener('change', updateVoiceQualityUi);
+      document.getElementById('inpOpenAiKey').addEventListener('input', updateVoiceQualityUi);
+      document.getElementById('btnTestVoice').addEventListener('click', () => {
+        runToken++;
+        speakBeat('Olá! Esta é a prévia da narração do Portal Qualidade Plasmoto. Olha como a voz fica natural e clara para treinar toda a equipe!', runToken);
+      });
+
+      renderChapters();
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
