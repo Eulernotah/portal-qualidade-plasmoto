@@ -1,0 +1,4351 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Central da Qualidade • Plasmoto</title>
+  <style>
+:root {
+  --bg: #0b111b;
+  --bg-elev: #111827;
+  --bg-card: #151e2e;
+  --bg-card-hover: #1b273b;
+  --bg-input: #0d1420;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #eef3fa;
+  --text-muted: #9aa8be;
+  --text-soft: #6f7e96;
+
+  --accent: #f97316;
+  --accent-soft: rgba(249, 115, 22, 0.15);
+  --accent-border: rgba(249, 115, 22, 0.36);
+
+  --info: #38bdf8;
+  --info-soft: rgba(56, 189, 248, 0.14);
+
+  --success: #10b981;
+  --success-soft: rgba(16, 185, 129, 0.14);
+
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.14);
+
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.15);
+
+  --shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+  --radius: 14px;
+  --radius-sm: 10px;
+}
+
+[data-theme="light"] {
+  --bg: #f1f5f9;
+  --bg-elev: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8fafc;
+  --bg-input: #f1f5f9;
+  --border: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-soft: #64748b;
+  --shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--info);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+
+.accent { color: var(--accent); }
+.text-danger { color: var(--danger) !important; }
+
+/* Layout */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 274px;
+  flex-shrink: 0;
+  background: var(--bg-elev);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.sidebar-top {
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), #ea580c);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 14px rgba(249, 115, 22, 0.32);
+}
+
+.brand-badge svg {
+  width: 20px;
+  height: 20px;
+}
+
+.brand-name {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.brand-sub {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
+.nav-menu {
+  flex: 1;
+  padding: 14px 10px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-group-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-soft);
+  font-weight: 700;
+  padding: 10px 10px 4px;
+}
+
+.nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+}
+
+.nav-item svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.nav-item:hover {
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+.nav-item.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.sidebar-footer {
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mobile-bar {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  padding: 0 12px;
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+  justify-content: space-between;
+  z-index: 25;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 20px 32px 54px;
+  max-width: 1240px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* Global Live Portal Machine Filter Bar */
+.live-portal-bar {
+  background: var(--bg-card);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+  padding: 12px 15px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow);
+}
+
+.live-bar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.live-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 240px;
+}
+
+.live-bar-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: var(--success-soft);
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  color: var(--success);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.machine-filter-select {
+  flex: 1;
+  min-width: 240px;
+  max-width: 480px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  outline: none;
+}
+
+.machine-filter-select:focus {
+  border-color: var(--accent);
+}
+
+.live-chips-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.live-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.live-chip strong {
+  color: var(--text);
+}
+
+.live-chip.warn strong {
+  color: var(--danger);
+}
+
+.live-chip.ok strong {
+  color: var(--success);
+}
+
+/* Editable OEE Downtime Stops */
+.oee-stops-panel {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.oee-stops-head {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.oee-stops-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.oee-stop-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  font-size: 0.76rem;
+}
+
+.oee-stop-chip.is-setup {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.oee-stop-chip button {
+  border: none;
+  background: transparent;
+  color: var(--danger);
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0 2px;
+}
+
+.oee-stop-add-row {
+  display: grid;
+  grid-template-columns: 1fr 72px 128px auto;
+  gap: 6px;
+}
+
+.oee-stop-add-row input,
+.oee-stop-add-row select {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-family: inherit;
+}
+
+.pareto-qty-input {
+  width: 68px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.83rem;
+}
+
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+}
+
+.view-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.view-header h1 {
+  margin: 0 0 5px;
+  font-size: 1.64rem;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.93rem;
+  max-width: 680px;
+  line-height: 1.45;
+}
+
+.subtitle-sm {
+  margin: 0 0 12px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Cards */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+}
+
+.card h3 {
+  margin: 0 0 14px;
+  font-size: 1.06rem;
+}
+
+.card-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.card-head-row h3 {
+  margin: 0;
+}
+
+/* Buttons & Controls */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s, background 0.15s, border-color 0.15s;
+}
+
+.btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.btn-full { width: 100%; }
+.btn-sm { padding: 7px 11px; font-size: 0.81rem; }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #ea580c);
+  color: #fff;
+  box-shadow: 0 5px 15px rgba(249, 115, 22, 0.28);
+}
+
+.btn-primary:hover { filter: brightness(1.07); }
+
+.btn-secondary {
+  background: var(--bg-input);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.btn-secondary:hover { background: var(--bg-card-hover); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.btn-ghost:hover {
+  background: var(--bg-input);
+  color: var(--text);
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: var(--bg-card-hover);
+  color: var(--text);
+}
+
+.icon-btn svg { width: 17px; height: 17px; }
+
+.select-compact {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  outline: none;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.badge-accent { background: var(--accent-soft); color: var(--accent); }
+.badge-success { background: var(--success-soft); color: var(--success); }
+.badge-warning { background: var(--warning-soft); color: var(--warning); }
+.badge-danger { background: var(--danger-soft); color: var(--danger); }
+.badge-info { background: var(--info-soft); color: var(--info); }
+
+/* Forms */
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  border-color: var(--accent);
+}
+
+.readonly-metric {
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: var(--success-soft);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: var(--success);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+/* Dashboard */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.kpi-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.kpi-meta {
+  font-size: 0.76rem;
+  color: var(--text-soft);
+}
+
+.section-title {
+  margin: 0 0 12px;
+  font-size: 1.12rem;
+}
+
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.tool-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.14s, border-color 0.14s, background 0.14s;
+}
+
+.tool-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-border);
+  background: var(--bg-card-hover);
+}
+
+.tool-card-highlight {
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.14), rgba(56, 189, 248, 0.08));
+  border-color: var(--accent-border);
+}
+
+.tool-tag {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tool-card h3 {
+  margin: 0;
+  font-size: 1.04rem;
+}
+
+.tool-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  line-height: 1.48;
+  flex: 1;
+}
+
+.tool-link {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 4px;
+}
+
+/* OEE */
+.oee-layout {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.pillar-box {
+  margin-top: 14px;
+  padding: 14px 15px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+}
+
+.pillar-box h4 {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+
+.oee-result-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.gauge-wrap {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  margin: 0 auto;
+}
+
+.oee-gauge {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.gauge-bg {
+  fill: none;
+  stroke: var(--bg-input);
+  stroke-width: 18;
+}
+
+.gauge-fg {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 18;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.35s ease, stroke 0.25s ease;
+}
+
+.gauge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.gauge-caption {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--text-soft);
+  font-weight: 700;
+}
+
+.gauge-center strong {
+  font-size: 2.05rem;
+  line-height: 1.05;
+}
+
+.oee-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.oee-bar-item small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.76rem;
+  color: var(--text-soft);
+}
+
+.oee-bar-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.86rem;
+  margin-bottom: 5px;
+}
+
+.bar-track {
+  height: 9px;
+  border-radius: 99px;
+  background: var(--bg-input);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.3s ease;
+}
+
+.bar-fill.info { background: var(--info); }
+.bar-fill.accent { background: var(--accent); }
+.bar-fill.success { background: var(--success); }
+
+.diagnostic-box {
+  padding: 13px 15px;
+  border-radius: var(--radius-sm);
+  background: var(--info-soft);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.diagnostic-box p {
+  margin: 4px 0 0;
+  color: var(--text);
+}
+
+/* Tables */
+.table-wrap {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.data-table th,
+.data-table td {
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.data-table th {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+}
+
+/* SVG Stage */
+.svg-stage {
+  margin-top: 12px;
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  padding: 10px;
+}
+
+.svg-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.helper-note {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Ishikawa 6Ms */
+.sixm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.m-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.m-card h4 {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--accent);
+}
+
+.cause-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cause-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  font-size: 0.83rem;
+}
+
+.cause-row.priority {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.cause-row span {
+  flex: 1;
+}
+
+.cause-icon-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+  padding: 2px 4px;
+  font-size: 0.92rem;
+}
+
+.cause-icon-btn.star-on {
+  color: var(--accent);
+}
+
+.cause-add-row {
+  display: flex;
+  gap: 6px;
+}
+
+.cause-add-row input {
+  flex: 1;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+.saved-chips-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.saved-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 99px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.saved-chip:hover {
+  border-color: var(--accent);
+}
+
+/* Pareto */
+.pareto-layout {
+  display: grid;
+  grid-template-columns: 0.95fr 1.35fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.inline-add-form {
+  display: grid;
+  grid-template-columns: 1fr 84px auto;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.inline-add-form input {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 0.87rem;
+}
+
+/* 5 Whys & 5W2H */
+.whys-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.why-row {
+  display: grid;
+  grid-template-columns: 108px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.why-row span {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.why-row input {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 0.88rem;
+}
+
+.root-cause-input {
+  border-color: var(--accent-border) !important;
+  background: var(--accent-soft) !important;
+  font-weight: 600;
+}
+
+.action-form {
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+}
+
+.action-form-bottom {
+  margin-top: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pill-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pill-btn {
+  padding: 5px 11px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pill-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.status-select {
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* CEP & Tally */
+.cep-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 0.95fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.cep-stats-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.mini-stat {
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.mini-stat span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-soft);
+}
+
+.mini-stat strong {
+  font-size: 1.05rem;
+}
+
+.tally-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tally-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+}
+
+.tally-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.tally-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tally-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tally-btn.plus {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.tally-count {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.98rem;
+}
+
+.tally-footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* FMEA, Quick Calculators & GUT */
+.fmea-scores-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.calc-results-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.gut-form {
+  display: grid;
+  grid-template-columns: 2fr repeat(3, 110px) auto;
+  gap: 10px;
+  align-items: end;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+}
+
+/* Modal & Toast */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 60;
+}
+
+.modal {
+  width: 100%;
+  max-width: 560px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.modal-body {
+  padding: 18px;
+}
+
+.info-panel {
+  padding: 13px 15px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+
+.info-panel ol {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--text-muted);
+}
+
+.info-panel li { margin-bottom: 4px; }
+
+.backup-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 80;
+}
+
+.toast {
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--accent);
+  color: var(--text);
+  padding: 11px 16px;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  font-size: 0.86rem;
+}
+
+/* Responsive */
+@media (max-width: 1020px) {
+  .kpi-grid, .tools-grid, .sixm-grid { grid-template-columns: repeat(2, 1fr); }
+  .oee-layout, .pareto-layout, .cep-grid, .calc-grid { grid-template-columns: 1fr; }
+  .fmea-scores-row, .gut-form { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 820px) {
+  .sidebar {
+    position: fixed;
+    left: -285px;
+    transition: left 0.22s ease;
+  }
+  .sidebar.open { left: 0; }
+  .mobile-bar { display: flex; }
+  .main-content { padding: 70px 14px 40px; }
+  .kpi-grid, .tools-grid, .sixm-grid, .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+  .oee-stop-add-row { grid-template-columns: 1fr 1fr; }
+  .cep-stats-row { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media print {
+  .sidebar, .mobile-bar, .header-actions, .inline-add-form, .action-form, .cause-add-row {
+    display: none !important;
+  }
+  body, .card, .main-content {
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: none !important;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+              <path d="M2 17l10 5 10-5"></path>
+              <path d="M2 12l10 5 10-5"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">Central <span class="accent">Qualidade</span></div>
+            <div class="brand-sub">Plasmoto • Injeção & Produção</div>
+          </div>
+        </div>
+        <button class="icon-btn" id="themeToggleBtn" title="Alternar tema claro/escuro" aria-label="Alternar tema">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="nav-menu" aria-label="Ferramentas da Qualidade">
+        <div class="nav-group-label">Visão Geral</div>
+        <button class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Painel Geral</span>
+        </button>
+
+        <div class="nav-group-label">Ferramentas Prontas</div>
+        <button class="nav-item" data-view="oee">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="2"/></svg>
+          <span>Calculadora de OEE</span>
+        </button>
+        <button class="nav-item" data-view="ishikawa">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="2" y1="12" x2="20" y2="12"/><polyline points="17 8 21 12 17 16"/><line x1="6" y1="5" x2="10" y2="12"/><line x1="12" y1="5" x2="16" y2="12"/><line x1="6" y1="19" x2="10" y2="12"/><line x1="12" y1="19" x2="16" y2="12"/></svg>
+          <span>Ishikawa (6Ms)</span>
+        </button>
+        <button class="nav-item" data-view="pareto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><path d="M4 11l6-5 8-2"/></svg>
+          <span>Gráfico de Pareto</span>
+        </button>
+        <button class="nav-item" data-view="action">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>5 Porquês & 5W2H</span>
+        </button>
+        <button class="nav-item" data-view="cep">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>CEP & Folha de Refugo</span>
+        </button>
+        <button class="nav-item" data-view="fmea">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>FMEA de Processo (NPR)</span>
+        </button>
+        <button class="nav-item" data-view="calc">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
+          <span>Calculadoras Rápidas</span>
+        </button>
+        <button class="nav-item" data-view="gut">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span>Matriz GUT</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="./index.html" class="btn btn-ghost btn-full btn-sm" id="backToPortalLink" style="text-decoration:none;">
+          ← Voltar ao Hub Plasmoto
+        </a>
+        <button class="btn btn-secondary btn-full btn-sm" id="openShareModalBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Usar em Outro PC / Backup
+        </button>
+        <button class="btn btn-ghost btn-full btn-sm" id="printCurrentBtn">
+          Imprimir / Salvar PDF
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile Topbar -->
+    <div class="mobile-bar">
+      <button class="icon-btn" id="mobileMenuBtn" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <strong>Central da Qualidade • Plasmoto</strong>
+      <button class="btn btn-secondary btn-sm" id="mobileShareBtn">Outro PC</button>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- BARRA GLOBAL AO VIVO — FILTRO POR MÁQUINA DO PORTAL PLASMOTO -->
+      <div class="live-portal-bar" id="livePortalBar">
+        <div class="live-bar-top">
+          <div class="live-bar-left">
+            <span class="live-pill" id="livePortalBadge">
+              <span class="live-dot"></span>
+              <span id="livePortalStatusText">Base 11 Injetoras Plasmoto</span>
+            </span>
+            <select id="globalMachineSelect" class="machine-filter-select" aria-label="Filtrar por máquina injetora">
+              <option value="ALL">Todas as Máquinas (Parque Fabril — 11 injetoras)</option>
+            </select>
+          </div>
+          <div class="live-bar-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnApplyMachineNow" title="Recarregar os números ao vivo desta máquina nos campos abaixo">↺ Reaplicar dados</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshPortalData" title="Puxar dados atualizados agora do Portal / Planilha 1.0">↻ Sincronizar Portal</button>
+          </div>
+        </div>
+        <div class="live-chips-strip" id="liveMachineChips"></div>
+      </div>
+
+      <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+      <section class="view active" id="view-dashboard">
+        <div class="view-header">
+          <div>
+            <h1>Central da Qualidade • Plasmoto</h1>
+            <p class="subtitle">Todas as ferramentas e cálculos prontos para o chão de fábrica de injeção plástica — fácil de usar, visual e pronto para rodar em qualquer computador.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary btn-sm" id="goOeeQuickBtn">Calcular OEE Agora</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Último OEE Registrado</span>
+            <strong class="kpi-value accent" id="dashOeeValue">--%</strong>
+            <span class="kpi-meta" id="dashOeeMeta">Nenhum turno salvo ainda</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Defeitos no Pareto Atual</span>
+            <strong class="kpi-value" id="dashParetoTotal">0</strong>
+            <span class="kpi-meta" id="dashParetoTop">Principal causa: --</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Análises Ishikawa Salvas</span>
+            <strong class="kpi-value" id="dashIshikawaCount">0</strong>
+            <span class="kpi-meta">Espinha de Peixe (6Ms)</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Ações 5W2H Abertas</span>
+            <strong class="kpi-value" id="dashActionsOpen">0</strong>
+            <span class="kpi-meta" id="dashActionsDone">0 concluídas</span>
+          </div>
+        </div>
+
+        <h2 class="section-title">Escolha uma ferramenta</h2>
+        <div class="tools-grid">
+          <article class="tool-card" data-jump="oee">
+            <div class="tool-tag">Eficiência</div>
+            <h3>Calculadora de OEE</h3>
+            <p>Calcule Disponibilidade, Performance e Qualidade das injetoras considerando setup de molde, tempo de ciclo, cavidades e refugo.</p>
+            <span class="tool-link">Abrir calculadora →</span>
+          </article>
+
+          <article class="tool-card" data-jump="ishikawa">
+            <div class="tool-tag">Causa Raiz</div>
+            <h3>Diagrama de Ishikawa (6Ms)</h3>
+            <p>Espinha de peixe interativa com modelos prontos para rebarba, falha de preenchimento, manchas, rechupamento e setup longo.</p>
+            <span class="tool-link">Montar diagrama →</span>
+          </article>
+
+          <article class="tool-card" data-jump="pareto">
+            <div class="tool-tag">Priorização 80/20</div>
+            <h3>Gráfico de Pareto</h3>
+            <p>Descubra na hora quais 2 ou 3 defeitos de injeção ou paradas de máquina estão causando 80% das suas perdas no turno.</p>
+            <span class="tool-link">Abrir Pareto →</span>
+          </article>
+
+          <article class="tool-card" data-jump="action">
+            <div class="tool-tag">Resolução</div>
+            <h3>5 Porquês & Plano 5W2H</h3>
+            <p>Vá fundo até a causa raiz de um problema na máquina e já transforme em plano de ação com responsável, prazo e status.</p>
+            <span class="tool-link">Abrir 5W2H →</span>
+          </article>
+
+          <article class="tool-card" data-jump="cep">
+            <div class="tool-tag">Controle de Processo</div>
+            <h3>CEP (Cp/Cpk) & Folha de Refugo</h3>
+            <p>Carta de controle para peso/medida da peça injetada com cálculo de Cp/Cpk e contador rápido de refugo ligado ao Pareto.</p>
+            <span class="tool-link">Abrir CEP & Folha →</span>
+          </article>
+
+          <article class="tool-card" data-jump="fmea">
+            <div class="tool-tag">Análise de Risco</div>
+            <h3>FMEA de Processo (NPR)</h3>
+            <p>Calcule automaticamente o NPR (Severidade × Ocorrência × Detecção) com exemplos de injeção e destaque de riscos críticos.</p>
+            <span class="tool-link">Abrir FMEA →</span>
+          </article>
+
+          <article class="tool-card" data-jump="calc">
+            <div class="tool-tag">Sem Conta de Cabeça</div>
+            <h3>Calculadoras de Fábrica</h3>
+            <p>PPM / % de Refugo, Meta & Tempo de OP, Consumo de Matéria-Prima + Pigmento/Moído e Amostragem NBR 5426 (NQA).</p>
+            <span class="tool-link">Abrir calculadoras →</span>
+          </article>
+
+          <article class="tool-card" data-jump="gut">
+            <div class="tool-tag">Prioridade Rápida</div>
+            <h3>Matriz GUT</h3>
+            <p>Pontue Gravidade × Urgência × Tendência (1 a 5) para ordenar na hora qual problema do turno resolver primeiro.</p>
+            <span class="tool-link">Abrir Matriz GUT →</span>
+          </article>
+
+          <article class="tool-card tool-card-highlight" id="dashCloudCard">
+            <div class="tool-tag">Acesso Remoto</div>
+            <h3>Usar em Outro Computador</h3>
+            <p>Veja como abrir esta Central no PC da fábrica, em casa ou no celular — e faça backup ou restauração dos seus dados em 1 clique.</p>
+            <span class="tool-link">Ver opções →</span>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: OEE CALCULATOR ==================== -->
+      <section class="view" id="view-oee">
+        <div class="view-header">
+          <div>
+            <h1>Calculadora de OEE — Injeção Plástica</h1>
+            <p class="subtitle">Preencha os dados do turno da injetora e veja na hora onde estão as maiores perdas (paradas/setup, ciclo lento ou refugo).</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-sm" id="oeeSampleBtn">Carregar Exemplo Plasmoto</button>
+            <button class="btn btn-primary btn-sm" id="oeeSaveBtn">Salvar Turno no Histórico</button>
+          </div>
+        </div>
+
+        <div class="oee-layout">
+          <!-- Inputs -->
+          <div class="card">
+            <h3>Dados do Turno e da Injetora</h3>
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="oeeMachine">Máquina / Injetora</label>
+                <input type="text" id="oeeMachine" value="Injetora 04 (250T)" />
+              </div>
+              <div class="field">
+                <label for="oeePart">Peça / Molde</label>
+                <input type="text" id="oeePart" value="Para-lama Dianteiro CG 160" />
+              </div>
+              <div class="field">
+                <label for="oeeShift">Turno / Data</label>
+                <input type="text" id="oeeShift" value="Turno A" />
+              </div>
+            </div>
+
+            <div class="pillar-box">
+              <h4>1. Disponibilidade (Tempo de Máquina Rodando)</h4>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="oeePlannedMin">Tempo total do turno (min)</label>
+                  <input type="number" id="oeePlannedMin" min="1" step="1" value="480" />
+                </div>
+                <div class="field">
+                  <label for="oeeScheduledStop">Paradas programadas — refeição/DDS (min)</label>
+                  <input type="number" id="oeeScheduledStop" min="0" step="1" value="30" />
+                </div>
+                <div class="field">
+                  <label for="oeeSetupStop">Tempo de setup / troca de molde ou cor (min)</label>
+                  <input type="number" id="oeeSetupStop" min="0" step="1" value="35" />
+                </div>
+                <div class="field">
+                  <label for="oeeUnplannedStop">Outras paradas — quebra, falta material, ajuste (min)</label>
+                  <input type="number" id="oeeUnplannedStop" min="0" step="1" value="25" />
+                </div>
+              </div>
+
+              <div class="oee-stops-panel">
+                <div class="oee-stops-head">
+                  <span>Paradas puxadas da máquina (adicione ou remova para simular)</span>
+                </div>
+                <div id="oeeStopsList" class="oee-stops-list"></div>
+                <div class="oee-stop-add-row">
+                  <input type="text" id="oeeNewStopReason" placeholder="Nova parada (ex.: Troca de molde, Ajuste bico...)" />
+                  <input type="number" id="oeeNewStopMin" min="1" step="1" placeholder="Min" />
+                  <select id="oeeNewStopType">
+                    <option value="unplanned">Outra parada</option>
+                    <option value="setup">Setup / Molde</option>
+                  </select>
+                  <button type="button" class="btn btn-secondary btn-sm" id="oeeAddStopBtn">+ Parada</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pillar-box">
+              <h4>2. Performance (Velocidade / Tempo de Ciclo)</h4>
+              <div class="form-grid-3">
+                <div class="field">
+                  <label for="oeeIdealCycle">Ciclo padrão da ficha (seg)</label>
+                  <input type="number" id="oeeIdealCycle" min="0.5" step="0.5" value="32" />
+                </div>
+                <div class="field">
+                  <label for="oeeCavities">Cavidades do molde</label>
+                  <input type="number" id="oeeCavities" min="1" step="1" value="2" />
+                </div>
+                <div class="field">
+                  <label for="oeeTotalProduced">Total de peças injetadas</label>
+                  <input type="number" id="oeeTotalProduced" min="0" step="1" value="1320" />
+                </div>
+              </div>
+            </div>
+
+            <div class="pillar-box">
+              <h4>3. Qualidade (Peças Boas vs. Refugo)</h4>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="oeeScrap">Peças refugadas (rebarba, falha, purga, mancha)</label>
+                  <input type="number" id="oeeScrap" min="0" step="1" value="48" />
+                </div>
+                <div class="field">
+                  <label>Peças Boas (calculado)</label>
+                  <div class="readonly-metric" id="oeeGoodPiecesOut">1.272 peças</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Result Panel -->
+          <div class="card oee-result-card">
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 220 220" class="oee-gauge" aria-label="Medidor OEE">
+                <circle cx="110" cy="110" r="90" class="gauge-bg"></circle>
+                <circle cx="110" cy="110" r="90" class="gauge-fg" id="oeeGaugeCircle" stroke-dasharray="565.48" stroke-dashoffset="565.48"></circle>
+              </svg>
+              <div class="gauge-center">
+                <span class="gauge-caption">OEE GLOBAL</span>
+                <strong id="oeeGlobalPct">0,0%</strong>
+                <span class="badge" id="oeeStatusBadge">--</span>
+              </div>
+            </div>
+
+            <div class="oee-bars">
+              <div class="oee-bar-item">
+                <div class="oee-bar-head">
+                  <span>Disponibilidade</span>
+                  <strong id="oeeDispPct">0%</strong>
+                </div>
+                <div class="bar-track"><div class="bar-fill info" id="oeeDispBar"></div></div>
+                <small id="oeeDispDetail">--</small>
+              </div>
+
+              <div class="oee-bar-item">
+                <div class="oee-bar-head">
+                  <span>Performance</span>
+                  <strong id="oeePerfPct">0%</strong>
+                </div>
+                <div class="bar-track"><div class="bar-fill accent" id="oeePerfBar"></div></div>
+                <small id="oeePerfDetail">--</small>
+              </div>
+
+              <div class="oee-bar-item">
+                <div class="oee-bar-head">
+                  <span>Qualidade</span>
+                  <strong id="oeeQualPct">0%</strong>
+                </div>
+                <div class="bar-track"><div class="bar-fill success" id="oeeQualBar"></div></div>
+                <small id="oeeQualDetail">--</small>
+              </div>
+            </div>
+
+            <div class="diagnostic-box" id="oeeDiagnosticBox">
+              <strong>Diagnóstico no Chão de Fábrica:</strong>
+              <p id="oeeDiagnosticText">Preencha os números para ver o diagnóstico automático.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- OEE History -->
+        <div class="card mt-16">
+          <div class="card-head-row">
+            <h3>Histórico de Turnos Salvos</h3>
+            <button class="btn btn-secondary btn-sm" id="oeeExportCsvBtn">Exportar CSV (Excel)</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Data / Turno</th>
+                  <th>Injetora</th>
+                  <th>Peça / Molde</th>
+                  <th>Disp.</th>
+                  <th>Perf.</th>
+                  <th>Qual.</th>
+                  <th>OEE</th>
+                  <th>Peças Boas / Refugo</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="oeeHistoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: ISHIKAWA (6Ms) ==================== -->
+      <section class="view" id="view-ishikawa">
+        <div class="view-header">
+          <div>
+            <h1>Diagrama de Ishikawa (Espinha de Peixe — 6Ms)</h1>
+            <p class="subtitle">Investigue causas de defeitos na injeção plástica, marque as causas raiz prioritárias e exporte o gráfico pronto.</p>
+          </div>
+          <div class="header-actions">
+            <select id="ishikawaRncSelect" class="select-compact">
+              <option value="">Puxar de RNC aberta...</option>
+            </select>
+            <select id="ishikawaTemplateSelect" class="select-compact">
+              <option value="">Modelos prontos Plasmoto...</option>
+              <option value="rebarba">Rebarba excessiva na carenagem</option>
+              <option value="falha_preenchimento">Falha de preenchimento (peça incompleta)</option>
+              <option value="manchas">Manchas / contaminação de cor</option>
+              <option value="empenamento">Rechupamento / empenamento</option>
+              <option value="setup">Tempo alto de setup / troca de molde</option>
+              <option value="vazio">Limpar (novo diagrama em branco)</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" id="ishikawaDownloadPngBtn">Baixar Imagem PNG</button>
+            <button class="btn btn-secondary btn-sm" id="ishikawaTo5WhysBtn">Levar para 5 Porquês →</button>
+            <button class="btn btn-primary btn-sm" id="ishikawaSaveBtn">Salvar Análise</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="field">
+            <label for="ishikawaEffectInput">Problema / Efeito Principal (Cabeça do Peixe)</label>
+            <input type="text" id="ishikawaEffectInput" placeholder="Ex.: Rebarba excessiva no para-lama dianteiro (Injetora 04)" />
+          </div>
+
+          <div class="svg-stage" id="ishikawaSvgWrap">
+            <!-- SVG Fishbone gerado dinamicamente -->
+          </div>
+          <p class="helper-note">Dica: clique na estrela ★ ao lado de qualquer causa abaixo para destacá-la em laranja como <strong>Causa Raiz Provável</strong> no diagrama.</p>
+        </div>
+
+        <div class="sixm-grid mt-16" id="ishikawaSixMGrid">
+          <!-- 6 cards gerados via JS -->
+        </div>
+
+        <div class="card mt-16">
+          <div class="card-head-row">
+            <h3>Análises Ishikawa Salvas</h3>
+          </div>
+          <div id="ishikawaSavedList" class="saved-chips-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: PARETO ==================== -->
+      <section class="view" id="view-pareto">
+        <div class="view-header">
+          <div>
+            <h1>Gráfico de Pareto (Regra 80/20)</h1>
+            <p class="subtitle">Cadastre os defeitos ou paradas do turno. O sistema ordena do maior para o menor e aponta onde agir primeiro.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary btn-sm" id="paretoLiveScrapBtn">Refugo Real (Máquinas)</button>
+            <button class="btn btn-secondary btn-sm" id="paretoLiveStopsBtn">Paradas Reais (Turno)</button>
+            <select id="paretoPresetSelect" class="select-compact">
+              <option value="">Carregar exemplo pronto...</option>
+              <option value="defeitos">Refugo por Defeito de Injeção (Plasmoto)</option>
+              <option value="paradas">Paradas de Injetora no Mês (min)</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" id="paretoDownloadPngBtn">Baixar Gráfico PNG</button>
+            <button class="btn btn-secondary btn-sm" id="paretoExportCsvBtn">Exportar CSV</button>
+          </div>
+        </div>
+
+        <div class="pareto-layout">
+          <div class="card">
+            <div class="field">
+              <label for="paretoTitleInput">Título da Análise</label>
+              <input type="text" id="paretoTitleInput" value="Refugo por Defeito de Injeção — Turno Semanal" />
+            </div>
+
+            <form class="inline-add-form" id="paretoAddForm">
+              <input type="text" id="paretoItemName" placeholder="Ex.: Rebarba, Falha preenchimento, Setup..." required />
+              <input type="number" id="paretoItemQty" min="1" step="1" placeholder="Qtd" required />
+              <button type="submit" class="btn btn-primary btn-sm">+ Adicionar</button>
+            </form>
+
+            <div class="table-wrap mt-12">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Causa / Defeito</th>
+                    <th>Qtd</th>
+                    <th>%</th>
+                    <th>% Acum.</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="paretoTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head-row">
+              <h3 id="paretoChartHeading">Gráfico de Pareto</h3>
+              <span class="badge badge-accent" id="paretoTotalBadge">Total: 0</span>
+            </div>
+            <div class="svg-stage" id="paretoSvgWrap"></div>
+            <div class="diagnostic-box mt-12" id="paretoSummaryBox">
+              <strong>Foco Prioritário (80/20):</strong>
+              <p id="paretoSummaryText">--</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: 5 PORQUÊS & 5W2H ==================== -->
+      <section class="view" id="view-action">
+        <div class="view-header">
+          <div>
+            <h1>5 Porquês & Plano de Ação 5W2H</h1>
+            <p class="subtitle">Investigue a causa raiz passo a passo e já cadastre as ações corretivas com responsável e prazo.</p>
+          </div>
+          <div class="header-actions">
+            <select id="whyRncSelect" class="select-compact">
+              <option value="">Puxar de RNC aberta...</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" id="whySampleBtn">Exemplo Plasmoto</button>
+            <button class="btn btn-secondary btn-sm" id="export5w2hCsvBtn">Exportar 5W2H (CSV)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head-row">
+            <h3>Análise dos 5 Porquês</h3>
+            <button class="btn btn-primary btn-sm" id="save5WhysBtn">Salvar 5 Porquês</button>
+          </div>
+          <div class="field">
+            <label for="whyProblem">Problema observado na fábrica</label>
+            <input type="text" id="whyProblem" placeholder="Ex.: Peças do para-lama saindo com rebarba após 2h de produção" />
+          </div>
+          <div class="whys-stack">
+            <div class="why-row"><span>1º Por quê?</span><input type="text" id="why1" placeholder="Por que isso aconteceu?" /></div>
+            <div class="why-row"><span>2º Por quê?</span><input type="text" id="why2" placeholder="E por que a causa acima aconteceu?" /></div>
+            <div class="why-row"><span>3º Por quê?</span><input type="text" id="why3" placeholder="Continue aprofundando..." /></div>
+            <div class="why-row"><span>4º Por quê?</span><input type="text" id="why4" placeholder="Qual falha de processo/padrão permitiu isso?" /></div>
+            <div class="why-row"><span>5º Por quê?</span><input type="text" id="why5" placeholder="Causa raiz real na origem" /></div>
+          </div>
+          <div class="field mt-12">
+            <label for="whyRootCause">Causa Raiz Confirmada</label>
+            <input type="text" id="whyRootCause" class="root-cause-input" placeholder="Resumo claro da causa raiz para atacar no 5W2H abaixo" />
+          </div>
+        </div>
+
+        <div class="card mt-16">
+          <div class="card-head-row">
+            <h3>Plano de Ação 5W2H</h3>
+            <div class="pill-group" id="actionStatusFilters">
+              <button class="pill-btn active" data-filter="all">Todas</button>
+              <button class="pill-btn" data-filter="Pendente">Pendentes</button>
+              <button class="pill-btn" data-filter="Em andamento">Em andamento</button>
+              <button class="pill-btn" data-filter="Concluído">Concluídas</button>
+            </div>
+          </div>
+
+          <form class="action-form" id="add5w2hForm">
+            <div class="form-grid-3">
+              <div class="field"><label>O quê? (What)</label><input type="text" id="wWhat" placeholder="Ação corretiva" required /></div>
+              <div class="field"><label>Por quê? (Why)</label><input type="text" id="wWhy" placeholder="Motivo / objetivo" /></div>
+              <div class="field"><label>Onde? (Where)</label><input type="text" id="wWhere" placeholder="Injetora / setor" /></div>
+              <div class="field"><label>Quem? (Who)</label><input type="text" id="wWho" placeholder="Responsável" required /></div>
+              <div class="field"><label>Quando? (When)</label><input type="date" id="wWhen" /></div>
+              <div class="field"><label>Como? (How)</label><input type="text" id="wHow" placeholder="Como será executado" /></div>
+            </div>
+            <div class="action-form-bottom">
+              <div class="field" style="max-width: 240px; margin: 0;">
+                <label>Quanto? (How Much)</label>
+                <input type="text" id="wHowMuch" placeholder="Ex.: Sem custo / R$ 250" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">+ Adicionar Ação ao Plano</button>
+            </div>
+          </form>
+
+          <div class="table-wrap mt-16">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>O quê (What)</th>
+                  <th>Onde / Por quê</th>
+                  <th>Quem</th>
+                  <th>Prazo</th>
+                  <th>Como / Custo</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="action5w2hBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 6: CEP & FOLHA DE VERIFICAÇÃO ==================== -->
+      <section class="view" id="view-cep">
+        <div class="view-header">
+          <div>
+            <h1>CEP (Carta de Controle & Cp/Cpk) + Folha de Refugo</h1>
+            <p class="subtitle">Acompanhe estabilidade de peso ou medida da peça injetada e faça apontamento rápido de defeitos no turno.</p>
+          </div>
+        </div>
+
+        <div class="cep-grid">
+          <!-- CEP Card -->
+          <div class="card">
+            <div class="card-head-row">
+              <h3>Carta de Controle & Capabilidade (Cp / Cpk)</h3>
+              <button class="btn btn-secondary btn-sm" id="cepSampleBtn">Exemplo Peso Peça (g)</button>
+            </div>
+
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="cepMeasureName">Característica / Unidade</label>
+                <input type="text" id="cepMeasureName" value="Peso Carenagem Lateral (g)" />
+              </div>
+              <div class="field">
+                <label for="cepLsl">LIE (Limite Inf. Especif.)</label>
+                <input type="number" id="cepLsl" step="0.1" value="143.0" />
+              </div>
+              <div class="field">
+                <label for="cepUsl">LSE (Limite Sup. Especif.)</label>
+                <input type="number" id="cepUsl" step="0.1" value="147.0" />
+              </div>
+            </div>
+
+            <div class="field mt-12">
+              <label for="cepValuesInput">Medições das amostras (separe por vírgula, espaço ou Enter)</label>
+              <textarea id="cepValuesInput" rows="3">145.1, 144.8, 145.3, 145.0, 144.6, 145.5, 145.2, 144.9, 146.2, 145.1, 144.7, 145.4, 145.0, 144.8, 145.2</textarea>
+            </div>
+
+            <div class="cep-stats-row">
+              <div class="mini-stat"><span>Média (X̄)</span><strong id="cepMeanOut">--</strong></div>
+              <div class="mini-stat"><span>Desvio (σ)</span><strong id="cepStdOut">--</strong></div>
+              <div class="mini-stat"><span>Cp</span><strong id="cepCpOut">--</strong></div>
+              <div class="mini-stat"><span>Cpk</span><strong id="cepCpkOut">--</strong></div>
+              <div class="mini-stat"><span>Fora Especif.</span><strong id="cepOosOut">0</strong></div>
+            </div>
+
+            <div class="svg-stage mt-12" id="cepSvgWrap"></div>
+            <div class="diagnostic-box mt-12">
+              <strong>Avaliação do Processo:</strong>
+              <p id="cepVerdictText">--</p>
+            </div>
+          </div>
+
+          <!-- Folha de Verificação -->
+          <div class="card">
+            <div class="card-head-row">
+              <h3>Folha de Verificação — Refugo no Turno</h3>
+              <button class="btn btn-ghost btn-sm text-danger" id="tallyResetBtn">Zerar</button>
+            </div>
+            <p class="subtitle-sm">Toque em <strong>+</strong> a cada peça refugada na injetora. No fim do turno, envie tudo direto para o Gráfico de Pareto.</p>
+
+            <div class="tally-list" id="tallyList"></div>
+
+            <div class="tally-footer">
+              <div>Total contado: <strong id="tallyTotalCount">0</strong> peças</div>
+              <button class="btn btn-primary btn-sm" id="tallyToParetoBtn">Enviar para o Pareto →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 7: FMEA DE PROCESSO (NPR) ==================== -->
+      <section class="view" id="view-fmea">
+        <div class="view-header">
+          <div>
+            <h1>FMEA de Processo (PFMEA — Cálculo de NPR)</h1>
+            <p class="subtitle">Identifique falhas antes de virarem refugo ou reclamação de cliente. O NPR (S × O × D) é calculado e ordenado do maior risco para o menor.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-sm" id="fmeaSampleBtn">Carregar Exemplos Plasmoto</button>
+            <button class="btn btn-secondary btn-sm" id="fmeaExportCsvBtn">Exportar CSV</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Novo Modo de Falha</h3>
+          <form class="action-form" id="fmeaAddForm">
+            <div class="form-grid-3">
+              <div class="field"><label>Etapa / Processo</label><input type="text" id="fmeaStep" placeholder="Ex.: Injeção / Fechamento do molde" required /></div>
+              <div class="field"><label>Modo de Falha Potencial</label><input type="text" id="fmeaMode" placeholder="Ex.: Rebarba na borda da peça" required /></div>
+              <div class="field"><label>Efeito na Peça / Cliente</label><input type="text" id="fmeaEffect" placeholder="Ex.: Retrabalho ou corte no manuseio" /></div>
+              <div class="field"><label>Causa Potencial</label><input type="text" id="fmeaCause" placeholder="Ex.: Pressão de recalque alta / desgaste molde" /></div>
+              <div class="field"><label>Controle Atual</label><input type="text" id="fmeaControl" placeholder="Ex.: Inspeção visual de 1ª peça" /></div>
+              <div class="field"><label>Ação Recomendada</label><input type="text" id="fmeaAction" placeholder="Ex.: Travar receita CLP + preventiva molde" /></div>
+            </div>
+            <div class="fmea-scores-row mt-12">
+              <div class="field"><label>Severidade (S: 1–10)</label><input type="number" id="fmeaS" min="1" max="10" value="7" required /></div>
+              <div class="field"><label>Ocorrência (O: 1–10)</label><input type="number" id="fmeaO" min="1" max="10" value="5" required /></div>
+              <div class="field"><label>Detecção (D: 1–10)</label><input type="number" id="fmeaD" min="1" max="10" value="4" required /></div>
+              <div class="field">
+                <label>NPR Previsto (S × O × D)</label>
+                <div class="readonly-metric" id="fmeaPreviewNpr">140 (Crítico)</div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">+ Adicionar ao FMEA</button>
+            </div>
+          </form>
+
+          <div class="table-wrap mt-16">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Etapa / Modo de Falha</th>
+                  <th>Efeito &amp; Causa</th>
+                  <th>S</th>
+                  <th>O</th>
+                  <th>D</th>
+                  <th>NPR</th>
+                  <th>Controle &amp; Ação</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="fmeaTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 8: CALCULADORAS RÁPIDAS DE FÁBRICA ==================== -->
+      <section class="view" id="view-calc">
+        <div class="view-header">
+          <div>
+            <h1>Calculadoras Rápidas — Chão de Fábrica Plasmoto</h1>
+            <p class="subtitle">Contas do dia a dia da injeção plástica e qualidade prontas na hora — sem precisar fazer conta de cabeça.</p>
+          </div>
+        </div>
+
+        <div class="calc-grid">
+          <!-- 1. PPM & Taxa de Refugo -->
+          <div class="card">
+            <h3>1. Taxa de Refugo, PPM &amp; Nível Sigma</h3>
+            <div class="form-grid-2">
+              <div class="field"><label>Total de peças produzidas</label><input type="number" id="calcPpmTotal" min="1" value="2500" /></div>
+              <div class="field"><label>Peças refugadas / defeituosas</label><input type="number" id="calcPpmBad" min="0" value="42" /></div>
+            </div>
+            <div class="calc-results-3 mt-12">
+              <div class="mini-stat"><span>% Refugo</span><strong id="outScrapPct">1,68%</strong></div>
+              <div class="mini-stat"><span>PPM (Partes/Milhão)</span><strong id="outPpmVal" class="accent">16.800</strong></div>
+              <div class="mini-stat"><span>Aprovação (Yield)</span><strong id="outYieldPct">98,32%</strong></div>
+            </div>
+          </div>
+
+          <!-- 2. Meta de Produção & Tempo de OP -->
+          <div class="card">
+            <h3>2. Meta por Hora / Turno &amp; Tempo de OP</h3>
+            <div class="form-grid-2">
+              <div class="field"><label>Ciclo padrão (segundos)</label><input type="number" id="calcOpCycle" min="0.5" step="0.5" value="32" /></div>
+              <div class="field"><label>Cavidades do molde</label><input type="number" id="calcOpCav" min="1" value="2" /></div>
+              <div class="field"><label>Quantidade da OP (peças)</label><input type="number" id="calcOpQty" min="1" value="4000" /></div>
+              <div class="field"><label>Eficiência esperada (%)</label><input type="number" id="calcOpEff" min="10" max="100" value="85" /></div>
+            </div>
+            <div class="calc-results-3 mt-12">
+              <div class="mini-stat"><span>Peças / Hora (100%)</span><strong id="outPcsHour">225</strong></div>
+              <div class="mini-stat"><span>Peças / Turno (8h real)</span><strong id="outPcsShift">1.530</strong></div>
+              <div class="mini-stat"><span>Tempo p/ fechar OP</span><strong id="outOpTime" class="accent">20h 55m</strong></div>
+            </div>
+          </div>
+
+          <!-- 3. Consumo de Matéria-Prima + Pigmento + Moído -->
+          <div class="card">
+            <h3>3. Matéria-Prima (kg), Pigmento &amp; Moído</h3>
+            <div class="form-grid-2">
+              <div class="field"><label>Peso da peça (gramas)</label><input type="number" id="calcMpPartG" min="0.1" step="0.5" value="145" /></div>
+              <div class="field"><label>Peso do galho/canal por ciclo (g)</label><input type="number" id="calcMpRunnerG" min="0" step="0.5" value="18" /></div>
+              <div class="field"><label>Cavidades do molde</label><input type="number" id="calcMpCav" min="1" value="2" /></div>
+              <div class="field"><label>Qtd. de peças do lote</label><input type="number" id="calcMpQty" min="1" value="3000" /></div>
+              <div class="field"><label>% Pigmento / Masterbatch</label><input type="number" id="calcMpPigment" min="0" max="20" step="0.1" value="2" /></div>
+              <div class="field"><label>% Material moído permitido</label><input type="number" id="calcMpRegrind" min="0" max="100" step="1" value="15" /></div>
+            </div>
+            <div class="calc-results-3 mt-12">
+              <div class="mini-stat"><span>Total Polímero</span><strong id="outMpTotal">462,0 kg</strong></div>
+              <div class="mini-stat"><span>Virgem / Moído</span><strong id="outMpSplit">392,7 / 69,3 kg</strong></div>
+              <div class="mini-stat"><span>Pigmento</span><strong id="outMpPigment" class="accent">9,24 kg</strong></div>
+            </div>
+          </div>
+
+          <!-- 4. Amostragem NBR 5426 (NQA) -->
+          <div class="card">
+            <h3>4. Amostragem de Inspeção (NBR 5426 / NQA)</h3>
+            <div class="form-grid-2">
+              <div class="field"><label>Tamanho do lote (peças)</label><input type="number" id="calcNqaLot" min="2" value="1500" /></div>
+              <div class="field">
+                <label>Rigor (NQA — Inspeção Normal Nível II)</label>
+                <select id="calcNqaLevel">
+                  <option value="1.0">NQA 1,0 (Mais rigoroso — peças críticas)</option>
+                  <option value="1.5" selected>NQA 1,5 (Padrão industrial)</option>
+                  <option value="2.5">NQA 2,5 (Defeitos estéticos/menores)</option>
+                  <option value="4.0">NQA 4,0 (Mais tolerante)</option>
+                </select>
+              </div>
+            </div>
+            <div class="calc-results-3 mt-12">
+              <div class="mini-stat"><span>Amostra a Inspecionar</span><strong id="outNqaSample" class="accent">125 peças</strong></div>
+              <div class="mini-stat"><span>Aprova até (Ac)</span><strong id="outNqaAc" style="color:var(--success)">5 defeitos</strong></div>
+              <div class="mini-stat"><span>Reprova a partir de (Re)</span><strong id="outNqaRe" class="text-danger">6 defeitos</strong></div>
+            </div>
+            <p class="helper-note" id="outNqaCode">Código de amostra NBR 5426: K (Inspeção Geral Nível II).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 9: MATRIZ GUT ==================== -->
+      <section class="view" id="view-gut">
+        <div class="view-header">
+          <div>
+            <h1>Matriz GUT (Prioridade no Chão de Fábrica)</h1>
+            <p class="subtitle">Quando vários problemas aparecem no mesmo turno, pontue Gravidade, Urgência e Tendência (1 a 5) para saber exatamente o que atacar primeiro.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-sm" id="gutSampleBtn">Exemplo Plasmoto</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <form class="gut-form" id="gutAddForm">
+            <div class="field"><label>Problema / Pendência</label><input type="text" id="gutProblem" placeholder="Ex.: Vazamento de água no molde 184 (Injetora 07)" required /></div>
+            <div class="field"><label>Gravidade (1–5)</label><input type="number" id="gutG" min="1" max="5" value="4" required /></div>
+            <div class="field"><label>Urgência (1–5)</label><input type="number" id="gutU" min="1" max="5" value="5" required /></div>
+            <div class="field"><label>Tendência (1–5)</label><input type="number" id="gutT" min="1" max="5" value="4" required /></div>
+            <button type="submit" class="btn btn-primary btn-sm">+ Priorizar</button>
+          </form>
+
+          <div class="table-wrap mt-16">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Ordem</th>
+                  <th>Problema / Pendência</th>
+                  <th>G</th>
+                  <th>U</th>
+                  <th>T</th>
+                  <th>G×U×T</th>
+                  <th>Prioridade</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="gutTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Usar em Outro Computador / Backup -->
+  <div class="modal-backdrop hidden" id="shareModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Usar em Outro Computador & Backup</h2>
+        <button class="icon-btn" id="closeShareModalBtn" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-panel">
+          <strong>Como abrir esta Central em qualquer PC ou celular (grátis):</strong>
+          <ol>
+            <li>Acesse <a href="https://app.netlify.com/drop" target="_blank" rel="noopener noreferrer">app.netlify.com/drop</a> (ou suba a pasta <code>central-qualidade-plasmoto</code> no GitHub Pages / Vercel).</li>
+            <li>Arraste a pasta inteira para lá — em 15 segundos você recebe um <strong>link fixo</strong> para abrir no computador da fábrica, em casa ou no celular sem instalar nada.</li>
+            <li>Para transferir seus dados entre computadores hoje, use os botões de Backup abaixo. (Se quiser sincronização automática em tempo real entre vários PCs com login, podemos conectar ao Supabase na próxima etapa!)</li>
+          </ol>
+        </div>
+
+        <div class="backup-actions">
+          <button class="btn btn-primary" id="exportBackupBtn">Exportar Backup Completo (.json)</button>
+          <button class="btn btn-secondary" id="importBackupBtn">Importar Backup (.json)</button>
+          <input type="file" id="importBackupInput" accept="application/json" hidden />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script>
+/* ==========================================================================
+   Central da Qualidade • Plasmoto
+   Ferramentas da Qualidade 100% Web • Zero dependências externas
+   OEE • Ishikawa (6Ms) • Pareto 80/20 • 5 Porquês & 5W2H • CEP & Folha Refugo
+   ========================================================================== */
+
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "central_qualidade_plasmoto_v1";
+  const THEME_KEY = "central_qualidade_theme";
+  const $ = (id) => document.getElementById(id);
+
+  // =========================================================================
+  // Templates pré-prontos calibrados para injeção plástica na Plasmoto
+  // =========================================================================
+  const SIX_MS = [
+    { key: "maquina", label: "Máquina (Injetora)" },
+    { key: "metodo", label: "Método / Molde" },
+    { key: "material", label: "Matéria-Prima" },
+    { key: "maoDeObra", label: "Mão de Obra" },
+    { key: "medicao", label: "Medição" },
+    { key: "meioAmbiente", label: "Meio Ambiente" }
+  ];
+
+  const ISHIKAWA_TEMPLATES = {
+    rebarba: {
+      effect: "Rebarba excessiva na carenagem / para-lama (Injetora 04)",
+      causes: {
+        maquina: [
+          { text: "Força de fechamento abaixo do necessário", priority: true },
+          { text: "Pressão de injeção ou recalque muito alta", priority: true }
+        ],
+        metodo: [
+          { text: "Desgaste na linha de fechamento do molde", priority: true },
+          { text: "Comutação de recalque atrasada", priority: false }
+        ],
+        material: [
+          { text: "Polímero com fluidez acima do padrão (MFI alto)", priority: false },
+          { text: "Temperatura do cilindro muito elevada", priority: false }
+        ],
+        maoDeObra: [
+          { text: "Alteração de parâmetro fora da ficha técnica", priority: false }
+        ],
+        medicao: [
+          { text: "Manômetro / sensor de pressão descalibrado", priority: false }
+        ],
+        meioAmbiente: [
+          { text: "Sujeira ou resíduo na face de fechamento do molde", priority: false }
+        ]
+      }
+    },
+    falha_preenchimento: {
+      effect: "Falha de preenchimento (peça incompleta na extremidade)",
+      causes: {
+        maquina: [
+          { text: "Dosagem insuficiente / almofada zerada", priority: true },
+          { text: "Pressão ou velocidade de injeção baixa", priority: true }
+        ],
+        metodo: [
+          { text: "Saída de gases do molde entupida", priority: true },
+          { text: "Temperatura do molde muito fria", priority: false }
+        ],
+        material: [
+          { text: "Alta proporção de material moído (baixa fluidez)", priority: false },
+          { text: "Bico de injeção parcialmente obstruído", priority: false }
+        ],
+        maoDeObra: [
+          { text: "Falha na conferência do nível do funil", priority: false }
+        ],
+        medicao: [
+          { text: "Termopar com leitura incorreta no bico", priority: false }
+        ],
+        meioAmbiente: [
+          { text: "Corrente de ar frio batendo no bico / molde", priority: false }
+        ]
+      }
+    },
+    manchas: {
+      effect: "Manchas de cor / pontos pretos em peças plásticas",
+      causes: {
+        maquina: [
+          { text: "Purga incompleta na troca de cor", priority: true },
+          { text: "Resina degradada presa na rosca / bico", priority: true }
+        ],
+        metodo: [
+          { text: "Sequência de cores do escuro para o claro", priority: true },
+          { text: "Tempo de residência alto com máquina parada", priority: false }
+        ],
+        material: [
+          { text: "Pigmento / masterbatch mal homogeneizado", priority: false },
+          { text: "Contaminação no material moído", priority: true }
+        ],
+        maoDeObra: [
+          { text: "Falta de limpeza do funil na troca de lote", priority: false }
+        ],
+        medicao: [
+          { text: "Dosador de pigmento desregulado", priority: false }
+        ],
+        meioAmbiente: [
+          { text: "Poeira ou óleo de lubrificação caindo na cavidade", priority: false }
+        ]
+      }
+    },
+    empenamento: {
+      effect: "Rechupamento e empenamento pós-injeção",
+      causes: {
+        maquina: [
+          { text: "Pressão ou tempo de recalque insuficiente", priority: true }
+        ],
+        metodo: [
+          { text: "Tempo de resfriamento curto demais", priority: true },
+          { text: "Canais de água do molde entupidos (resfriamento desigual)", priority: true }
+        ],
+        material: [
+          { text: "Umidade na resina (falha na estufa/desumidificador)", priority: false }
+        ],
+        maoDeObra: [
+          { text: "Retirada/empilhamento da peça ainda quente sem gabarito", priority: true }
+        ],
+        medicao: [
+          { text: "Falta de conferência da temperatura da água gelada", priority: false }
+        ],
+        meioAmbiente: [
+          { text: "Temperatura ambiente alta atrasando resfriamento", priority: false }
+        ]
+      }
+    },
+    setup: {
+      effect: "Tempo elevado de Setup / Troca de Molde (> 60 min)",
+      causes: {
+        maquina: [
+          { text: "Falta de engate rápido padronizado nas mangueiras", priority: true }
+        ],
+        metodo: [
+          { text: "Tarefas externas feitas só depois de parar a máquina", priority: true },
+          { text: "Falta de receita salva no CLP para cada molde", priority: true }
+        ],
+        material: [
+          { text: "Matéria-prima não seca previamente na estufa", priority: true }
+        ],
+        maoDeObra: [
+          { text: "Busca de ferramentas e presilhas durante a parada", priority: false }
+        ],
+        medicao: [
+          { text: "Não cronometrar etapas do setup para melhorar", priority: false }
+        ],
+        meioAmbiente: [
+          { text: "Ponte rolante ocupada ou acesso obstruído ao molde", priority: false }
+        ]
+      }
+    },
+    vazio: {
+      effect: "",
+      causes: {
+        maquina: [],
+        metodo: [],
+        material: [],
+        maoDeObra: [],
+        medicao: [],
+        meioAmbiente: []
+      }
+    }
+  };
+
+  const PARETO_PRESETS = {
+    defeitos: {
+      title: "Refugo por Defeito de Injeção — Turno Semanal (peças)",
+      items: [
+        { name: "Rebarba na linha de fechamento", qty: 142 },
+        { name: "Peças de partida / purga", qty: 96 },
+        { name: "Falha de preenchimento", qty: 58 },
+        { name: "Mancha de cor / ponto preto", qty: 34 },
+        { name: "Rechupamento / empenamento", qty: 19 },
+        { name: "Risco no manuseio / embalagem", qty: 11 }
+      ]
+    },
+    paradas: {
+      title: "Paradas de Injetora no Mês (minutos)",
+      items: [
+        { name: "Setup / troca de molde e cor", qty: 420 },
+        { name: "Ajuste de regulagem / processo", qty: 215 },
+        { name: "Manutenção corretiva (bico/resistência)", qty: 130 },
+        { name: "Falta de matéria-prima / estufa", qty: 75 },
+        { name: "Aguardando liberação da Qualidade", qty: 45 },
+        { name: "Limpeza / outros", qty: 25 }
+      ]
+    }
+  };
+
+  const DEFAULT_TALLY = [
+    { name: "Rebarba", count: 0 },
+    { name: "Falha de preenchimento", count: 0 },
+    { name: "Mancha / contaminação de cor", count: 0 },
+    { name: "Rechupamento / empenamento", count: 0 },
+    { name: "Peça de partida / purga", count: 0 },
+    { name: "Risco / quebra na extração", count: 0 }
+  ];
+
+  // =========================================================================
+  // Persistent State
+  // =========================================================================
+  function createDefaultStore() {
+    return {
+      oeeHistory: [
+        {
+          id: "oee-demo-1",
+          date: "Turno A • Exemplo",
+          machine: "Injetora 04 (250T)",
+          part: "Para-lama Dianteiro CG 160",
+          disp: 86.7,
+          perf: 90.2,
+          qual: 96.4,
+          oee: 75.4,
+          good: 1272,
+          scrap: 48
+        }
+      ],
+      ishikawaCurrent: structuredClone(ISHIKAWA_TEMPLATES.rebarba),
+      ishikawaSaved: [
+        {
+          id: "ish-demo-1",
+          savedAt: new Date().toLocaleDateString("pt-BR"),
+          ...structuredClone(ISHIKAWA_TEMPLATES.rebarba)
+        }
+      ],
+      pareto: structuredClone(PARETO_PRESETS.defeitos),
+      fiveWhys: {
+        problem: "Rebarba excessiva no para-lama dianteiro após 2 horas de produção",
+        whys: [
+          "O plástico escapou pela linha de fechamento do molde durante o recalque.",
+          "A pressão de recalque estava 15% acima do padrão da ficha técnica.",
+          "O operador aumentou o recalque para tentar corrigir uma falha leve de preenchimento.",
+          "Os canais de saída de gases do molde estavam parcialmente entupidos por resíduo.",
+          "Não existia limpeza preventiva programada das saídas de gás a cada troca de molde."
+        ],
+        rootCause: "Falta de limpeza preventiva padrão das saídas de gases do molde no setup, levando a aumento indevido da pressão de recalque."
+      },
+      actions5w2h: [
+        {
+          id: "act-1",
+          what: "Incluir limpeza das saídas de gás no checklist de setup do molde",
+          why: "Evitar entupimento que força aumento de pressão e gera rebarba",
+          where: "Setor de Injeção / Ferramentaria",
+          who: "Líder de Setup",
+          when: new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10),
+          how: "Aplicar spray limpador + ar comprimido antes de montar na injetora",
+          howMuch: "Sem custo adicional",
+          status: "Em andamento"
+        },
+        {
+          id: "act-2",
+          what: "Travar receita padrão do molde no CLP com senha de alteração",
+          why: "Impedir ajuste fora da ficha técnica sem validação da Qualidade",
+          where: "Injetora 04",
+          who: "Técnico de Processos",
+          when: new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10),
+          how: "Salvar parâmetros validados e ativar nível de acesso no painel",
+          howMuch: "Sem custo",
+          status: "Pendente"
+        }
+      ],
+      tally: structuredClone(DEFAULT_TALLY),
+      fmeaItems: [
+        {
+          id: "fmea-1",
+          step: "Injeção / Fechamento do molde",
+          mode: "Rebarba na linha de fechamento",
+          effect: "Retrabalho manual ou rejeição no cliente",
+          cause: "Pressão de recalque elevada ou desgaste de molde",
+          control: "Inspeção visual na 1ª peça e a cada hora",
+          action: "Travar receita no CLP e limpeza preventiva das saídas de gás",
+          s: 7,
+          o: 6,
+          d: 4
+        },
+        {
+          id: "fmea-2",
+          step: "Troca de cor / Purga",
+          mode: "Peça com mancha ou ponto preto",
+          effect: "Refugo de lote e atraso na entrega",
+          cause: "Purga incompleta ou contaminação de moído",
+          control: "Checklist visual de liberação da Qualidade",
+          action: "Seguir sequência de cor (claro → escuro) e padrão de purga",
+          s: 6,
+          o: 5,
+          d: 5
+        },
+        {
+          id: "fmea-3",
+          step: "Resfriamento / Extração",
+          mode: "Empenamento da carenagem",
+          effect: "Peça não encaixa na montagem da moto",
+          cause: "Canais de água obstruídos ou retirada ainda quente",
+          control: "Teste em gabarito passa/não-passa",
+          action: "Limpeza periódica de refrigeração e gabarito de resfriamento",
+          s: 8,
+          o: 4,
+          d: 3
+        }
+      ],
+      gutItems: [
+        { id: "gut-1", problem: "Rebarba recorrente no molde 184 (Injetora 04)", g: 4, u: 5, t: 5 },
+        { id: "gut-2", problem: "Tempo de setup acima de 60 min nas trocas de cor", g: 4, u: 4, t: 4 },
+        { id: "gut-3", problem: "Balança de conferência de peso sem etiqueta de calibração", g: 5, u: 3, t: 3 }
+      ],
+      machineParams: {}
+    };
+  }
+
+  // Fallback mirror of the 11 Plasmoto machines when opened standalone outside the Portal
+  const FALLBACK_LIVE_DATA = {
+    connectedToPortal: false,
+    shiftMinutes: 600,
+    syncedAt: "Base local",
+    machines: [
+      { id: "M01", num: 1, shortName: "Haitian MA1600 (160T)", fullName: "Máquina 1 - Haitian MA1600", op: "44335", peca: "C1237A", meta: 10000, prod: 100, refugo: 10, mp: "MP0009 • PC Preto", pesoG: 110, status: "Conforme", paradasTurno: [] },
+      { id: "M02", num: 2, shortName: "Haitian SA2500 (250T)", fullName: "Máquina 2 - Haitian SA2500", op: "44599", peca: "C0818A", meta: 1000, prod: 1010, refugo: 39, mp: "MP0009", pesoG: 238, status: "Produção Finalizada", paradasTurno: [] },
+      { id: "M03", num: 3, shortName: "Haitian SA2500 (250T)", fullName: "Máquina 3 - Haitian SA2500", op: "44686", peca: "7009", meta: 1500, prod: 1535, refugo: 12, mp: "MP0020", pesoG: 110, status: "Produção Finalizada", paradasTurno: [] },
+      { id: "M04", num: 4, shortName: "Haitian MA2800 (280T)", fullName: "Máquina 4 - Haitian MA2800", op: "44337", peca: "C1235A", meta: 10000, prod: 7468, refugo: 0, mp: "MP0158", pesoG: 115, status: "Conforme", paradasTurno: [{ hora: "15:34", minutos: 60, motivo: "Limpeza de máquina" }] },
+      { id: "M05", num: 5, shortName: "Haitian SA1200 (120T)", fullName: "Máquina 5 - Haitian SA1200", op: "44687", peca: "C1055A", meta: 4000, prod: 1385, refugo: 0, mp: "MP0020", pesoG: 33, status: "Conforme", paradasTurno: [] },
+      { id: "M06", num: 6, shortName: "Yizumi UN320 A5 (320T)", fullName: "Máquina 6 - Yizumi Alphamack UN320 A5", op: "44603", peca: "15009", meta: 200, prod: 91, refugo: 2, mp: "MP0166", pesoG: 140, status: "Conforme", paradasTurno: [{ hora: "15:37", minutos: 60, motivo: "Limpeza de máquina" }] },
+      { id: "M07", num: 7, shortName: "Haitian SA1600 (160T)", fullName: "Máquina 7 - Haitian SA1600", op: "44573", peca: "C1233A", meta: 10000, prod: 4191, refugo: 0, mp: "MP0017", pesoG: 144, status: "Conforme", paradasTurno: [] },
+      { id: "M08", num: 8, shortName: "Yizumi UN260 A5 (260T)", fullName: "Máquina 8 - Yizumi UN260 A5", op: "44606", peca: "C0817A", meta: 1000, prod: 725, refugo: 87, mp: "MP0017", pesoG: 95, status: "Conforme", paradasTurno: [{ hora: "15:42", minutos: 60, motivo: "Limpeza de máquina" }] },
+      { id: "M09", num: 9, shortName: "Yizumi UN120 A5 (120T)", fullName: "Máquina 9 - Yizumi UN120 A5", op: "44407", peca: "C0607A", meta: 5000, prod: 977, refugo: 86, mp: "MP0091", pesoG: 59, status: "Conforme", paradasTurno: [{ hora: "15:48", minutos: 60, motivo: "Limpeza de máquina" }] },
+      { id: "M10", num: 10, shortName: "Chen Hsong JM160 (160T)", fullName: "Máquina 10 - Chen Hsong Jetmaster JM160", op: "44574", peca: "C1234A", meta: 10000, prod: 5942, refugo: 0, mp: "MP0009", pesoG: 92, status: "Conforme", paradasTurno: [] },
+      { id: "M11", num: 11, shortName: "Yizumi UN320 A5 (320T)", fullName: "Máquina 11 - Yizumi UN320 A5", op: "44681", peca: "19001", meta: 500, prod: 545, refugo: 0, mp: "MP0063+MP0094+MP0272", pesoG: 188, status: "Produção Finalizada", paradasTurno: [{ hora: "15:46", minutos: 60, motivo: "Limpeza de máquina" }] }
+    ],
+    rncs: [
+      {
+        id: "RNC-2026-001",
+        data: "18/11/2026",
+        maquinaId: "M08",
+        maquinaNome: "Máquina 8 - Yizumi UN260 A5",
+        op: "44606",
+        peca: "C0817A",
+        mp: "MP0017 - SANGEL CRISTAL NOVO",
+        qtd: 87,
+        gravidade: "Alta",
+        status: "Aberta",
+        descricao: "Trinca / Quebra na desmoldagem identificada durante inspeção de processo (taxa acima da meta SGQ 2,5%).",
+        contencao: "Segregar 87 peças não conformes; acionar regulador para revisão dos pinos extratores."
+      }
+    ]
+  };
+
+  let liveData = structuredClone(FALLBACK_LIVE_DATA);
+  let selectedMachineId = "ALL";
+  let oeeStops = [];
+
+  let store = loadStore();
+  let actionFilter = "all";
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createDefaultStore();
+      return { ...createDefaultStore(), ...JSON.parse(raw) };
+    } catch {
+      return createDefaultStore();
+    }
+  }
+
+  function saveStore() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    } catch {}
+    renderDashboard();
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function showToast(msg, ms = 3000) {
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = msg;
+    $("toastContainer").appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = "0";
+      el.style.transition = "opacity 0.25s";
+      setTimeout(() => el.remove(), 260);
+    }, ms);
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadSvgAsPng(svgContainerEl, filename) {
+    const svg = svgContainerEl.querySelector("svg");
+    if (!svg) return;
+    const clone = svg.cloneNode(true);
+    const w = Number(clone.getAttribute("width")) || 960;
+    const h = Number(clone.getAttribute("height")) || 500;
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+
+    const svgStr = new XMLSerializer().serializeToString(clone);
+    const svgBlob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(svgBlob);
+
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = w * 1.5;
+      canvas.height = h * 1.5;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = document.documentElement.getAttribute("data-theme") === "light" ? "#ffffff" : "#0d1420";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = filename;
+      a.click();
+      showToast("Imagem PNG baixada!");
+    };
+    img.src = url;
+  }
+
+  // =========================================================================
+  // Navigation
+  // =========================================================================
+  function switchView(viewName) {
+    document.querySelectorAll(".view").forEach((v) => {
+      v.classList.toggle("active", v.id === `view-${viewName}`);
+    });
+    document.querySelectorAll(".nav-item").forEach((b) => {
+      b.classList.toggle("active", b.dataset.view === viewName);
+    });
+    $("sidebar").classList.remove("open");
+  }
+
+  // =========================================================================
+  // 1. DASHBOARD
+  // =========================================================================
+  function renderDashboard() {
+    const lastOee = store.oeeHistory[0];
+    if (lastOee) {
+      $("dashOeeValue").textContent = `${lastOee.oee.toFixed(1).replace(".", ",")}%`;
+      $("dashOeeMeta").textContent = `${lastOee.machine} • ${lastOee.part}`;
+    } else {
+      $("dashOeeValue").textContent = "--%";
+      $("dashOeeMeta").textContent = "Nenhum turno salvo ainda";
+    }
+
+    const sortedPareto = [...(store.pareto.items || [])].sort((a, b) => b.qty - a.qty);
+    const totalPareto = sortedPareto.reduce((s, x) => s + Number(x.qty || 0), 0);
+    $("dashParetoTotal").textContent = totalPareto.toLocaleString("pt-BR");
+    $("dashParetoTop").textContent = sortedPareto.length
+      ? `Principal: ${sortedPareto[0].name}`
+      : "Sem itens lançados";
+
+    $("dashIshikawaCount").textContent = store.ishikawaSaved.length;
+
+    const openAct = store.actions5w2h.filter((a) => a.status !== "Concluído").length;
+    const doneAct = store.actions5w2h.filter((a) => a.status === "Concluído").length;
+    $("dashActionsOpen").textContent = openAct;
+    $("dashActionsDone").textContent = `${doneAct} concluída(s)`;
+  }
+
+  // =========================================================================
+  // 2. OEE CALCULATOR
+  // =========================================================================
+  function calculateOee() {
+    const planned = Math.max(1, Number($("oeePlannedMin").value) || 0);
+    const schedStop = Math.max(0, Number($("oeeScheduledStop").value) || 0);
+    const setupStop = Math.max(0, Number($("oeeSetupStop").value) || 0);
+    const unplanStop = Math.max(0, Number($("oeeUnplannedStop").value) || 0);
+
+    const idealCycleSec = Math.max(0.1, Number($("oeeIdealCycle").value) || 1);
+    const cavities = Math.max(1, Number($("oeeCavities").value) || 1);
+    const totalProduced = Math.max(0, Number($("oeeTotalProduced").value) || 0);
+    const scrap = Math.min(totalProduced, Math.max(0, Number($("oeeScrap").value) || 0));
+    const good = Math.max(0, totalProduced - scrap);
+
+    $("oeeGoodPiecesOut").textContent = `${good.toLocaleString("pt-BR")} peças boas`;
+
+    const availableTime = Math.max(1, planned - schedStop);
+    const totalDowntime = setupStop + unplanStop;
+    const runTime = Math.max(0, availableTime - totalDowntime);
+
+    const disp = Math.min(1, runTime / availableTime);
+    // Theoretical output during runTime (sec) = (runTime * 60 / idealCycleSec) * cavities
+    const theoreticalPieces = runTime > 0 ? ((runTime * 60) / idealCycleSec) * cavities : 0;
+    const perfRaw = theoreticalPieces > 0 ? totalProduced / theoreticalPieces : 0;
+    const perf = Math.min(1.25, perfRaw); // allow seeing if running slightly faster than spec
+    const perfForOee = Math.min(1, perfRaw);
+    const qual = totalProduced > 0 ? good / totalProduced : 0;
+    const oee = disp * perfForOee * qual;
+
+    const dispPct = disp * 100;
+    const perfPct = perf * 100;
+    const qualPct = qual * 100;
+    const oeePct = oee * 100;
+
+    // Gauge update (circumference = 2 * pi * 90 = 565.48)
+    const circ = 565.48;
+    const offset = circ - (Math.min(100, oeePct) / 100) * circ;
+    const circle = $("oeeGaugeCircle");
+    circle.style.strokeDashoffset = offset.toFixed(2);
+
+    const badge = $("oeeStatusBadge");
+    badge.className = "badge";
+    if (oeePct >= 85) {
+      circle.style.stroke = "#10b981";
+      badge.classList.add("badge-success");
+      badge.textContent = "Classe Mundial (≥ 85%)";
+    } else if (oeePct >= 70) {
+      circle.style.stroke = "#38bdf8";
+      badge.classList.add("badge-info");
+      badge.textContent = "Bom Desempenho";
+    } else if (oeePct >= 55) {
+      circle.style.stroke = "#f59e0b";
+      badge.classList.add("badge-warning");
+      badge.textContent = "Atenção — Margem de Melhoria";
+    } else {
+      circle.style.stroke = "#ef4444";
+      badge.classList.add("badge-danger");
+      badge.textContent = "Crítico — Atacar Perdas";
+    }
+
+    $("oeeGlobalPct").textContent = `${oeePct.toFixed(1).replace(".", ",")}%`;
+    $("oeeDispPct").textContent = `${dispPct.toFixed(1).replace(".", ",")}%`;
+    $("oeePerfPct").textContent = `${perfPct.toFixed(1).replace(".", ",")}%`;
+    $("oeeQualPct").textContent = `${qualPct.toFixed(1).replace(".", ",")}%`;
+
+    $("oeeDispBar").style.width = `${Math.min(100, dispPct)}%`;
+    $("oeePerfBar").style.width = `${Math.min(100, perfPct)}%`;
+    $("oeeQualBar").style.width = `${Math.min(100, qualPct)}%`;
+
+    const realCycleSec = totalProduced > 0 && runTime > 0 ? (runTime * 60) / (totalProduced / cavities) : 0;
+    const lostByStop = Math.round(((totalDowntime * 60) / idealCycleSec) * cavities);
+    const lostBySpeed = Math.max(0, Math.round(theoreticalPieces - totalProduced));
+
+    $("oeeDispDetail").textContent = `Rodando ${runTime} min de ${availableTime} min úteis • Perda aprox.: ${lostByStop} peças (${setupStop} min setup + ${unplanStop} min paradas)`;
+    $("oeePerfDetail").textContent = `Ciclo real médio: ${realCycleSec ? realCycleSec.toFixed(1) + "s" : "--"} (padrão ${idealCycleSec}s) • Perda velocidade: ${lostBySpeed} peças`;
+    $("oeeQualDetail").textContent = `${good} boas / ${scrap} refugadas (${(100 - qualPct).toFixed(1)}% de refugo)`;
+
+    // Automatic shop-floor diagnostic
+    const losses = [
+      { name: "Disponibilidade (setup/paradas)", pct: dispPct, pieces: lostByStop, tip: setupStop >= unplanStop ? "O maior gargalo está no tempo de setup/troca de molde. Vale aplicar SMED (preparar molde, mangueiras e matéria-prima antes de parar a injetora)." : "O maior gargalo está em paradas não programadas (quebras/ajustes). Registre os motivos no Gráfico de Pareto para atacar a causa principal." },
+      { name: "Performance (ciclo lento)", pct: Math.min(100, perfPct), pieces: lostBySpeed, tip: `A injetora rodou em ciclo médio de ${realCycleSec.toFixed(1)}s contra ${idealCycleSec}s da ficha técnica. Confira canais de refrigeração do molde e tempo de resfriamento.` },
+      { name: "Qualidade (refugo)", pct: qualPct, pieces: scrap, tip: "O refugo está pesando no resultado. Lance os tipos de defeito na Folha de Refugo / Ishikawa para atacar rebarba, purga ou falha de preenchimento." }
+    ].sort((a, b) => a.pct - b.pct);
+
+    const worst = losses[0];
+    $("oeeDiagnosticText").textContent = `Principal oportunidade hoje: ${worst.name} (${worst.pct.toFixed(1)}% • ~${worst.pieces} peças perdidas). ${worst.tip}`;
+
+    return {
+      disp: Number(dispPct.toFixed(1)),
+      perf: Number(perfPct.toFixed(1)),
+      qual: Number(qualPct.toFixed(1)),
+      oee: Number(oeePct.toFixed(1)),
+      good,
+      scrap
+    };
+  }
+
+  function renderOeeHistory() {
+    const tbody = $("oeeHistoryBody");
+    if (!store.oeeHistory.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--text-soft);">Nenhum turno salvo ainda.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = store.oeeHistory
+      .map((row) => {
+        const badgeCls = row.oee >= 85 ? "badge-success" : row.oee >= 70 ? "badge-info" : row.oee >= 55 ? "badge-warning" : "badge-danger";
+        return `
+          <tr>
+            <td>${escapeHtml(row.date)}</td>
+            <td><strong>${escapeHtml(row.machine)}</strong></td>
+            <td>${escapeHtml(row.part)}</td>
+            <td>${row.disp.toFixed(1)}%</td>
+            <td>${row.perf.toFixed(1)}%</td>
+            <td>${row.qual.toFixed(1)}%</td>
+            <td><span class="badge ${badgeCls}">${row.oee.toFixed(1)}%</span></td>
+            <td>${row.good} / <span class="text-danger">${row.scrap}</span></td>
+            <td><button class="btn btn-ghost btn-sm text-danger del-oee-btn" data-id="${escapeHtml(row.id)}">✕</button></td>
+          </tr>`;
+      })
+      .join("");
+
+    tbody.querySelectorAll(".del-oee-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        store.oeeHistory = store.oeeHistory.filter((x) => x.id !== b.dataset.id);
+        saveStore();
+        renderOeeHistory();
+      });
+    });
+  }
+
+  // =========================================================================
+  // 3. ISHIKAWA (6Ms) — LIVE SVG FISHBONE
+  // =========================================================================
+  function renderIshikawa() {
+    const data = store.ishikawaCurrent;
+    $("ishikawaEffectInput").value = data.effect || "";
+
+    // Render 6M editor cards
+    $("ishikawaSixMGrid").innerHTML = SIX_MS.map((m) => {
+      const list = data.causes[m.key] || [];
+      return `
+        <div class="m-card" data-mkey="${m.key}">
+          <h4>${m.label}</h4>
+          <div class="cause-list">
+            ${
+              list.length
+                ? list
+                    .map(
+                      (c, idx) => `
+                  <div class="cause-row ${c.priority ? "priority" : ""}">
+                    <button class="cause-icon-btn ${c.priority ? "star-on" : ""}" data-action="star" data-m="${m.key}" data-i="${idx}" title="Marcar como causa raiz provável">★</button>
+                    <span>${escapeHtml(c.text)}</span>
+                    <button class="cause-icon-btn" data-action="del" data-m="${m.key}" data-i="${idx}" title="Remover">✕</button>
+                  </div>`
+                    )
+                    .join("")
+                : `<div style="font-size:0.78rem;color:var(--text-soft);">Nenhuma causa listada</div>`
+            }
+          </div>
+          <div class="cause-add-row">
+            <input type="text" placeholder="Adicionar causa..." data-minput="${m.key}" />
+            <button type="button" class="btn btn-secondary btn-sm" data-madd="${m.key}">+</button>
+          </div>
+        </div>`;
+    }).join("");
+
+    // Bind 6M interactions
+    $("ishikawaSixMGrid").querySelectorAll("[data-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mKey = btn.dataset.m;
+        const idx = Number(btn.dataset.i);
+        if (btn.dataset.action === "star") {
+          store.ishikawaCurrent.causes[mKey][idx].priority = !store.ishikawaCurrent.causes[mKey][idx].priority;
+        } else if (btn.dataset.action === "del") {
+          store.ishikawaCurrent.causes[mKey].splice(idx, 1);
+        }
+        saveStore();
+        renderIshikawa();
+      });
+    });
+
+    $("ishikawaSixMGrid").querySelectorAll("[data-madd]").forEach((btn) => {
+      const addCause = () => {
+        const mKey = btn.dataset.madd;
+        const inp = $("ishikawaSixMGrid").querySelector(`[data-minput="${mKey}"]`);
+        const val = (inp.value || "").trim();
+        if (!val) return;
+        store.ishikawaCurrent.causes[mKey].push({ text: val, priority: false });
+        saveStore();
+        renderIshikawa();
+      };
+      btn.addEventListener("click", addCause);
+      const inp = $("ishikawaSixMGrid").querySelector(`[data-minput="${btn.dataset.madd}"]`);
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addCause();
+        }
+      });
+    });
+
+    renderIshikawaSvg();
+    renderIshikawaSavedList();
+  }
+
+  function wrapLabel(text, maxChars) {
+    const words = String(text || "").split(/\s+/);
+    const lines = [];
+    let cur = "";
+    for (const w of words) {
+      if ((cur + " " + w).trim().length <= maxChars) {
+        cur = (cur + " " + w).trim();
+      } else {
+        if (cur) lines.push(cur);
+        cur = w;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines.slice(0, 3);
+  }
+
+  function renderIshikawaSvg() {
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    const textCol = isLight ? "#0f172a" : "#eef3fa";
+    const mutedCol = isLight ? "#475569" : "#9aa8be";
+    const spineCol = isLight ? "#334155" : "#64748b";
+    const boxFill = isLight ? "#f8fafc" : "#151e2e";
+
+    const W = 1040;
+    const H = 480;
+    const midY = 240;
+    const topBranches = [
+      { key: "maquina", label: "MÁQUINA (INJETORA)", x: 240 },
+      { key: "metodo", label: "MÉTODO / MOLDE", x: 500 },
+      { key: "material", label: "MATÉRIA-PRIMA", x: 740 }
+    ];
+    const botBranches = [
+      { key: "maoDeObra", label: "MÃO DE OBRA", x: 240 },
+      { key: "medicao", label: "MEDIÇÃO", x: 500 },
+      { key: "meioAmbiente", label: "MEIO AMBIENTE", x: 740 }
+    ];
+
+    let svgParts = [];
+    // Spine
+    svgParts.push(`<line x1="40" y1="${midY}" x2="815" y2="${midY}" stroke="${spineCol}" stroke-width="4" stroke-linecap="round"/>`);
+    svgParts.push(`<polygon points="822,${midY} 805,${midY - 9} 805,${midY + 9}" fill="#f97316"/>`);
+
+    // Head (Effect box)
+    const effLines = wrapLabel(store.ishikawaCurrent.effect || "Defina o problema acima", 20);
+    svgParts.push(`<rect x="826" y="${midY - 58}" width="196" height="116" rx="14" fill="rgba(249,115,22,0.16)" stroke="#f97316" stroke-width="2.5"/>`);
+    svgParts.push(`<text x="924" y="${midY - 34}" text-anchor="middle" fill="#f97316" font-size="11" font-weight="800">EFEITO / PROBLEMA</text>`);
+    effLines.forEach((ln, i) => {
+      svgParts.push(`<text x="924" y="${midY - 8 + i * 19}" text-anchor="middle" fill="${textCol}" font-size="13.5" font-weight="700">${escapeHtml(ln)}</text>`);
+    });
+
+    const drawBranch = (branch, isTop) => {
+      const startX = branch.x - 80;
+      const startY = isTop ? 48 : H - 48;
+      svgParts.push(`<line x1="${startX}" y1="${startY}" x2="${branch.x}" y2="${midY}" stroke="${spineCol}" stroke-width="2.5"/>`);
+
+      const pillY = isTop ? 18 : H - 42;
+      svgParts.push(`<rect x="${startX - 78}" y="${pillY}" width="166" height="26" rx="8" fill="${boxFill}" stroke="#f97316" stroke-width="1.5"/>`);
+      svgParts.push(`<text x="${startX + 5}" y="${pillY + 17}" text-anchor="middle" fill="#f97316" font-size="11" font-weight="800">${branch.label}</text>`);
+
+      const causes = (store.ishikawaCurrent.causes[branch.key] || []).slice(0, 4);
+      causes.forEach((c, idx) => {
+        const t = (idx + 1) / (causes.length + 1);
+        const px = startX + (branch.x - startX) * t;
+        const py = startY + (midY - startY) * t;
+        const lineEndX = px - 14;
+        const col = c.priority ? "#f97316" : mutedCol;
+        const weight = c.priority ? "700" : "500";
+        svgParts.push(`<line x1="${lineEndX}" y1="${py}" x2="${px}" y2="${py}" stroke="${col}" stroke-width="${c.priority ? 2.4 : 1.5}"/>`);
+        const shortTxt = c.text.length > 30 ? c.text.slice(0, 29) + "…" : c.text;
+        svgParts.push(`<text x="${lineEndX - 5}" y="${py + 4}" text-anchor="end" fill="${c.priority ? "#fb923c" : textCol}" font-size="11.5" font-weight="${weight}">${c.priority ? "★ " : ""}${escapeHtml(shortTxt)}</text>`);
+      });
+    };
+
+    topBranches.forEach((b) => drawBranch(b, true));
+    botBranches.forEach((b) => drawBranch(b, false));
+
+    $("ishikawaSvgWrap").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${svgParts.join("")}</svg>`;
+  }
+
+  function renderIshikawaSavedList() {
+    const wrap = $("ishikawaSavedList");
+    if (!store.ishikawaSaved.length) {
+      wrap.innerHTML = `<span style="color:var(--text-soft);font-size:0.84rem;">Nenhuma análise salva ainda.</span>`;
+      return;
+    }
+    wrap.innerHTML = store.ishikawaSaved
+      .map(
+        (item) => `
+        <div class="saved-chip" data-load-ish="${escapeHtml(item.id)}">
+          <span><strong>${escapeHtml(item.effect || "Sem título")}</strong> (${escapeHtml(item.savedAt)})</span>
+          <button type="button" class="cause-icon-btn" data-del-ish="${escapeHtml(item.id)}" title="Excluir">✕</button>
+        </div>`
+      )
+      .join("");
+
+    wrap.querySelectorAll("[data-load-ish]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        if (e.target.dataset.delIsh) return;
+        const found = store.ishikawaSaved.find((x) => x.id === el.dataset.loadIsh);
+        if (found) {
+          store.ishikawaCurrent = {
+            effect: found.effect,
+            causes: structuredClone(found.causes)
+          };
+          saveStore();
+          renderIshikawa();
+          showToast("Análise Ishikawa carregada!");
+        }
+      });
+    });
+
+    wrap.querySelectorAll("[data-del-ish]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        store.ishikawaSaved = store.ishikawaSaved.filter((x) => x.id !== btn.dataset.delIsh);
+        saveStore();
+        renderIshikawaSavedList();
+      });
+    });
+  }
+
+  // =========================================================================
+  // 4. PARETO CHART (80/20)
+  // =========================================================================
+  function renderPareto() {
+    $("paretoTitleInput").value = store.pareto.title || "";
+    $("paretoChartHeading").textContent = store.pareto.title || "Gráfico de Pareto";
+
+    const sorted = [...(store.pareto.items || [])].sort((a, b) => Number(b.qty) - Number(a.qty));
+    const total = sorted.reduce((s, i) => s + Number(i.qty || 0), 0);
+    $("paretoTotalBadge").textContent = `Total: ${total.toLocaleString("pt-BR")}`;
+
+    let running = 0;
+    const enriched = sorted.map((item, idx) => {
+      const pct = total > 0 ? (item.qty / total) * 100 : 0;
+      const prevCum = running;
+      running += pct;
+      const isVital = prevCum < 80;
+      return { ...item, idx, pct, cum: Math.min(100, running), isVital };
+    });
+
+    // Table (with inline editable quantity)
+    $("paretoTableBody").innerHTML = enriched.length
+      ? enriched
+          .map(
+            (r) => `
+          <tr>
+            <td><strong>${escapeHtml(r.name)}</strong> ${r.isVital ? '<span class="badge badge-accent">80%</span>' : ""}</td>
+            <td><input type="number" class="pareto-qty-input" min="1" step="1" value="${r.qty}" data-edit-pareto="${escapeHtml(r.name)}" /></td>
+            <td>${r.pct.toFixed(1)}%</td>
+            <td>${r.cum.toFixed(1)}%</td>
+            <td><button class="btn btn-ghost btn-sm text-danger del-pareto-btn" data-name="${escapeHtml(r.name)}">✕</button></td>
+          </tr>`
+          )
+          .join("")
+      : `<tr><td colspan="5" style="text-align:center;color:var(--text-soft);">Adicione defeitos ou paradas acima.</td></tr>`;
+
+    $("paretoTableBody").querySelectorAll("[data-edit-pareto]").forEach((inp) => {
+      inp.addEventListener("change", () => {
+        const val = Math.max(1, Number(inp.value) || 1);
+        const found = store.pareto.items.find((x) => x.name === inp.dataset.editPareto);
+        if (found) found.qty = val;
+        saveStore();
+        renderPareto();
+      });
+    });
+
+    $("paretoTableBody").querySelectorAll(".del-pareto-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        const idx = store.pareto.items.findIndex((x) => x.name === b.dataset.name);
+        if (idx >= 0) store.pareto.items.splice(idx, 1);
+        saveStore();
+        renderPareto();
+      });
+    });
+
+    // Summary 80/20
+    const vitals = enriched.filter((x) => x.isVital);
+    if (vitals.length) {
+      const names = vitals.map((v) => `${v.name} (${v.pct.toFixed(0)}%)`).join(", ");
+      const vitalSum = vitals.reduce((s, v) => s + v.pct, 0);
+      $("paretoSummaryText").textContent = `Atacando apenas ${vitals.length} causa(s) — ${names} — você resolve cerca de ${vitalSum.toFixed(1)}% de todo o problema.`;
+    } else {
+      $("paretoSummaryText").textContent = "Cadastre ao menos 1 ocorrência para visualizar a análise 80/20.";
+    }
+
+    // SVG Pareto Chart
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    const textCol = isLight ? "#0f172a" : "#eef3fa";
+    const mutedCol = isLight ? "#64748b" : "#9aa8be";
+    const gridCol = isLight ? "rgba(15,23,42,0.1)" : "rgba(255,255,255,0.08)";
+
+    const W = 700;
+    const H = 360;
+    const padL = 52;
+    const padR = 54;
+    const padT = 26;
+    const padB = 82;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const maxVal = Math.max(1, ...enriched.map((x) => x.qty));
+
+    let svg = [];
+    // Horizontal grid + right axis %
+    [0, 20, 40, 60, 80, 100].forEach((p) => {
+      const y = padT + plotH - (p / 100) * plotH;
+      const is80 = p === 80;
+      svg.push(
+        `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${is80 ? "#f97316" : gridCol}" stroke-dasharray="${is80 ? "6,4" : ""}" stroke-width="${is80 ? 1.6 : 1}"/>`
+      );
+      svg.push(`<text x="${W - padR + 8}" y="${y + 4}" fill="${is80 ? "#f97316" : mutedCol}" font-size="11" font-weight="${is80 ? 700 : 500}">${p}%</text>`);
+      const leftVal = Math.round((p / 100) * maxVal);
+      svg.push(`<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="${mutedCol}" font-size="11">${leftVal}</text>`);
+    });
+
+    if (enriched.length) {
+      const step = plotW / enriched.length;
+      const barW = Math.min(58, step * 0.62);
+      const pts = [];
+
+      enriched.forEach((item, i) => {
+        const cx = padL + step * i + step / 2;
+        const barH = (item.qty / maxVal) * plotH;
+        const by = padT + plotH - barH;
+        const fill = item.isVital ? "#38bdf8" : "rgba(148,163,184,0.45)";
+
+        svg.push(`<rect x="${cx - barW / 2}" y="${by}" width="${barW}" height="${barH}" rx="5" fill="${fill}"/>`);
+        svg.push(`<text x="${cx}" y="${by - 6}" text-anchor="middle" fill="${textCol}" font-size="11" font-weight="700">${item.qty}</text>`);
+
+        const label = item.name.length > 15 ? item.name.slice(0, 14) + "…" : item.name;
+        svg.push(`<text x="${cx}" y="${padT + plotH + 16}" text-anchor="end" transform="rotate(-24 ${cx} ${padT + plotH + 16})" fill="${mutedCol}" font-size="11">${escapeHtml(label)}</text>`);
+
+        const py = padT + plotH - (item.cum / 100) * plotH;
+        pts.push({ x: cx, y: py, cum: item.cum });
+      });
+
+      const poly = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+      svg.push(`<polyline points="${poly}" fill="none" stroke="#f97316" stroke-width="3" stroke-linejoin="round"/>`);
+      pts.forEach((p) => {
+        svg.push(`<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#f97316" stroke="#0b111b" stroke-width="1.5"/>`);
+      });
+    }
+
+    $("paretoSvgWrap").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${svg.join("")}</svg>`;
+  }
+
+  // =========================================================================
+  // 5. 5 PORQUÊS & 5W2H
+  // =========================================================================
+  function render5WhysAnd5W2H() {
+    const fw = store.fiveWhys;
+    $("whyProblem").value = fw.problem || "";
+    for (let i = 0; i < 5; i++) {
+      $(`why${i + 1}`).value = fw.whys?.[i] || "";
+    }
+    $("whyRootCause").value = fw.rootCause || "";
+
+    const filtered = store.actions5w2h.filter((a) => actionFilter === "all" || a.status === actionFilter);
+    const tbody = $("action5w2hBody");
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-soft);">Nenhuma ação neste filtro.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered
+      .map(
+        (a) => `
+        <tr>
+          <td><strong>${escapeHtml(a.what)}</strong></td>
+          <td><div>${escapeHtml(a.where || "-")}</div><small style="color:var(--text-soft);">${escapeHtml(a.why || "")}</small></td>
+          <td>${escapeHtml(a.who)}</td>
+          <td>${escapeHtml(a.when || "-")}</td>
+          <td><div>${escapeHtml(a.how || "-")}</div><small style="color:var(--text-soft);">${escapeHtml(a.howMuch || "")}</small></td>
+          <td>
+            <select class="status-select" data-act-status="${escapeHtml(a.id)}">
+              <option value="Pendente" ${a.status === "Pendente" ? "selected" : ""}>Pendente</option>
+              <option value="Em andamento" ${a.status === "Em andamento" ? "selected" : ""}>Em andamento</option>
+              <option value="Concluído" ${a.status === "Concluído" ? "selected" : ""}>Concluído</option>
+            </select>
+          </td>
+          <td><button class="btn btn-ghost btn-sm text-danger" data-del-act="${escapeHtml(a.id)}">✕</button></td>
+        </tr>`
+      )
+      .join("");
+
+    tbody.querySelectorAll("[data-act-status]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const found = store.actions5w2h.find((x) => x.id === sel.dataset.actStatus);
+        if (found) found.status = sel.value;
+        saveStore();
+        render5WhysAnd5W2H();
+      });
+    });
+
+    tbody.querySelectorAll("[data-del-act]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        store.actions5w2h = store.actions5w2h.filter((x) => x.id !== btn.dataset.delAct);
+        saveStore();
+        render5WhysAnd5W2H();
+      });
+    });
+  }
+
+  // =========================================================================
+  // 6. CEP (Cp / Cpk + Control Chart) & FOLHA DE VERIFICAÇÃO
+  // =========================================================================
+  function renderCep() {
+    const raw = $("cepValuesInput").value || "";
+    const nums = raw
+      .replace(/;/g, ",")
+      .split(/[\s,\n]+/)
+      .map((s) => Number(s.replace(",", ".")))
+      .filter((n) => !Number.isNaN(n));
+
+    const lsl = Number($("cepLsl").value);
+    const usl = Number($("cepUsl").value);
+
+    if (nums.length < 2) {
+      $("cepMeanOut").textContent = "--";
+      $("cepStdOut").textContent = "--";
+      $("cepCpOut").textContent = "--";
+      $("cepCpkOut").textContent = "--";
+      $("cepOosOut").textContent = "0";
+      $("cepVerdictText").textContent = "Digite pelo menos 2 medições para calcular Cp, Cpk e o gráfico.";
+      $("cepSvgWrap").innerHTML = "";
+      return;
+    }
+
+    const mean = nums.reduce((a, b) => a + b, 0) / nums.length;
+    const variance = nums.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (nums.length - 1);
+    const std = Math.sqrt(variance);
+    const ucl = mean + 3 * std;
+    const lcl = mean - 3 * std;
+
+    const cp = std > 0 ? (usl - lsl) / (6 * std) : 0;
+    const cpk = std > 0 ? Math.min((usl - mean) / (3 * std), (mean - lsl) / (3 * std)) : 0;
+    const oos = nums.filter((v) => v < lsl || v > usl).length;
+
+    $("cepMeanOut").textContent = mean.toFixed(2);
+    $("cepStdOut").textContent = std.toFixed(3);
+    $("cepCpOut").textContent = std > 0 ? cp.toFixed(2) : "∞";
+    $("cepCpkOut").textContent = std > 0 ? cpk.toFixed(2) : "∞";
+    $("cepOosOut").textContent = String(oos);
+
+    let verdict = "";
+    if (oos > 0) {
+      verdict = `Atenção: há ${oos} amostra(s) FORA dos limites de especificação (${lsl} a ${usl}). Parar e conferir regulagem de dosagem/recalque na injetora.`;
+    } else if (cpk >= 1.33) {
+      verdict = `Processo CAPAZ e estável (Cpk = ${cpk.toFixed(2)} ≥ 1,33). A injetora está mantendo a característica bem centrada dentro da especificação.`;
+    } else if (cpk >= 1.0) {
+      verdict = `Processo ACEITÁVEL, mas próximo do limite (Cpk = ${cpk.toFixed(2)}). Vale monitorar variação de peso/dosagem e temperatura das zonas.`;
+    } else {
+      verdict = `Processo INCAPAZ (Cpk = ${cpk.toFixed(2)} < 1,00). Alta chance de gerar refugo — necessário centralizar o processo ou reduzir a variação.`;
+    }
+    $("cepVerdictText").textContent = verdict;
+
+    // SVG Control Chart
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    const mutedCol = isLight ? "#64748b" : "#9aa8be";
+    const W = 680;
+    const H = 260;
+    const padL = 52;
+    const padR = 54;
+    const padT = 20;
+    const padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const minY = Math.min(...nums, lsl, lcl) - Math.max(0.2, std);
+    const maxY = Math.max(...nums, usl, ucl) + Math.max(0.2, std);
+    const yPos = (val) => padT + plotH - ((val - minY) / Math.max(0.001, maxY - minY)) * plotH;
+
+    let svg = [];
+    const drawHLine = (val, label, col, dash = "") => {
+      const y = yPos(val);
+      svg.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${col}" stroke-dasharray="${dash}" stroke-width="1.5"/>`);
+      svg.push(`<text x="${W - padR + 6}" y="${y + 4}" fill="${col}" font-size="10.5" font-weight="700">${label}</text>`);
+      svg.push(`<text x="${padL - 6}" y="${y + 4}" text-anchor="end" fill="${mutedCol}" font-size="10">${val.toFixed(1)}</text>`);
+    };
+
+    drawHLine(usl, "LSE", "#ef4444", "5,4");
+    drawHLine(lsl, "LIE", "#ef4444", "5,4");
+    drawHLine(mean, "Média", "#10b981");
+
+    const step = nums.length > 1 ? plotW / (nums.length - 1) : 0;
+    const pts = nums.map((v, i) => ({ x: padL + i * step, y: yPos(v), v }));
+    svg.push(`<polyline points="${pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" fill="none" stroke="#38bdf8" stroke-width="2.5"/>`);
+    pts.forEach((p, i) => {
+      const bad = p.v < lsl || p.v > usl;
+      svg.push(`<circle cx="${p.x}" cy="${p.y}" r="${bad ? 5.5 : 4}" fill="${bad ? "#ef4444" : "#38bdf8"}"/>`);
+      svg.push(`<text x="${p.x}" y="${H - 10}" text-anchor="middle" fill="${mutedCol}" font-size="10">${i + 1}</text>`);
+    });
+
+    $("cepSvgWrap").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${svg.join("")}</svg>`;
+  }
+
+  function renderTally() {
+    const total = store.tally.reduce((s, x) => s + x.count, 0);
+    $("tallyTotalCount").textContent = total;
+    $("tallyList").innerHTML = store.tally
+      .map(
+        (item, idx) => `
+        <div class="tally-row">
+          <span class="tally-name">${escapeHtml(item.name)}</span>
+          <div class="tally-controls">
+            <button type="button" class="tally-btn" data-tminus="${idx}">−</button>
+            <span class="tally-count">${item.count}</span>
+            <button type="button" class="tally-btn plus" data-tplus="${idx}">+</button>
+          </div>
+        </div>`
+      )
+      .join("");
+
+    $("tallyList").querySelectorAll("[data-tplus]").forEach((b) => {
+      b.addEventListener("click", () => {
+        store.tally[Number(b.dataset.tplus)].count += 1;
+        saveStore();
+        renderTally();
+      });
+    });
+
+    $("tallyList").querySelectorAll("[data-tminus]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const i = Number(b.dataset.tminus);
+        store.tally[i].count = Math.max(0, store.tally[i].count - 1);
+        saveStore();
+        renderTally();
+      });
+    });
+  }
+
+  // =========================================================================
+  // Bind Events & Init
+  // =========================================================================
+  function bindEvents() {
+    // Theme toggle
+    $("themeToggleBtn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem(THEME_KEY, next);
+      renderIshikawaSvg();
+      renderPareto();
+      renderCep();
+    });
+
+    // Navigation
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+    document.querySelectorAll("[data-jump]").forEach((card) => {
+      card.addEventListener("click", () => switchView(card.dataset.jump));
+    });
+    $("goOeeQuickBtn").addEventListener("click", () => switchView("oee"));
+    $("mobileMenuBtn").addEventListener("click", () => $("sidebar").classList.toggle("open"));
+    $("printCurrentBtn").addEventListener("click", () => window.print());
+
+    // Share / Backup Modal
+    const openShare = () => $("shareModal").classList.remove("hidden");
+    $("openShareModalBtn").addEventListener("click", openShare);
+    $("mobileShareBtn").addEventListener("click", openShare);
+    $("dashCloudCard").addEventListener("click", openShare);
+    $("closeShareModalBtn").addEventListener("click", () => $("shareModal").classList.add("hidden"));
+    $("shareModal").addEventListener("click", (e) => {
+      if (e.target === $("shareModal")) $("shareModal").classList.add("hidden");
+    });
+
+    $("exportBackupBtn").addEventListener("click", () => {
+      downloadFile(
+        `backup-central-qualidade-plasmoto-${new Date().toISOString().slice(0, 10)}.json`,
+        JSON.stringify(store, null, 2),
+        "application/json;charset=utf-8"
+      );
+      showToast("Backup completo baixado!");
+    });
+
+    $("importBackupBtn").addEventListener("click", () => $("importBackupInput").click());
+    $("importBackupInput").addEventListener("change", async () => {
+      const f = $("importBackupInput").files?.[0];
+      if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        store = { ...createDefaultStore(), ...parsed };
+        saveStore();
+        renderAll();
+        $("shareModal").classList.add("hidden");
+        showToast("Backup restaurado com sucesso!");
+      } catch {
+        showToast("Arquivo JSON inválido.", 4000);
+      }
+      $("importBackupInput").value = "";
+    });
+
+    // OEE live recalculation
+    [
+      "oeePlannedMin",
+      "oeeScheduledStop",
+      "oeeSetupStop",
+      "oeeUnplannedStop",
+      "oeeIdealCycle",
+      "oeeCavities",
+      "oeeTotalProduced",
+      "oeeScrap"
+    ].forEach((id) => $(id).addEventListener("input", calculateOee));
+
+    $("oeeSampleBtn").addEventListener("click", () => {
+      $("oeeMachine").value = "Injetora 04 (250T)";
+      $("oeePart").value = "Para-lama Dianteiro CG 160";
+      $("oeeShift").value = "Turno A";
+      $("oeePlannedMin").value = 480;
+      $("oeeScheduledStop").value = 30;
+      $("oeeSetupStop").value = 35;
+      $("oeeUnplannedStop").value = 25;
+      $("oeeIdealCycle").value = 32;
+      $("oeeCavities").value = 2;
+      $("oeeTotalProduced").value = 1320;
+      $("oeeScrap").value = 48;
+      calculateOee();
+      showToast("Exemplo Plasmoto carregado!");
+    });
+
+    $("oeeSaveBtn").addEventListener("click", () => {
+      const res = calculateOee();
+      const entry = {
+        id: "oee-" + Date.now(),
+        date: `${$("oeeShift").value.trim() || "Turno"} • ${new Date().toLocaleDateString("pt-BR")}`,
+        machine: $("oeeMachine").value.trim() || "Injetora",
+        part: $("oeePart").value.trim() || "Peça",
+        ...res
+      };
+      store.oeeHistory.unshift(entry);
+      saveStore();
+      renderOeeHistory();
+      showToast(`Turno salvo com OEE de ${res.oee.toFixed(1)}% !`);
+    });
+
+    $("oeeExportCsvBtn").addEventListener("click", () => {
+      const rows = [
+        "Data/Turno;Injetora;Peca;Disponibilidade%;Performance%;Qualidade%;OEE%;Boas;Refugo",
+        ...store.oeeHistory.map(
+          (r) => `"${r.date}";"${r.machine}";"${r.part}";${r.disp};${r.perf};${r.qual};${r.oee};${r.good};${r.scrap}`
+        )
+      ];
+      downloadFile("historico-oee-plasmoto.csv", "\uFEFF" + rows.join("\n"), "text/csv;charset=utf-8");
+      showToast("Histórico OEE exportado em CSV!");
+    });
+
+    // Ishikawa events
+    $("ishikawaEffectInput").addEventListener("input", () => {
+      store.ishikawaCurrent.effect = $("ishikawaEffectInput").value;
+      saveStore();
+      renderIshikawaSvg();
+    });
+
+    $("ishikawaTemplateSelect").addEventListener("change", () => {
+      const key = $("ishikawaTemplateSelect").value;
+      if (!key || !ISHIKAWA_TEMPLATES[key]) return;
+      store.ishikawaCurrent = structuredClone(ISHIKAWA_TEMPLATES[key]);
+      saveStore();
+      renderIshikawa();
+      $("ishikawaTemplateSelect").value = "";
+      showToast("Modelo Ishikawa carregado!");
+    });
+
+    $("ishikawaSaveBtn").addEventListener("click", () => {
+      const eff = ($("ishikawaEffectInput").value || "").trim();
+      if (!eff) {
+        showToast("Informe o problema/efeito antes de salvar.");
+        return;
+      }
+      store.ishikawaSaved.unshift({
+        id: "ish-" + Date.now(),
+        savedAt: new Date().toLocaleDateString("pt-BR"),
+        effect: eff,
+        causes: structuredClone(store.ishikawaCurrent.causes)
+      });
+      saveStore();
+      renderIshikawaSavedList();
+      showToast("Análise Ishikawa salva!");
+    });
+
+    $("ishikawaDownloadPngBtn").addEventListener("click", () => {
+      downloadSvgAsPng($("ishikawaSvgWrap"), "ishikawa-plasmoto.png");
+    });
+
+    $("ishikawaTo5WhysBtn").addEventListener("click", () => {
+      store.fiveWhys.problem = store.ishikawaCurrent.effect || "";
+      const starred = [];
+      SIX_MS.forEach((m) => {
+        (store.ishikawaCurrent.causes[m.key] || []).forEach((c) => {
+          if (c.priority) starred.push(c.text);
+        });
+      });
+      if (starred.length) store.fiveWhys.whys[0] = starred[0];
+      saveStore();
+      render5WhysAnd5W2H();
+      switchView("action");
+      showToast("Problema levado para os 5 Porquês!");
+    });
+
+    // Pareto events
+    $("paretoTitleInput").addEventListener("input", () => {
+      store.pareto.title = $("paretoTitleInput").value;
+      $("paretoChartHeading").textContent = store.pareto.title || "Gráfico de Pareto";
+      saveStore();
+    });
+
+    $("paretoPresetSelect").addEventListener("change", () => {
+      const key = $("paretoPresetSelect").value;
+      if (!key || !PARETO_PRESETS[key]) return;
+      store.pareto = structuredClone(PARETO_PRESETS[key]);
+      saveStore();
+      renderPareto();
+      $("paretoPresetSelect").value = "";
+      showToast("Exemplo Pareto carregado!");
+    });
+
+    $("paretoAddForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = $("paretoItemName").value.trim();
+      const qty = Number($("paretoItemQty").value);
+      if (!name || !qty || qty <= 0) return;
+      const existing = store.pareto.items.find((x) => x.name.toLowerCase() === name.toLowerCase());
+      if (existing) existing.qty += qty;
+      else store.pareto.items.push({ name, qty });
+      $("paretoItemName").value = "";
+      $("paretoItemQty").value = "";
+      saveStore();
+      renderPareto();
+    });
+
+    $("paretoDownloadPngBtn").addEventListener("click", () => {
+      downloadSvgAsPng($("paretoSvgWrap"), "pareto-plasmoto.png");
+    });
+
+    $("paretoExportCsvBtn").addEventListener("click", () => {
+      const sorted = [...store.pareto.items].sort((a, b) => b.qty - a.qty);
+      const total = sorted.reduce((s, x) => s + x.qty, 0);
+      let acc = 0;
+      const rows = [
+        "Causa;Quantidade;Percentual%;Acumulado%",
+        ...sorted.map((x) => {
+          const p = total ? (x.qty / total) * 100 : 0;
+          acc += p;
+          return `"${x.name}";${x.qty};${p.toFixed(1)};${acc.toFixed(1)}`;
+        })
+      ];
+      downloadFile("pareto-plasmoto.csv", "\uFEFF" + rows.join("\n"), "text/csv;charset=utf-8");
+      showToast("Pareto exportado em CSV!");
+    });
+
+    // 5 Whys & 5W2H events
+    $("save5WhysBtn").addEventListener("click", () => {
+      store.fiveWhys = {
+        problem: $("whyProblem").value.trim(),
+        whys: [1, 2, 3, 4, 5].map((n) => $(`why${n}`).value.trim()),
+        rootCause: $("whyRootCause").value.trim()
+      };
+      saveStore();
+      showToast("5 Porquês salvos!");
+    });
+
+    $("whySampleBtn").addEventListener("click", () => {
+      store.fiveWhys = structuredClone(createDefaultStore().fiveWhys);
+      saveStore();
+      render5WhysAnd5W2H();
+      showToast("Exemplo de 5 Porquês carregado!");
+    });
+
+    $("add5w2hForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      store.actions5w2h.unshift({
+        id: "act-" + Date.now(),
+        what: $("wWhat").value.trim(),
+        why: $("wWhy").value.trim(),
+        where: $("wWhere").value.trim(),
+        who: $("wWho").value.trim(),
+        when: $("wWhen").value,
+        how: $("wHow").value.trim(),
+        howMuch: $("wHowMuch").value.trim(),
+        status: "Pendente"
+      });
+      $("add5w2hForm").reset();
+      saveStore();
+      render5WhysAnd5W2H();
+      showToast("Ação adicionada ao 5W2H!");
+    });
+
+    $("actionStatusFilters").querySelectorAll(".pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        actionFilter = btn.dataset.filter;
+        $("actionStatusFilters").querySelectorAll(".pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        render5WhysAnd5W2H();
+      });
+    });
+
+    $("export5w2hCsvBtn").addEventListener("click", () => {
+      const rows = [
+        "O que;Por que;Onde;Quem;Quando;Como;Quanto;Status",
+        ...store.actions5w2h.map(
+          (a) => `"${a.what}";"${a.why}";"${a.where}";"${a.who}";"${a.when}";"${a.how}";"${a.howMuch}";"${a.status}"`
+        )
+      ];
+      downloadFile("plano-acao-5w2h-plasmoto.csv", "\uFEFF" + rows.join("\n"), "text/csv;charset=utf-8");
+      showToast("Plano 5W2H exportado em CSV!");
+    });
+
+    // CEP & Tally events
+    ["cepMeasureName", "cepLsl", "cepUsl", "cepValuesInput"].forEach((id) => {
+      $(id).addEventListener("input", renderCep);
+    });
+
+    $("cepSampleBtn").addEventListener("click", () => {
+      $("cepMeasureName").value = "Peso Carenagem Lateral (g)";
+      $("cepLsl").value = 143.0;
+      $("cepUsl").value = 147.0;
+      $("cepValuesInput").value = "145.1, 144.8, 145.3, 145.0, 144.6, 145.5, 145.2, 144.9, 146.2, 145.1, 144.7, 145.4, 145.0, 144.8, 145.2";
+      renderCep();
+      showToast("Exemplo de peso de peça carregado!");
+    });
+
+    $("tallyResetBtn").addEventListener("click", () => {
+      store.tally.forEach((t) => (t.count = 0));
+      saveStore();
+      renderTally();
+      showToast("Contadores zerados.");
+    });
+
+    $("tallyToParetoBtn").addEventListener("click", () => {
+      const active = store.tally.filter((t) => t.count > 0);
+      if (!active.length) {
+        showToast("Conte pelo menos 1 refugo antes de enviar para o Pareto.");
+        return;
+      }
+      store.pareto = {
+        title: `Refugo do Turno (${new Date().toLocaleDateString("pt-BR")})`,
+        items: active.map((a) => ({ name: a.name, qty: a.count }))
+      };
+      saveStore();
+      renderPareto();
+      switchView("pareto");
+      showToast("Contagem enviada direto para o Gráfico de Pareto!");
+    });
+
+    // FMEA events
+    ["fmeaS", "fmeaO", "fmeaD"].forEach((id) => $(id).addEventListener("input", updateFmeaPreview));
+    $("fmeaAddForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const clamp10 = (v) => Math.max(1, Math.min(10, Number(v) || 1));
+      store.fmeaItems.unshift({
+        id: "fmea-" + Date.now(),
+        step: $("fmeaStep").value.trim(),
+        mode: $("fmeaMode").value.trim(),
+        effect: $("fmeaEffect").value.trim(),
+        cause: $("fmeaCause").value.trim(),
+        control: $("fmeaControl").value.trim(),
+        action: $("fmeaAction").value.trim(),
+        s: clamp10($("fmeaS").value),
+        o: clamp10($("fmeaO").value),
+        d: clamp10($("fmeaD").value)
+      });
+      $("fmeaAddForm").reset();
+      $("fmeaS").value = 7;
+      $("fmeaO").value = 5;
+      $("fmeaD").value = 4;
+      updateFmeaPreview();
+      saveStore();
+      renderFmea();
+      showToast("Item adicionado ao FMEA!");
+    });
+
+    $("fmeaSampleBtn").addEventListener("click", () => {
+      store.fmeaItems = structuredClone(createDefaultStore().fmeaItems);
+      saveStore();
+      renderFmea();
+      showToast("Exemplos PFMEA Plasmoto carregados!");
+    });
+
+    $("fmeaExportCsvBtn").addEventListener("click", () => {
+      const sorted = [...store.fmeaItems].sort((a, b) => b.s * b.o * b.d - a.s * a.o * a.d);
+      const rows = [
+        "Etapa;Modo de Falha;Efeito;Causa;S;O;D;NPR;Controle;Acao Recomendada",
+        ...sorted.map(
+          (x) =>
+            `"${x.step}";"${x.mode}";"${x.effect}";"${x.cause}";${x.s};${x.o};${x.d};${x.s * x.o * x.d};"${x.control}";"${x.action}"`
+        )
+      ];
+      downloadFile("fmea-processo-plasmoto.csv", "\uFEFF" + rows.join("\n"), "text/csv;charset=utf-8");
+      showToast("FMEA exportado em CSV!");
+    });
+
+    // Quick Calculators live listeners
+    [
+      "calcPpmTotal",
+      "calcPpmBad",
+      "calcOpCycle",
+      "calcOpCav",
+      "calcOpQty",
+      "calcOpEff",
+      "calcMpPartG",
+      "calcMpRunnerG",
+      "calcMpCav",
+      "calcMpQty",
+      "calcMpPigment",
+      "calcMpRegrind",
+      "calcNqaLot",
+      "calcNqaLevel"
+    ].forEach((id) => {
+      $(id).addEventListener("input", renderQuickCalcs);
+      $(id).addEventListener("change", renderQuickCalcs);
+    });
+
+    // GUT events
+    $("gutAddForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const clamp5 = (v) => Math.max(1, Math.min(5, Number(v) || 1));
+      store.gutItems.unshift({
+        id: "gut-" + Date.now(),
+        problem: $("gutProblem").value.trim(),
+        g: clamp5($("gutG").value),
+        u: clamp5($("gutU").value),
+        t: clamp5($("gutT").value)
+      });
+      $("gutProblem").value = "";
+      saveStore();
+      renderGut();
+      showToast("Item priorizado na Matriz GUT!");
+    });
+
+    $("gutSampleBtn").addEventListener("click", () => {
+      store.gutItems = structuredClone(createDefaultStore().gutItems);
+      saveStore();
+      renderGut();
+      showToast("Exemplos GUT Plasmoto carregados!");
+    });
+
+    // Live Global Machine Filter & Portal Sync controls
+    $("globalMachineSelect").addEventListener("change", () => {
+      selectedMachineId = $("globalMachineSelect").value || "ALL";
+      renderLivePortalBar();
+      applySelectedMachineToTools(false);
+    });
+
+    $("btnApplyMachineNow").addEventListener("click", () => {
+      applySelectedMachineToTools(false);
+    });
+
+    $("btnRefreshPortalData").addEventListener("click", () => {
+      if (window.self !== window.top) {
+        window.parent.postMessage({ type: "plasmoto-request-data" }, "*");
+        showToast("Sincronizando dados ao vivo das 11 máquinas...");
+      } else {
+        applySelectedMachineToTools(false);
+      }
+    });
+
+    // Save per-machine cycle/cavities preference whenever edited
+    ["oeeIdealCycle", "oeeCavities"].forEach((id) => {
+      $(id).addEventListener("change", () => {
+        if (selectedMachineId && selectedMachineId !== "ALL") {
+          store.machineParams = store.machineParams || {};
+          store.machineParams[selectedMachineId] = {
+            cycle: Number($("oeeIdealCycle").value) || 32,
+            cavities: Number($("oeeCavities").value) || 2
+          };
+          saveStore();
+        }
+      });
+    });
+
+    // Editable OEE stops list (add custom stop)
+    $("oeeAddStopBtn").addEventListener("click", () => {
+      const reason = ($("oeeNewStopReason").value || "").trim() || "Parada manual";
+      const min = Math.max(1, Number($("oeeNewStopMin").value) || 0);
+      const kind = $("oeeNewStopType").value || "unplanned";
+      if (!min) {
+        showToast("Informe os minutos da parada.");
+        return;
+      }
+      oeeStops.push({
+        id: "st-" + Date.now(),
+        motivo: reason,
+        minutos: min,
+        isSetup: kind === "setup"
+      });
+      $("oeeNewStopReason").value = "";
+      $("oeeNewStopMin").value = "";
+      syncOeeStopsToInputs();
+    });
+
+    // Live Pareto buttons
+    $("paretoLiveScrapBtn").addEventListener("click", loadLiveScrapPareto);
+    $("paretoLiveStopsBtn").addEventListener("click", loadLiveStopsPareto);
+
+    // Live RNC pickers for Ishikawa & 5 Porquês
+    $("ishikawaRncSelect").addEventListener("change", () => {
+      const rncId = $("ishikawaRncSelect").value;
+      if (!rncId) return;
+      const rnc = (liveData.rncs || []).find((r) => r.id === rncId);
+      if (rnc) {
+        store.ishikawaCurrent = structuredClone(ISHIKAWA_TEMPLATES.vazio);
+        store.ishikawaCurrent.effect = `${rnc.id} • ${rnc.maquinaId} (${rnc.peca}) — ${rnc.descricao}`;
+        store.ishikawaCurrent.causes.metodo.push({ text: `OP ${rnc.op} • ${rnc.qtd} pçs não conformes`, priority: true });
+        if (rnc.mp) store.ishikawaCurrent.causes.material.push({ text: `MP: ${rnc.mp}`, priority: false });
+        if (rnc.contencao) store.ishikawaCurrent.causes.maquina.push({ text: `Contenção: ${rnc.contencao}`, priority: true });
+        saveStore();
+        renderIshikawa();
+        showToast(`Dados da ${rnc.id} carregados no Ishikawa!`);
+      }
+      $("ishikawaRncSelect").value = "";
+    });
+
+    $("whyRncSelect").addEventListener("change", () => {
+      const rncId = $("whyRncSelect").value;
+      if (!rncId) return;
+      const rnc = (liveData.rncs || []).find((r) => r.id === rncId);
+      if (rnc) {
+        store.fiveWhys = {
+          problem: `${rnc.id} (${rnc.maquinaId} • Peça ${rnc.peca} • OP ${rnc.op}): ${rnc.descricao}`,
+          whys: [rnc.contencao ? `Ação imediata: ${rnc.contencao}` : "", "", "", "", ""],
+          rootCause: ""
+        };
+        $("wWhere").value = rnc.maquinaNome || rnc.maquinaId || "";
+        saveStore();
+        render5WhysAnd5W2H();
+        showToast(`Dados da ${rnc.id} carregados nos 5 Porquês!`);
+      }
+      $("whyRncSelect").value = "";
+    });
+
+    // Listen for live data & theme sync from parent Portal Qualidade SGQ 2.0 (when embedded in iframe)
+    window.addEventListener("message", (event) => {
+      if (!event.data) return;
+      if (event.data.type === "plasmoto-theme") {
+        const next = event.data.dark ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", next);
+        renderIshikawaSvg();
+        renderPareto();
+        renderCep();
+      } else if (event.data.type === "plasmoto-live-data") {
+        applyIncomingPortalPayload(event.data, false);
+      }
+    });
+  }
+
+  // =========================================================================
+  // LIVE PORTAL INTEGRATION (11 MÁQUINAS M01–M11, PARADAS E RNCs)
+  // =========================================================================
+  function applyIncomingPortalPayload(payload, isInitialSeed = false) {
+    if (!payload || !Array.isArray(payload.machines)) return;
+    const firstConnect = !liveData.connectedToPortal;
+    liveData = {
+      connectedToPortal: true,
+      shiftMinutes: Number(payload.shiftMinutes) || 600,
+      syncedAt: payload.syncedAt || new Date().toLocaleTimeString("pt-BR"),
+      machines: payload.machines,
+      rncs: Array.isArray(payload.rncs) ? payload.rncs : []
+    };
+    if (typeof payload.dark === "boolean") {
+      document.documentElement.setAttribute("data-theme", payload.dark ? "dark" : "light");
+    }
+    populateLiveSelectors();
+    renderLivePortalBar();
+    if (firstConnect || isInitialSeed) {
+      applySelectedMachineToTools(true);
+    }
+  }
+
+  function populateLiveSelectors() {
+    const sel = $("globalMachineSelect");
+    const prev = selectedMachineId;
+    const opts = [
+      `<option value="ALL">Todas as Máquinas (Parque Fabril — ${liveData.machines.length} injetoras)</option>`,
+      ...liveData.machines.map((m) => {
+        const refTag = m.refugo > 0 ? ` • Refugo: ${m.refugo}` : "";
+        return `<option value="${escapeHtml(m.id)}">${escapeHtml(m.id)} — ${escapeHtml(m.shortName)} | Peça ${escapeHtml(m.peca || "-")} (OP ${escapeHtml(m.op || "-")})${refTag}</option>`;
+      })
+    ];
+    sel.innerHTML = opts.join("");
+    if (prev && (prev === "ALL" || liveData.machines.some((m) => m.id === prev))) {
+      sel.value = prev;
+      selectedMachineId = prev;
+    } else {
+      sel.value = "ALL";
+      selectedMachineId = "ALL";
+    }
+
+    // Populate RNC selectors in Ishikawa and 5 Whys
+    const rncOpts = [
+      `<option value="">Puxar de RNC aberta (${liveData.rncs.length})...</option>`,
+      ...liveData.rncs.map(
+        (r) =>
+          `<option value="${escapeHtml(r.id)}">${escapeHtml(r.id)} • ${escapeHtml(r.maquinaId)} (${escapeHtml(r.peca)}) — ${r.qtd} pçs [${escapeHtml(r.status)}]</option>`
+      )
+    ].join("");
+    $("ishikawaRncSelect").innerHTML = rncOpts;
+    $("whyRncSelect").innerHTML = rncOpts;
+  }
+
+  function getSelectedMachine() {
+    if (selectedMachineId === "ALL") return null;
+    return liveData.machines.find((m) => m.id === selectedMachineId) || null;
+  }
+
+  function renderLivePortalBar() {
+    $("livePortalStatusText").textContent = liveData.connectedToPortal
+      ? `Ao vivo do Portal • ${liveData.syncedAt}`
+      : `Base Plasmoto (${liveData.machines.length} injetoras)`;
+
+    const m = getSelectedMachine();
+    const chipsEl = $("liveMachineChips");
+    if (m) {
+      const stopsMin = (m.paradasTurno || []).reduce((s, p) => s + (Number(p.minutos) || 0), 0);
+      const scrapPct = m.prod > 0 ? ((m.refugo / m.prod) * 100).toFixed(1) : "0.0";
+      chipsEl.innerHTML = `
+        <span class="live-chip">OP: <strong>${escapeHtml(m.op || "-")}</strong></span>
+        <span class="live-chip">Peça: <strong>${escapeHtml(m.peca || "-")}</strong></span>
+        <span class="live-chip">MP: <strong>${escapeHtml(m.mp || "-")}</strong></span>
+        <span class="live-chip">Peso: <strong>${m.pesoG || 0} g</strong></span>
+        <span class="live-chip ok">Produzido: <strong>${m.prod.toLocaleString("pt-BR")} / ${(m.meta || 0).toLocaleString("pt-BR")}</strong></span>
+        <span class="live-chip ${m.refugo > 0 ? "warn" : ""}">Refugo: <strong>${m.refugo} (${scrapPct}%)</strong></span>
+        <span class="live-chip">Paradas: <strong>${stopsMin} min</strong></span>
+        <span class="live-chip">Status: <strong>${escapeHtml(m.status || "-")}</strong></span>
+      `;
+    } else {
+      const totProd = liveData.machines.reduce((s, x) => s + (x.prod || 0), 0);
+      const totRef = liveData.machines.reduce((s, x) => s + (x.refugo || 0), 0);
+      const totStops = liveData.machines.reduce(
+        (s, x) => s + (x.paradasTurno || []).reduce((a, p) => a + (Number(p.minutos) || 0), 0),
+        0
+      );
+      const openRncs = liveData.rncs.filter((r) => r.status !== "Encerrada").length;
+      const pctRef = totProd > 0 ? ((totRef / totProd) * 100).toFixed(2) : "0.00";
+      chipsEl.innerHTML = `
+        <span class="live-chip">Turno Portal: <strong>${liveData.shiftMinutes} min</strong></span>
+        <span class="live-chip ok">Produzido Total: <strong>${totProd.toLocaleString("pt-BR")} pçs</strong></span>
+        <span class="live-chip ${totRef > 0 ? "warn" : ""}">Refugo Total: <strong>${totRef} pçs (${pctRef}%)</strong></span>
+        <span class="live-chip">Paradas Acum.: <strong>${totStops} min</strong></span>
+        <span class="live-chip ${openRncs > 0 ? "warn" : ""}">RNCs Abertas: <strong>${openRncs}</strong></span>
+      `;
+    }
+  }
+
+  function renderOeeStopsList() {
+    const wrap = $("oeeStopsList");
+    if (!oeeStops.length) {
+      wrap.innerHTML = `<span style="font-size:0.76rem;color:var(--text-soft);">Nenhuma parada registrada nesta seleção (você pode adicionar abaixo ou digitar direto nos campos acima).</span>`;
+      return;
+    }
+    wrap.innerHTML = oeeStops
+      .map(
+        (s, idx) => `
+        <span class="oee-stop-chip ${s.isSetup ? "is-setup" : ""}">
+          <span>${s.isSetup ? "Setup" : "Parada"}: <strong>${escapeHtml(s.motivo)}</strong> (${s.minutos} min)</span>
+          <button type="button" data-del-stop="${idx}" title="Remover parada">✕</button>
+        </span>`
+      )
+      .join("");
+
+    wrap.querySelectorAll("[data-del-stop]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        oeeStops.splice(Number(btn.dataset.delStop), 1);
+        syncOeeStopsToInputs();
+      });
+    });
+  }
+
+  function syncOeeStopsToInputs() {
+    let setupMin = 0;
+    let otherMin = 0;
+    oeeStops.forEach((s) => {
+      if (s.isSetup) setupMin += Number(s.minutos) || 0;
+      else otherMin += Number(s.minutos) || 0;
+    });
+    $("oeeSetupStop").value = setupMin;
+    $("oeeUnplannedStop").value = otherMin;
+    renderOeeStopsList();
+    calculateOee();
+  }
+
+  function applySelectedMachineToTools(silent = false) {
+    const m = getSelectedMachine();
+    const shiftMin = Number(liveData.shiftMinutes) || 600;
+
+    if (m) {
+      const savedP = store.machineParams?.[m.id] || {};
+      $("oeeMachine").value = `${m.id} — ${m.shortName}`;
+      $("oeePart").value = `Peça ${m.peca || "-"} • OP ${m.op || "-"}`;
+      $("oeeShift").value = `Turno (${shiftMin} min)`;
+      $("oeePlannedMin").value = shiftMin;
+      $("oeeScheduledStop").value = 30;
+      $("oeeIdealCycle").value = savedP.cycle || 32;
+      $("oeeCavities").value = savedP.cavities || 2;
+      $("oeeTotalProduced").value = m.prod || 0;
+      $("oeeScrap").value = m.refugo || 0;
+
+      oeeStops = (m.paradasTurno || []).map((p, i) => ({
+        id: p.id || `st-${i}`,
+        motivo: p.motivo || "Parada",
+        minutos: Number(p.minutos) || 0,
+        isSetup: /setup|troca|molde|cor/i.test(p.motivo || "")
+      }));
+      syncOeeStopsToInputs();
+
+      // Quick Calcs synced to this machine (all editable!)
+      $("calcPpmTotal").value = Math.max(1, m.prod || 0);
+      $("calcPpmBad").value = m.refugo || 0;
+      $("calcOpCycle").value = savedP.cycle || 32;
+      $("calcOpCav").value = savedP.cavities || 2;
+      $("calcOpQty").value = Math.max(1, m.meta || m.prod || 1000);
+      if (m.pesoG > 0) {
+        $("calcMpPartG").value = m.pesoG;
+        $("cepMeasureName").value = `Peso Peça ${m.peca} — ${m.id} (g)`;
+        const tol = Math.max(1, Number((m.pesoG * 0.02).toFixed(1)));
+        $("cepLsl").value = (m.pesoG - tol).toFixed(1);
+        $("cepUsl").value = (m.pesoG + tol).toFixed(1);
+        const offsets = [0.1, -0.2, 0.3, 0, -0.4, 0.5, 0.2, -0.1, 0.4, 0.1, -0.3, 0.2];
+        $("cepValuesInput").value = offsets.map((o) => (m.pesoG + o).toFixed(1)).join(", ");
+      }
+      $("calcMpCav").value = savedP.cavities || 2;
+      $("calcMpQty").value = Math.max(1, m.meta || m.prod || 1000);
+      $("calcNqaLot").value = Math.max(2, m.meta || m.prod || 500);
+
+      // Context pre-fill in 5W2H & FMEA
+      $("wWhere").value = `${m.id} — ${m.shortName}`;
+      $("fmeaStep").value = `Injeção ${m.id} (Peça ${m.peca})`;
+    } else {
+      // Aggregate across all 11 machines
+      const totProd = liveData.machines.reduce((s, x) => s + (x.prod || 0), 0);
+      const totRef = liveData.machines.reduce((s, x) => s + (x.refugo || 0), 0);
+      const totMeta = liveData.machines.reduce((s, x) => s + (x.meta || 0), 0);
+      const activeCount = Math.max(1, liveData.machines.length);
+
+      $("oeeMachine").value = `Parque Fabril (${activeCount} injetoras)`;
+      $("oeePart").value = "Consolidado de todas as OPs ativas";
+      $("oeeShift").value = `Turno (${shiftMin} min/máq)`;
+      $("oeePlannedMin").value = shiftMin * activeCount;
+      $("oeeScheduledStop").value = 30 * activeCount;
+      $("oeeIdealCycle").value = 32;
+      $("oeeCavities").value = 2;
+      $("oeeTotalProduced").value = totProd;
+      $("oeeScrap").value = totRef;
+
+      oeeStops = [];
+      liveData.machines.forEach((mach) => {
+        (mach.paradasTurno || []).forEach((p, idx) => {
+          oeeStops.push({
+            id: `${mach.id}-${idx}`,
+            motivo: `${mach.id}: ${p.motivo || "Parada"}`,
+            minutos: Number(p.minutos) || 0,
+            isSetup: /setup|troca|molde|cor/i.test(p.motivo || "")
+          });
+        });
+      });
+      syncOeeStopsToInputs();
+
+      $("calcPpmTotal").value = Math.max(1, totProd);
+      $("calcPpmBad").value = totRef;
+      $("calcOpQty").value = Math.max(1, totMeta);
+      $("calcNqaLot").value = Math.max(2, totProd || 1500);
+    }
+
+    renderQuickCalcs();
+    renderCep();
+    if (!silent) {
+      showToast(
+        m
+          ? `Dados ao vivo da ${m.id} (${m.peca}) carregados — você pode editar qualquer campo livremente!`
+          : "Visão consolidada das 11 injetoras carregada!"
+      );
+    }
+  }
+
+  function loadLiveScrapPareto() {
+    const items = liveData.machines
+      .filter((m) => (m.refugo || 0) > 0)
+      .map((m) => ({ name: `${m.id} • ${m.peca || m.shortName}`, qty: m.refugo }));
+    if (!items.length) {
+      showToast("Nenhuma máquina está com refugo registrado no momento!");
+      return;
+    }
+    store.pareto = {
+      title: `Refugo Real por Máquina — Portal Plasmoto (${liveData.syncedAt})`,
+      items
+    };
+    saveStore();
+    renderPareto();
+    showToast("Pareto atualizado com o refugo real das máquinas!");
+  }
+
+  function loadLiveStopsPareto() {
+    const targetMachines = selectedMachineId === "ALL" ? liveData.machines : liveData.machines.filter((m) => m.id === selectedMachineId);
+    const map = {};
+    targetMachines.forEach((m) => {
+      (m.paradasTurno || []).forEach((p) => {
+        const key = (p.motivo || "Parada").trim();
+        map[key] = (map[key] || 0) + (Number(p.minutos) || 0);
+      });
+    });
+    const items = Object.entries(map)
+      .filter(([, qty]) => qty > 0)
+      .map(([name, qty]) => ({ name, qty }));
+    if (!items.length) {
+      showToast("Nenhuma parada registrada nesta seleção no momento.");
+      return;
+    }
+    store.pareto = {
+      title: `Paradas Reais no Turno (min) — ${selectedMachineId === "ALL" ? "Todas Máquinas" : selectedMachineId}`,
+      items
+    };
+    saveStore();
+    renderPareto();
+    showToast("Pareto atualizado com as paradas reais do turno!");
+  }
+
+  // =========================================================================
+  // 7. FMEA DE PROCESSO (NPR)
+  // =========================================================================
+  function updateFmeaPreview() {
+    const s = Math.max(1, Math.min(10, Number($("fmeaS").value) || 1));
+    const o = Math.max(1, Math.min(10, Number($("fmeaO").value) || 1));
+    const d = Math.max(1, Math.min(10, Number($("fmeaD").value) || 1));
+    const npr = s * o * d;
+    const label = npr >= 100 ? "Crítico" : npr >= 60 ? "Atenção" : "Controlado";
+    $("fmeaPreviewNpr").textContent = `${npr} (${label})`;
+  }
+
+  function renderFmea() {
+    updateFmeaPreview();
+    const sorted = [...(store.fmeaItems || [])].sort((a, b) => b.s * b.o * b.d - a.s * a.o * a.d);
+    const tbody = $("fmeaTableBody");
+    if (!sorted.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-soft);">Nenhum modo de falha cadastrado.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = sorted
+      .map((item) => {
+        const npr = item.s * item.o * item.d;
+        const badgeCls = npr >= 100 ? "badge-danger" : npr >= 60 ? "badge-warning" : "badge-success";
+        return `
+          <tr>
+            <td><strong>${escapeHtml(item.mode)}</strong><br/><small style="color:var(--text-soft);">${escapeHtml(item.step)}</small></td>
+            <td><div>${escapeHtml(item.effect || "-")}</div><small style="color:var(--text-soft);">Causa: ${escapeHtml(item.cause || "-")}</small></td>
+            <td>${item.s}</td>
+            <td>${item.o}</td>
+            <td>${item.d}</td>
+            <td><span class="badge ${badgeCls}">${npr}</span></td>
+            <td><div>${escapeHtml(item.action || "-")}</div><small style="color:var(--text-soft);">Atual: ${escapeHtml(item.control || "-")}</small></td>
+            <td><button class="btn btn-ghost btn-sm text-danger" data-del-fmea="${escapeHtml(item.id)}">✕</button></td>
+          </tr>`;
+      })
+      .join("");
+
+    tbody.querySelectorAll("[data-del-fmea]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        store.fmeaItems = store.fmeaItems.filter((x) => x.id !== btn.dataset.delFmea);
+        saveStore();
+        renderFmea();
+      });
+    });
+  }
+
+  // =========================================================================
+  // 8. CALCULADORAS RÁPIDAS (PPM, OP, MATÉRIA-PRIMA, NBR 5426 NQA)
+  // =========================================================================
+  // NBR 5426 / ISO 2859-1 — Inspeção Geral Nível II (Amostragem Simples Normal)
+  const NBR5426_TABLE = [
+    { max: 8, code: "A", n: 2, aql: { "1.0": 0, "1.5": 0, "2.5": 0, "4.0": 0 } },
+    { max: 15, code: "B", n: 3, aql: { "1.0": 0, "1.5": 0, "2.5": 0, "4.0": 0 } },
+    { max: 25, code: "C", n: 5, aql: { "1.0": 0, "1.5": 0, "2.5": 0, "4.0": 0 } },
+    { max: 50, code: "D", n: 8, aql: { "1.0": 0, "1.5": 0, "2.5": 0, "4.0": 1 } },
+    { max: 90, code: "E", n: 13, aql: { "1.0": 0, "1.5": 0, "2.5": 1, "4.0": 1 } },
+    { max: 150, code: "F", n: 20, aql: { "1.0": 0, "1.5": 1, "2.5": 1, "4.0": 2 } },
+    { max: 280, code: "G", n: 32, aql: { "1.0": 1, "1.5": 1, "2.5": 2, "4.0": 3 } },
+    { max: 500, code: "H", n: 50, aql: { "1.0": 1, "1.5": 2, "2.5": 3, "4.0": 5 } },
+    { max: 1200, code: "J", n: 80, aql: { "1.0": 2, "1.5": 3, "2.5": 5, "4.0": 7 } },
+    { max: 3200, code: "K", n: 125, aql: { "1.0": 3, "1.5": 5, "2.5": 7, "4.0": 10 } },
+    { max: 10000, code: "L", n: 200, aql: { "1.0": 5, "1.5": 7, "2.5": 10, "4.0": 14 } },
+    { max: 35000, code: "M", n: 315, aql: { "1.0": 7, "1.5": 10, "2.5": 14, "4.0": 21 } },
+    { max: 150000, code: "N", n: 500, aql: { "1.0": 10, "1.5": 14, "2.5": 21, "4.0": 21 } },
+    { max: Infinity, code: "P", n: 800, aql: { "1.0": 14, "1.5": 21, "2.5": 21, "4.0": 21 } }
+  ];
+
+  function renderQuickCalcs() {
+    // 1. PPM
+    const total = Math.max(1, Number($("calcPpmTotal").value) || 0);
+    const bad = Math.min(total, Math.max(0, Number($("calcPpmBad").value) || 0));
+    const scrapPct = (bad / total) * 100;
+    const ppm = Math.round((bad / total) * 1000000);
+    $("outScrapPct").textContent = `${scrapPct.toFixed(2).replace(".", ",")}%`;
+    $("outPpmVal").textContent = ppm.toLocaleString("pt-BR");
+    $("outYieldPct").textContent = `${(100 - scrapPct).toFixed(2).replace(".", ",")}%`;
+
+    // 2. Meta & Tempo de OP
+    const cyc = Math.max(0.5, Number($("calcOpCycle").value) || 1);
+    const cav = Math.max(1, Number($("calcOpCav").value) || 1);
+    const opQty = Math.max(1, Number($("calcOpQty").value) || 1);
+    const eff = Math.max(10, Math.min(100, Number($("calcOpEff").value) || 85)) / 100;
+    const pcsHour100 = (3600 / cyc) * cav;
+    const pcsHourReal = pcsHour100 * eff;
+    const pcsShift8h = Math.round(pcsHourReal * 8);
+    const totalMin = Math.round((opQty / pcsHourReal) * 60);
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    $("outPcsHour").textContent = Math.round(pcsHour100).toLocaleString("pt-BR");
+    $("outPcsShift").textContent = pcsShift8h.toLocaleString("pt-BR");
+    $("outOpTime").textContent = `${h}h ${String(m).padStart(2, "0")}m`;
+
+    // 3. Consumo Matéria-Prima + Pigmento + Moído
+    const partG = Math.max(0, Number($("calcMpPartG").value) || 0);
+    const runnerG = Math.max(0, Number($("calcMpRunnerG").value) || 0);
+    const mpCav = Math.max(1, Number($("calcMpCav").value) || 1);
+    const mpQty = Math.max(1, Number($("calcMpQty").value) || 0);
+    const pigPct = Math.max(0, Number($("calcMpPigment").value) || 0) / 100;
+    const regPct = Math.max(0, Math.min(100, Number($("calcMpRegrind").value) || 0)) / 100;
+
+    const cyclesNeeded = mpQty / mpCav;
+    const totalKg = (mpQty * partG + cyclesNeeded * runnerG) / 1000;
+    const regrindKg = totalKg * regPct;
+    const virginKg = totalKg - regrindKg;
+    const pigmentKg = totalKg * pigPct;
+
+    $("outMpTotal").textContent = `${totalKg.toFixed(1).replace(".", ",")} kg`;
+    $("outMpSplit").textContent = `${virginKg.toFixed(1).replace(".", ",")} / ${regrindKg.toFixed(1).replace(".", ",")} kg`;
+    $("outMpPigment").textContent =
+      pigmentKg >= 1
+        ? `${pigmentKg.toFixed(2).replace(".", ",")} kg`
+        : `${Math.round(pigmentKg * 1000)} g`;
+
+    // 4. Amostragem NBR 5426
+    const lot = Math.max(2, Number($("calcNqaLot").value) || 2);
+    const aqlKey = $("calcNqaLevel").value || "1.5";
+    const row = NBR5426_TABLE.find((r) => lot <= r.max) || NBR5426_TABLE[NBR5426_TABLE.length - 1];
+    const sampleN = Math.min(lot, row.n);
+    const ac = row.aql[aqlKey] ?? 0;
+    $("outNqaSample").textContent = `${sampleN} peças`;
+    $("outNqaAc").textContent = `${ac} defeito${ac === 1 ? "" : "s"}`;
+    $("outNqaRe").textContent = `${ac + 1} defeitos`;
+    $("outNqaCode").textContent = `Código NBR 5426: ${row.code} • Inspeção Geral Nível II • NQA ${aqlKey.replace(".", ",")}`;
+  }
+
+  // =========================================================================
+  // 9. MATRIZ GUT
+  // =========================================================================
+  function renderGut() {
+    const sorted = [...(store.gutItems || [])].sort((a, b) => b.g * b.u * b.t - a.g * a.u * a.t);
+    const tbody = $("gutTableBody");
+    if (!sorted.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-soft);">Nenhum item na matriz.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = sorted
+      .map((item, idx) => {
+        const score = item.g * item.u * item.t;
+        const badge =
+          score >= 75
+            ? `<span class="badge badge-danger">1ª Prioridade</span>`
+            : score >= 36
+            ? `<span class="badge badge-warning">Atenção</span>`
+            : `<span class="badge badge-info">Planejar</span>`;
+        return `
+          <tr>
+            <td><strong>#${idx + 1}</strong></td>
+            <td><strong>${escapeHtml(item.problem)}</strong></td>
+            <td>${item.g}</td>
+            <td>${item.u}</td>
+            <td>${item.t}</td>
+            <td><strong>${score}</strong></td>
+            <td>${badge}</td>
+            <td><button class="btn btn-ghost btn-sm text-danger" data-del-gut="${escapeHtml(item.id)}">✕</button></td>
+          </tr>`;
+      })
+      .join("");
+
+    tbody.querySelectorAll("[data-del-gut]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        store.gutItems = store.gutItems.filter((x) => x.id !== btn.dataset.delGut);
+        saveStore();
+        renderGut();
+      });
+    });
+  }
+
+  function renderAll() {
+    renderDashboard();
+    calculateOee();
+    renderOeeHistory();
+    renderIshikawa();
+    renderPareto();
+    render5WhysAnd5W2H();
+    renderCep();
+    renderTally();
+    renderFmea();
+    renderQuickCalcs();
+    renderGut();
+  }
+
+  function init() {
+    const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+
+    // Hide "Voltar ao Hub" link when already embedded inside Portal Qualidade SGQ 2.0
+    if (window.self !== window.top && $("backToPortalLink")) {
+      $("backToPortalLink").classList.add("hidden");
+    }
+
+    bindEvents();
+    populateLiveSelectors();
+    renderLivePortalBar();
+
+    if (window.__PLASMOTO_LIVE_SEED__) {
+      applyIncomingPortalPayload(window.__PLASMOTO_LIVE_SEED__, true);
+    } else {
+      applySelectedMachineToTools(true);
+    }
+
+    renderAll();
+
+    // Ask parent Portal for fresh live snapshot right after boot
+    if (window.self !== window.top) {
+      try {
+        window.parent.postMessage({ type: "plasmoto-request-data" }, "*");
+      } catch {}
+    }
+  }
+
+  init();
+})();
+
+</script>
+</body>
+</html>
+
