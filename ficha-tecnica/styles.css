@@ -1,0 +1,384 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+:root {
+  --navy-950: #090f1d;
+  --navy-900: #0f172a;
+  --navy-800: #1e293b;
+  --brand-blue: #2563eb;
+  --brand-emerald: #10b981;
+  --brand-amber: #f59e0b;
+  --brand-rose: #ef4444;
+  --brand-indigo: #4f46e5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #f1f5f9;
+  color: #0f172a;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.glass-header {
+  background: linear-gradient(135deg, #090f1d 0%, #0f172a 55%, #172554 100%);
+}
+
+.tab-pill {
+  transition: all 0.16s ease;
+}
+
+.tab-pill.active {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.tab-pill:not(.active) {
+  color: #cbd5e1;
+}
+
+.tab-pill:not(.active):hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.machine-card {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.machine-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.14);
+}
+
+/* HMI Industrial Panel Aesthetics */
+.hmi-shell {
+  border-radius: 1rem;
+  border: 2px solid #1e293b;
+  background: linear-gradient(180deg, #0f172a 0%, #111827 100%);
+  color: #f8fafc;
+  box-shadow: 0 18px 36px -14px rgba(15, 23, 42, 0.45);
+}
+
+.hmi-shell.hmi-haitian {
+  border-color: #2563eb;
+}
+
+.hmi-shell.hmi-yizumi {
+  border-color: #059669;
+}
+
+.hmi-shell.hmi-chenhsong {
+  border-color: #d97706;
+}
+
+.hmi-tab-btn {
+  transition: all 0.14s ease;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(30, 41, 59, 0.7);
+  color: #cbd5e1;
+}
+
+.hmi-tab-btn:hover {
+  background: rgba(51, 65, 85, 0.9);
+  color: #ffffff;
+}
+
+.hmi-tab-btn.active {
+  background: #2563eb;
+  border-color: #60a5fa;
+  color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+}
+
+.hmi-yizumi .hmi-tab-btn.active {
+  background: #059669;
+  border-color: #34d399;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+}
+
+.hmi-chenhsong .hmi-tab-btn.active {
+  background: #d97706;
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+}
+
+.hmi-input {
+  width: 100%;
+  background-color: #0b1322;
+  color: #38bdf8;
+  border: 1px solid #334155;
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.55rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: right;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hmi-input:focus {
+  outline: none;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+  color: #ffffff;
+}
+
+.hmi-input-text {
+  text-align: left;
+  color: #f8fafc;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+}
+
+.hmi-table th {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  padding: 0.5rem 0.45rem;
+  border-bottom: 1px solid #1e293b;
+  text-align: center;
+}
+
+.hmi-table td {
+  padding: 0.35rem 0.35rem;
+  border-bottom: 1px solid rgba(30, 41, 59, 0.65);
+}
+
+/* Delta Badges */
+.delta-ok {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.delta-warn {
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.delta-alert {
+  background: rgba(239, 68, 68, 0.15);
+  color: #b91c1c;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+/* Dark Theme */
+html.dark-theme body {
+  background-color: #090f1d;
+  color: #f1f5f9;
+}
+
+html.dark-theme .bg-white {
+  background-color: #111c30 !important;
+  color: #f1f5f9;
+}
+
+html.dark-theme .bg-slate-50 {
+  background-color: #0d1627 !important;
+}
+
+html.dark-theme .bg-slate-100 {
+  background-color: #1e293b !important;
+  color: #e2e8f0;
+}
+
+html.dark-theme .border-slate-200,
+html.dark-theme .border-slate-100,
+html.dark-theme .border-slate-300 {
+  border-color: #243249 !important;
+}
+
+html.dark-theme .text-slate-900,
+html.dark-theme .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme .text-slate-700,
+html.dark-theme .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+html.dark-theme .text-slate-500,
+html.dark-theme .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+html.dark-theme input:not(.hmi-input),
+html.dark-theme select:not(.hmi-input),
+html.dark-theme textarea:not(.hmi-input) {
+  background-color: #0b1322 !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+html.dark-theme .delta-ok {
+  color: #34d399;
+}
+
+html.dark-theme .delta-warn {
+  color: #fbbf24;
+}
+
+html.dark-theme .delta-alert {
+  color: #f87171;
+}
+
+/* Keep Live A4 Paper Preview crisp in Dark Theme */
+html.dark-theme #liveSheetPreview,
+html.dark-theme #printSheetContent {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+html.dark-theme #liveSheetPreview .bg-slate-50,
+html.dark-theme #printSheetContent .bg-slate-50 {
+  background-color: #f8fafc !important;
+}
+html.dark-theme #liveSheetPreview .bg-slate-100,
+html.dark-theme #printSheetContent .bg-slate-100 {
+  background-color: #f1f5f9 !important;
+}
+html.dark-theme #liveSheetPreview .bg-amber-50,
+html.dark-theme #printSheetContent .bg-amber-50 {
+  background-color: #fffbeb !important;
+}
+html.dark-theme #liveSheetPreview .text-slate-900,
+html.dark-theme #liveSheetPreview .text-slate-800,
+html.dark-theme #liveSheetPreview .text-slate-700,
+html.dark-theme #printSheetContent .text-slate-900,
+html.dark-theme #printSheetContent .text-slate-800 {
+  color: #0f172a !important;
+}
+html.dark-theme #liveSheetPreview .text-slate-600,
+html.dark-theme #liveSheetPreview .text-slate-500 {
+  color: #475569 !important;
+}
+html.dark-theme #liveSheetPreview .border-slate-200,
+html.dark-theme #liveSheetPreview .border-slate-300 {
+  border-color: #cbd5e1 !important;
+}
+
+/* Print Layout for Shop-Floor A4 Technical Sheet */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #printSheetModal,
+  #printSheetModal * {
+    visibility: visible !important;
+  }
+  #printSheetModal {
+    position: fixed !important;
+    inset: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    padding: 10mm !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Scrollbar polish */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* ============================================================================
+   MOBILE-FIRST SHOP-FLOOR OPTIMIZATIONS (Celulares na beira da injetora)
+   ============================================================================ */
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.mobile-bottom-nav {
+  background: rgba(9, 15, 29, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.mobile-nav-btn {
+  color: #94a3b8;
+  transition: color 0.15s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-nav-btn.active {
+  color: #60a5fa;
+}
+
+.mobile-nav-btn.active .mobile-nav-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.mobile-nav-dot {
+  opacity: 0;
+  transform: scale(0.5);
+  transition: all 0.15s ease;
+}
+
+@media (max-width: 767px) {
+  /* Prevent iOS/Android auto-zoom on focus & make touch targets >= 44px */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .hmi-input {
+    font-size: 16px !important;
+    min-height: 42px;
+    padding: 0.45rem 0.5rem;
+  }
+
+  .hmi-tab-btn {
+    min-height: 42px;
+    font-size: 0.75rem !important;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Compact table spacing inside HMI on phones */
+  .hmi-table th {
+    font-size: 0.65rem;
+    padding: 0.45rem 0.25rem;
+  }
+  .hmi-table td {
+    padding: 0.3rem 0.2rem;
+  }
+}

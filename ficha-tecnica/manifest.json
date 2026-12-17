@@ -1,0 +1,11 @@
+{
+  "name": "Ficha Técnica Digital — Plasmoto",
+  "short_name": "Plasmoto FTD",
+  "description": "Ficha Técnica Digital, Espelho de IHM KEBA/Chen Hsong e Controle de Variações das Injetoras M01–M11",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090f1d",
+  "theme_color": "#0f172a",
+  "orientation": "portrait-primary",
+  "lang": "pt-BR"
+}

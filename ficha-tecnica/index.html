@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Ficha Técnica Digital — Injetoras Plasmoto (M01–M11)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="glass-header text-white sticky top-0 z-40 shadow-lg border-b border-slate-800/80 no-print">
+    <div class="w-full max-w-[1680px] mx-auto px-3 sm:px-6 py-2.5 sm:py-3">
+      <div class="flex items-center justify-between gap-2 sm:gap-3">
+        <!-- Brand -->
+        <div id="appBrandBlock" class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md border border-blue-400/40 shrink-0">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
+                Ficha Técnica — Plasmoto
+              </h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-500/20 text-blue-200 border border-blue-400/30">
+                M01–M11 • KEBA &amp; Chen Hsong
+              </span>
+            </div>
+            <p class="text-[10px] sm:text-[11px] text-slate-300 truncate">
+              M01–M11 • Painéis KEBA &amp; Chen Hsong • Chão de Fábrica
+            </p>
+          </div>
+        </div>
+
+        <!-- Desktop Nav Pills (hidden on phones; replaced by bottom nav bar) -->
+        <nav id="appDesktopNav" class="hidden md:flex items-center gap-1 bg-slate-900/70 p-1 rounded-xl border border-slate-700/60 flex-wrap">
+          <button onclick="switchView('machines')" data-view-tab="machines" class="tab-pill active px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+            <span>Injetoras (11)</span>
+          </button>
+          <button onclick="switchView('editor')" data-view-tab="editor" class="tab-pill px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+            <span>Editor de Ficha</span>
+          </button>
+          <button onclick="switchView('runs')" data-view-tab="runs" class="tab-pill px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+            <span>Diário de OP</span>
+          </button>
+          <button onclick="switchView('analysis')" data-view-tab="analysis" class="tab-pill px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+            <span>Variações &amp; Gargalos</span>
+          </button>
+          <button onclick="switchView('library')" data-view-tab="library" class="tab-pill px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i>
+            <span>Banco de Fichas</span>
+          </button>
+        </nav>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button onclick="openNewSheetForSelected()" class="px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="plus" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+            <span class="hidden sm:inline">Nova Ficha</span>
+          </button>
+          <button onclick="toggleTheme()" title="Alternar tema claro/escuro" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            <i data-lucide="moon" id="themeIcon" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOAST -->
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-4 left-3 right-3 sm:left-auto sm:right-4 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 w-full max-w-[1680px] mx-auto px-3 sm:px-6 py-4 sm:py-5 pb-24 md:pb-6 no-print">
+
+    <!-- PORTAL PLASMOTO LIVE INTEGRATION BANNER (shown automatically when connected to Portal) -->
+    <div id="portalBridgeBanner" class="hidden mb-4 p-3 sm:p-3.5 rounded-2xl bg-gradient-to-r from-indigo-950 via-slate-900 to-blue-950 text-white border border-indigo-500/40 shadow-md flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] font-black uppercase tracking-wider text-emerald-300">Integrado ao Portal Plasmoto</span>
+            <span id="portalRolePill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-500/30 text-indigo-100 border border-indigo-400/40">Regulagem (5555)</span>
+          </div>
+          <p id="portalActiveOpInfo" class="text-xs text-slate-200 truncate mt-0.5">Sincronizando OP ativa...</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="openSheetForPortalActiveOp()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold flex items-center gap-1.5 transition">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+          <span>Abrir Ficha desta OP</span>
+        </button>
+        <button onclick="fillRunFromPortalActiveOp()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold flex items-center gap-1.5 transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Puxar OP no Diário</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- VIEW 1: PARQUE DE INJETORAS (M01–M11)                              -->
+    <!-- ================================================================== -->
+    <section id="view-machines" class="space-y-5">
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Parque Fabril</span>
+            <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i data-lucide="cpu" class="w-4 h-4"></i></span>
+          </div>
+          <p class="text-2xl font-black text-slate-900 mt-1 font-mono-num">11</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">6 Haitian KEBA • 4 Yizumi KEBA • 1 Chen Hsong</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Fichas Padrão Ouro</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="award" class="w-4 h-4"></i></span>
+          </div>
+          <p id="kpiTotalSheets" class="text-2xl font-black text-slate-900 mt-1 font-mono-num">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Parâmetros validados por máquina/peça</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Produções Registradas</span>
+            <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="clipboard-check" class="w-4 h-4"></i></span>
+          </div>
+          <p id="kpiTotalRuns" class="text-2xl font-black text-slate-900 mt-1 font-mono-num">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Histórico alimentado na rotina de OP</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Setup Médio (Gargalo)</span>
+            <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="timer" class="w-4 h-4"></i></span>
+          </div>
+          <p id="kpiAvgSetup" class="text-2xl font-black text-slate-900 mt-1 font-mono-num">0 min</p>
+          <p id="kpiAvgSetupHint" class="text-[11px] text-slate-500 mt-0.5">Tempo médio de entrada e estabilização</p>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mr-1">Filtrar família:</span>
+          <button onclick="filterMachines('all')" data-fam-filter="all" class="fam-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white">Todas (11)</button>
+          <button onclick="filterMachines('haitian')" data-fam-filter="haitian" class="fam-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-700">Haitian • KEBA (6)</button>
+          <button onclick="filterMachines('yizumi')" data-fam-filter="yizumi" class="fam-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">Yizumi A5 • KEBA (4)</button>
+          <button onclick="filterMachines('chenhsong')" data-fam-filter="chenhsong" class="fam-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-amber-50 hover:text-amber-800">Chen Hsong • Ai-01 (1)</button>
+        </div>
+        <div class="text-xs text-slate-500 flex items-center gap-1.5">
+          <i data-lucide="info" class="w-4 h-4 text-blue-500"></i>
+          <span>Clique em uma injetora para criar ou abrir fichas no layout exato do painel dela.</span>
+        </div>
+      </div>
+
+      <!-- 11 Machines Grid -->
+      <div id="machinesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- VIEW 2: EDITOR DE FICHA TÉCNICA (ESPELHO DE IHM POR MÁQUINA)       -->
+    <!-- ================================================================== -->
+    <section id="view-editor" class="hidden space-y-4">
+      <!-- Top Action Bar -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 flex-wrap">
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Injetora Selecionada</label>
+            <select id="edMachineSelect" onchange="onEditorMachineChange(this.value)" class="mt-0.5 px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-slate-900 bg-white">
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Carregar Ficha Existente</label>
+            <select id="edLoadSheetSelect" onchange="onLoadExistingSheet(this.value)" class="mt-0.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 bg-white min-w-[220px]">
+              <option value="">+ Nova ficha em branco...</option>
+            </select>
+          </div>
+          <div id="edControllerBadge" class="pt-3"></div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+          <button id="btnToggleSplit" onclick="toggleSplitPreview()" class="hidden xl:flex px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold items-center gap-1.5 transition">
+            <i data-lucide="columns-2" class="w-4 h-4"></i>
+            <span id="btnToggleSplitLabel">Tela Dividida: ON</span>
+          </button>
+          <button onclick="openPrintPreview()" class="flex-1 sm:flex-none justify-center px-3 py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Imprimir A4</span>
+          </button>
+          <button onclick="duplicateCurrentSheet()" class="px-3 py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Duplicar</span>
+          </button>
+          <button onclick="saveCurrentSheet()" class="flex-1 sm:flex-none justify-center px-4 py-2.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Salvar Ficha</span>
+          </button>
+          <button onclick="quickLogRunFromEditor()" class="w-full sm:w-auto justify-center px-4 py-2.5 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="play-circle" class="w-4 h-4"></i>
+            <span>Registrar OP desta Ficha</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MOBILE / TABLET QUICK SWITCH: EDITAR PAINEL <-> PRÉVIA A4 -->
+      <div class="xl:hidden sticky top-[58px] z-30 bg-slate-900/95 backdrop-blur p-1.5 rounded-2xl border border-slate-700 shadow-lg grid grid-cols-2 gap-1.5">
+        <button id="btnMobileModeEdit" onclick="setMobileEditorPane('edit')" class="py-2.5 rounded-xl bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          <span>Editar Painel</span>
+        </button>
+        <button id="btnMobileModePreview" onclick="setMobileEditorPane('preview')" class="py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span>Prévia Ficha A4</span>
+        </button>
+      </div>
+
+      <!-- SPLIT-SCREEN WORKSPACE (LEFT: EDITOR IHM | RIGHT: PRÉVIA AO VIVO A4) -->
+      <div id="editorSplitContainer" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <div id="editorLeftPane" class="xl:col-span-7 space-y-4 min-w-0">
+
+      <!-- Product / Mold / Resin Header Card -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm" oninput="onHeaderFieldLiveEdit()" onchange="onHeaderFieldLiveEdit()">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+            <i data-lucide="tag" class="w-4 h-4 text-blue-600"></i>
+            Identificação do Produto, Molde &amp; Matéria-Prima
+          </h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold text-slate-400">Código:</span>
+            <input id="edCode" type="text" class="w-28 px-2 py-1 rounded-lg border border-slate-300 text-xs font-mono-num font-bold" />
+            <select id="edStatus" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold">
+              <option value="Padrão Ouro">Padrão Ouro</option>
+              <option value="Em Teste">Em Teste</option>
+              <option value="Obsoleta">Obsoleta</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500">Código da Peça *</label>
+            <input id="edPieceCode" type="text" placeholder="Ex: C1237A" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />
+          </div>
+          <div class="col-span-2 sm:col-span-2 lg:col-span-2">
+            <label class="block text-[10px] font-bold uppercase text-slate-500">Descrição da Peça</label>
+            <input id="edPieceName" type="text" placeholder="Ex: Carenagem Lateral PC Preto" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500">Nº do Molde</label>
+            <input id="edMoldCode" type="text" placeholder="Ex: M-124" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500">Cavidades</label>
+            <input id="edCavities" type="number" min="1" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500">Revisão / Autor</label>
+            <div class="mt-1 flex gap-1.5">
+              <input id="edRevision" type="text" placeholder="Rev. 01" class="w-1/2 px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />
+              <input id="edAuthor" type="text" placeholder="Regulador" class="w-1/2 px-2 py-1.5 rounded-lg border border-slate-300 text-xs" />
+            </div>
+          </div>
+
+          <div class="col-span-2 sm:col-span-2">
+            <label class="block text-[10px] font-bold uppercase text-slate-500">Matéria-Prima (MP)</label>
+            <input id="edMaterialCode" type="text" placeholder="Ex: MP0009 • PC Preto" class="mt-1 w-full px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500">% Moído</label>
+            <input id="edRegrindPct" type="number" inputmode="decimal" min="0" max="100" placeholder="%" class="mt-1 w-full px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500">Estufa (°C / h)</label>
+            <div class="mt-1 grid grid-cols-2 gap-1.5">
+              <input id="edDryingTempC" type="number" inputmode="numeric" title="Temp. Estufa (°C)" placeholder="°C" class="w-full px-2 py-2 sm:py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num text-center" />
+              <input id="edDryingHours" type="number" inputmode="decimal" step="0.5" title="Tempo Estufa (h)" placeholder="h" class="w-full px-2 py-2 sm:py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num text-center" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500">Peso Peça / Galho (g)</label>
+            <div class="mt-1 grid grid-cols-2 gap-1.5">
+              <input id="edPartWeightG" type="number" inputmode="decimal" step="0.1" placeholder="Peça g" class="w-full px-2 py-2 sm:py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num" />
+              <input id="edRunnerWeightG" type="number" inputmode="decimal" step="0.1" placeholder="Galho g" class="w-full px-2 py-2 sm:py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500">Ciclo (s) / Setup (m)</label>
+            <div class="mt-1 grid grid-cols-2 gap-1.5">
+              <input id="edTargetCycleSec" type="number" inputmode="decimal" step="0.1" oninput="updateLiveCycleSummary()" title="Ciclo Padrão (s)" class="w-full px-2 py-2 sm:py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num font-bold text-blue-700" />
+              <input id="edTargetSetupMin" type="number" inputmode="numeric" title="Meta Setup (min)" class="w-full px-2 py-2 sm:py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num font-bold text-amber-700" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INDUSTRIAL HMI PANEL MIRROR -->
+      <div id="hmiShell" class="hmi-shell hmi-haitian p-4 sm:p-5 space-y-4">
+        <!-- HMI Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <h3 id="hmiTitle" class="text-sm sm:text-base font-extrabold tracking-tight text-white">
+                PAINEL DA MÁQUINA — KEBA
+              </h3>
+              <span id="hmiUnitsTag" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px] font-mono-num font-bold border border-slate-700">
+                bar • mm/s • mm • s
+              </span>
+            </div>
+            <p id="hmiSubtitle" class="text-[11px] text-slate-400 mt-1"></p>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-mono-num bg-slate-950/70 px-3 py-1.5 rounded-xl border border-slate-800">
+            <div>
+              <span class="text-slate-400 text-[10px] block uppercase">Produtividade</span>
+              <span id="hmiProdRate" class="text-emerald-400 font-bold">-- pç/h</span>
+            </div>
+            <div class="h-6 w-px bg-slate-800"></div>
+            <div>
+              <span class="text-slate-400 text-[10px] block uppercase">Soma Tempos</span>
+              <span id="hmiTimerSum" class="text-sky-400 font-bold">-- s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- HMI Screen Tabs (Swipeable on phones, 6-col grid on desktop) -->
+        <div id="hmiTabsBar" class="flex overflow-x-auto no-scrollbar snap-x gap-2 pb-1 lg:grid lg:grid-cols-6 lg:pb-0"></div>
+
+        <!-- HMI Dynamic Screen Content -->
+        <div id="hmiScreenBody" class="bg-slate-950/60 rounded-xl p-3 sm:p-4 border border-slate-800/90"></div>
+      </div>
+
+      <!-- Live Injection/Holding Profile Chart -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="line-chart" class="w-4 h-4 text-blue-600"></i>
+              Curva Visual do Perfil de Injeção &amp; Recalque (Espelho da Ficha)
+            </h3>
+            <p class="text-[11px] text-slate-500">Atualiza automaticamente conforme você ajusta os estágios no painel acima.</p>
+          </div>
+          <span id="chartStageHint" class="text-[11px] font-mono-num font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700"></span>
+        </div>
+        <div class="h-56">
+          <canvas id="injectionProfileChart"></canvas>
+        </div>
+      </div>
+        </div><!-- /editorLeftPane -->
+
+        <!-- RIGHT PANE: PRÉVIA AO VIVO DA FICHA TÉCNICA (A4) -->
+        <aside id="editorRightPane" class="xl:col-span-5 xl:sticky xl:top-20 space-y-3 min-w-0">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-900 text-white flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider truncate">Prévia ao Vivo — Ficha Técnica A4</span>
+              </div>
+              <button onclick="openPrintPreview()" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold flex items-center gap-1 shrink-0 transition">
+                <i data-lucide="printer" class="w-3 h-3"></i>
+                <span>Expandir / PDF</span>
+              </button>
+            </div>
+            <div id="liveSheetPreview" class="p-4 bg-white text-slate-900 text-[11px] space-y-3 max-h-[calc(100vh-140px)] overflow-y-auto"></div>
+          </div>
+        </aside>
+      </div><!-- /editorSplitContainer -->
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- VIEW 3: DIÁRIO DE PRODUÇÕES (OPs & REGISTRO NA ROTINA)             -->
+    <!-- ================================================================== -->
+    <section id="view-runs" class="hidden space-y-5">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <!-- Form to Log a Production Run -->
+        <div class="xl:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-600"></i>
+                Registrar Entrada de Produção (OP)
+              </h2>
+              <p class="text-[11px] text-slate-500">Compare o que rodou na prática contra o Padrão Ouro e registre o porquê da variação.</p>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-[10px] font-extrabold uppercase text-slate-500">Ficha Técnica Padrão Ouro *</label>
+              <select id="runSheetSelect" onchange="onRunSheetSelectChange()" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+            </div>
+
+            <div id="runStandardBanner" class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-[11px] text-blue-900"></div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-500">Nº OP *</label>
+                <input id="runOpNumber" type="text" placeholder="Ex: 44710" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num font-bold" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-500">Data</label>
+                <input id="runDate" type="date" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-500">Turno</label>
+                <select id="runShift" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold">
+                  <option>1º Turno</option>
+                  <option>2º Turno</option>
+                  <option>3º Turno</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-500">Regulador / Op.</label>
+                <input id="runOperator" type="text" placeholder="Nome" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-500">Lote Matéria-Prima</label>
+                <input id="runMpLot" type="text" placeholder="Ex: LOTE-PC-925" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-amber-700">Tempo Setup (min)</label>
+                <input id="runSetupMin" type="number" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-amber-300 text-xs font-mono-num font-bold" />
+              </div>
+            </div>
+
+            <div class="pt-1 border-t border-slate-100">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+                Parâmetros Reais Estabilizados na Máquina (pré-preenchidos com o Padrão)
+              </p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500">Ciclo Real (s)</label>
+                  <input id="runCycleSec" type="number" step="0.1" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500">Almofada (mm)</label>
+                  <input id="runCushionMm" type="number" step="0.1" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500">Pressão Pico (bar)</label>
+                  <input id="runPeakPress" type="number" step="1" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500">Vel. Inj. Pico</label>
+                  <input id="runInjSpeed" type="number" step="1" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500">Recalque 1 (bar)</label>
+                  <input id="runHolding1" type="number" step="1" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500">Resfriamento (s)</label>
+                  <input id="runCoolingSec" type="number" step="0.1" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500">Temp. Bico (°C)</label>
+                  <input id="runNozzleTemp" type="number" step="1" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500">Temp. Molde (°C)</label>
+                  <input id="runMoldTemp" type="number" step="1" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500">Peso Real (g)</label>
+                  <input id="runWeightG" type="number" step="0.1" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-rose-600">% Refugo</label>
+                  <input id="runScrapPct" type="number" step="0.1" value="0.5" class="mt-1 w-full px-2 py-1.5 rounded-lg border border-rose-300 text-xs font-mono-num font-bold" />
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-slate-100">
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-500">Motivo Principal da Variação / Gargalo</label>
+                <select id="runCause" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs"></select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-500">Defeito Observado (se houve)</label>
+                <select id="runDefect" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs"></select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500">Observações do Regulador (o que mudou e por quê)</label>
+              <textarea id="runNotes" rows="2" placeholder="Ex: Lote de MP veio mais fluido, precisei reduzir 6 bar no recalque para eliminar rebarba..." class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs"></textarea>
+            </div>
+
+            <button onclick="saveProductionRun()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>Salvar Registro de OP &amp; Calcular Desvios</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Logged Runs Feed -->
+        <div class="xl:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">Histórico de Produções &amp; Desvios em Relação ao Padrão</h2>
+              <p class="text-[11px] text-slate-500">Cada entrada mostra o delta automático (Δ) de ciclo, setup, pressão, temperatura e almofada.</p>
+            </div>
+            <select id="runsFilterMachine" onchange="renderRunsTable()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold">
+              <option value="all">Todas as máquinas</option>
+            </select>
+          </div>
+          <div id="runsListContainer" class="space-y-3 max-h-[680px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- VIEW 4: ANÁLISE DE VARIAÇÕES & GARGALOS ENTRE PRODUÇÕES            -->
+    <!-- ================================================================== -->
+    <section id="view-analysis" class="hidden space-y-5">
+      <!-- Selector Header -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="activity" class="w-4 h-4 text-indigo-600"></i>
+            Diagnóstico de Variação entre Entradas &amp; Gargalos de Setup
+          </h2>
+          <p class="text-[11px] text-slate-500">Compare o Padrão Ouro com cada vez que o produto voltou para máquina e entenda a causa raiz das mudanças.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-[11px] font-bold text-slate-500">Analisar Ficha:</label>
+          <select id="analysisSheetSelect" onchange="renderAnalysisView()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold min-w-[260px]"></select>
+        </div>
+      </div>
+
+      <!-- Smart Diagnostic Insights -->
+      <div id="analysisInsights" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1">
+            Evolução: Ciclo Real vs. Padrão &amp; Tempo de Setup entre Entradas
+          </h3>
+          <p class="text-[11px] text-slate-500 mb-3">Visualiza gargalos de setup (min) e perda de velocidade de ciclo (s) a cada retorno do molde.</p>
+          <div class="h-64">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-5 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1">
+            Pareto de Causas de Variação (Todas as OPs)
+          </h3>
+          <p class="text-[11px] text-slate-500 mb-3">Por que os processos mais variam na fábrica — onde atacar primeiro.</p>
+          <div class="h-64">
+            <canvas id="paretoCauseChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side-by-Side Comparison Matrix -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm overflow-x-auto">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+              Matriz Comparativa: Padrão Ouro × Cada Entrada de Produção (OP)
+            </h3>
+            <p class="text-[11px] text-slate-500">Células em amarelo/vermelho indicam desvios relevantes que geraram ajuste ou refugo.</p>
+          </div>
+        </div>
+        <div id="comparisonMatrixContainer"></div>
+      </div>
+
+      <!-- Automatic Parameter Edit History (De -> Para) linked to OP Scrap & Downtime -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+        <div>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="history" class="w-4 h-4 text-indigo-600"></i>
+            Histórico Automático de Edições da Receita (De → Para) × Refugo &amp; Paradas
+          </h3>
+          <p class="text-[11px] text-slate-500">
+            Toda vez que o regulador altera um parâmetro e salva a ficha, a mudança fica gravada automaticamente com a OP, refugo e paradas do turno.
+          </p>
+        </div>
+        <div id="sheetChangeLogContainer" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- VIEW 5: BANCO DE FICHAS & EXPORTAÇÃO / INTEGRAÇÃO                  -->
+    <!-- ================================================================== -->
+    <section id="view-library" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap flex-1">
+          <div class="relative flex-1 min-w-[220px] max-w-md">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+            <input id="libSearch" type="text" oninput="renderLibraryTable()" placeholder="Buscar por peça, molde, máquina ou MP..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <select id="libMachineFilter" onchange="renderLibraryTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+            <option value="all">Todas as máquinas</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="exportJsonBackup()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Exportar JSON (Portal)</span>
+          </button>
+          <label class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>Importar JSON</span>
+            <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
+          </label>
+          <button onclick="exportRunsCsv()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+            <span>Exportar OPs (CSV)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Cards View for Library -->
+      <div id="libraryCardsMobile" class="md:hidden space-y-3"></div>
+
+      <!-- Desktop Table View for Library -->
+      <div class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="px-4 py-3">Código / Rev</th>
+              <th class="px-4 py-3">Máquina &amp; Painel</th>
+              <th class="px-4 py-3">Peça / Molde</th>
+              <th class="px-4 py-3">Matéria-Prima</th>
+              <th class="px-4 py-3 text-center">Ciclo / Setup</th>
+              <th class="px-4 py-3 text-center">OPs</th>
+              <th class="px-4 py-3 text-center">Status</th>
+              <th class="px-4 py-3 text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="libraryTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR (Chão de Fábrica — navegação com o polegar) -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 mobile-bottom-nav border-t border-slate-800 no-print">
+    <div class="grid grid-cols-5 h-16">
+      <button onclick="switchView('machines')" data-mobile-tab="machines" class="mobile-nav-btn active flex flex-col items-center justify-center gap-0.5 px-1">
+        <span class="mobile-nav-dot w-5 h-0.5 rounded-full bg-blue-400 mb-0.5"></span>
+        <i data-lucide="cpu" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold leading-none">Máquinas</span>
+      </button>
+      <button onclick="switchView('editor')" data-mobile-tab="editor" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 px-1">
+        <span class="mobile-nav-dot w-5 h-0.5 rounded-full bg-blue-400 mb-0.5"></span>
+        <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold leading-none">Editor</span>
+      </button>
+      <button onclick="switchView('runs')" data-mobile-tab="runs" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 px-1">
+        <span class="mobile-nav-dot w-5 h-0.5 rounded-full bg-blue-400 mb-0.5"></span>
+        <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold leading-none">Diário OP</span>
+      </button>
+      <button onclick="switchView('analysis')" data-mobile-tab="analysis" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 px-1">
+        <span class="mobile-nav-dot w-5 h-0.5 rounded-full bg-blue-400 mb-0.5"></span>
+        <i data-lucide="activity" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold leading-none">Variações</span>
+      </button>
+      <button onclick="switchView('library')" data-mobile-tab="library" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 px-1">
+        <span class="mobile-nav-dot w-5 h-0.5 rounded-full bg-blue-400 mb-0.5"></span>
+        <i data-lucide="database" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold leading-none">Banco</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- PRINT A4 MODAL -->
+  <div id="printSheetModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 overflow-y-auto p-4 sm:p-8">
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden text-slate-900">
+      <div class="bg-slate-900 text-white px-5 py-3 flex items-center justify-between no-print">
+        <span class="text-xs font-extrabold uppercase tracking-wider">Pré-visualização — Ficha Técnica de Chão de Fábrica (A4)</span>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>Imprimir / Salvar PDF</span>
+          </button>
+          <button onclick="closePrintPreview()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">Fechar</button>
+        </div>
+      </div>
+      <div id="printSheetContent" class="p-6 text-xs space-y-4"></div>
+    </div>
+  </div>
+
+  <script src="machines-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
