@@ -6,7 +6,15 @@
 const STORAGE_KEYS = {
   sheets: 'plasmoto_ftd_sheets_v1',
   runs: 'plasmoto_ftd_runs_v1',
-  theme: 'plasmoto_ftd_theme_v1'
+  theme: 'plasmoto_ftd_theme_v1',
+  cloudQueue: 'plasmoto_ftd_cloud_queue_v1'
+};
+
+const CLOUD_CONFIG = {
+  sheetId: '10DThjOm7E27Wts6kgSdUhC9qyJdHrfy1c2OQGWU8SsA',
+  webappUrl: 'https://script.google.com/macros/s/AKfycbwZbveXhIsBPaWQXuieRUKXvc0JeyiPYoxHiuttyNhX0oiX4uWkfmRIcCkkIzyaWFOT/exec',
+  connected: false,
+  syncing: false
 };
 
 let sheets = [];
@@ -46,8 +54,143 @@ function initApp() {
   renderLibraryTable();
 
   setupPortalBridge();
+  syncFromCloud(true);
 
   if (window.lucide) lucide.createIcons();
+}
+
+// ============================================================================
+// GOOGLE SHEETS / APPS SCRIPT CLOUD SYNC (OFFLINE-FIRST + NÃO INVASIVO)
+// ============================================================================
+
+function updateCloudStatusPill(stateKey, text) {
+  const dot = document.getElementById('cloudSyncDot');
+  const lbl = document.getElementById('cloudSyncLabel');
+  if (!dot || !lbl) return;
+  const dotColors = {
+    online: 'w-2 h-2 rounded-full bg-emerald-400',
+    syncing: 'w-2 h-2 rounded-full bg-sky-400 animate-pulse',
+    local: 'w-2 h-2 rounded-full bg-amber-400',
+    offline: 'w-2 h-2 rounded-full bg-rose-400'
+  };
+  dot.className = dotColors[stateKey] || dotColors.local;
+  lbl.textContent = text;
+}
+
+function getCloudQueue() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.cloudQueue) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function saveCloudQueue(q) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.cloudQueue, JSON.stringify(q.slice(-100)));
+  } catch {}
+}
+
+async function sendFichaCloudPost(payload, fromQueue = false) {
+  if (!CLOUD_CONFIG.webappUrl) return false;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    if (!fromQueue) {
+      const q = getCloudQueue();
+      q.push(payload);
+      saveCloudQueue(q);
+    }
+    updateCloudStatusPill('offline', 'Offline (cache)');
+    return false;
+  }
+  try {
+    await fetch(CLOUD_CONFIG.webappUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    if (CLOUD_CONFIG.connected) updateCloudStatusPill('online', 'Sheets OK');
+    return true;
+  } catch {
+    if (!fromQueue) {
+      const q = getCloudQueue();
+      q.push(payload);
+      saveCloudQueue(q);
+    }
+    updateCloudStatusPill('offline', 'Cache local');
+    return false;
+  }
+}
+
+async function flushFichaCloudQueue() {
+  const q = getCloudQueue();
+  if (!q.length) return;
+  const remaining = [];
+  for (let i = 0; i < q.length; i++) {
+    const ok = await sendFichaCloudPost(q[i], true);
+    if (!ok) {
+      remaining.push(...q.slice(i));
+      break;
+    }
+  }
+  saveCloudQueue(remaining);
+}
+
+function mergeCloudRecordsById(localArr, cloudArr) {
+  const map = new Map();
+  localArr.forEach((item) => {
+    if (item && item.id) map.set(item.id, item);
+  });
+  cloudArr.forEach((item) => {
+    if (item && item.id) map.set(item.id, item);
+  });
+  return Array.from(map.values());
+}
+
+async function syncFromCloud(silent = false) {
+  if (CLOUD_CONFIG.syncing || !CLOUD_CONFIG.webappUrl) return;
+  CLOUD_CONFIG.syncing = true;
+  updateCloudStatusPill('syncing', 'Sincronizando...');
+  try {
+    await flushFichaCloudQueue();
+    const sep = CLOUD_CONFIG.webappUrl.includes('?') ? '&' : '?';
+    const resp = await fetch(`${CLOUD_CONFIG.webappUrl}${sep}action=fichasList&_t=${Date.now()}`, {
+      method: 'GET',
+      cache: 'no-store'
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    if (data && data.ok === true && Array.isArray(data.sheets)) {
+      CLOUD_CONFIG.connected = true;
+      if (data.sheets.length > 0) {
+        sheets = mergeCloudRecordsById(sheets, data.sheets);
+      }
+      if (Array.isArray(data.runs) && data.runs.length > 0) {
+        runs = mergeCloudRecordsById(runs, data.runs);
+      }
+      persistData();
+      renderKpis();
+      renderMachinesGrid();
+      renderLibraryTable();
+      if (activeView === 'runs') renderRunsTable();
+      if (activeView === 'analysis') renderAnalysisView();
+      updateCloudStatusPill('online', 'Sheets OK');
+      if (!silent) showToast(`Sincronizado com Google Sheets (${sheets.length} ficha(s), ${runs.length} OP(s))!`, 'success');
+    } else {
+      CLOUD_CONFIG.connected = false;
+      updateCloudStatusPill('local', 'Local (ativar .gs)');
+      if (!silent) {
+        showToast('Salvo localmente. Para sincronizar receitas entre celulares, cole apps-script-fichas-tecnicas.gs no Apps Script.', 'info');
+      }
+    }
+  } catch {
+    CLOUD_CONFIG.connected = false;
+    updateCloudStatusPill('local', 'Modo Local');
+    if (!silent) showToast('Operando em cache local (aguardando ativação de fichasList no Apps Script).', 'warn');
+  } finally {
+    CLOUD_CONFIG.syncing = false;
+  }
 }
 
 // ============================================================================
@@ -84,6 +227,9 @@ function setupPortalBridge() {
 
 function applyPortalSyncPayload(payload) {
   portalContext.connected = true;
+  if (payload.webappUrl && String(payload.webappUrl).startsWith('https://')) {
+    CLOUD_CONFIG.webappUrl = payload.webappUrl;
+  }
   if (payload.selectedMachineId) portalContext.selectedMachineId = payload.selectedMachineId;
   if (payload.session) portalContext.session = payload.session;
   if (Array.isArray(payload.machines) && payload.machines.length > 0) {
@@ -1519,6 +1665,7 @@ function saveCurrentSheet() {
     sheets.unshift(structuredClone(currentSheet));
   }
   persistData();
+  sendFichaCloudPost({ action: 'saveFichaTecnica', sheet: currentSheet });
   renderKpis();
   syncEditorFromCurrentSheet();
   const diffSummary = diffs.length ? diffs.slice(0, 4).join('; ') + (diffs.length > 4 ? ` (+${diffs.length - 4})` : '') : '';
@@ -1673,6 +1820,7 @@ function saveProductionRun() {
 
   runs.unshift(run);
   persistData();
+  sendFichaCloudPost({ action: 'saveFichaOp', run });
   renderKpis();
   renderRunsTable();
   document.getElementById('runOpNumber').value = '';
@@ -1779,6 +1927,7 @@ function renderRunsTable() {
 function deleteRun(runId) {
   runs = runs.filter((r) => r.id !== runId);
   persistData();
+  sendFichaCloudPost({ action: 'deleteFichaOp', id: runId });
   renderKpis();
   renderRunsTable();
   showToast('Registro de OP removido.', 'info');
@@ -2224,6 +2373,7 @@ function deleteSheet(sheetId) {
   }
   sheets = sheets.filter((s) => s.id !== sheetId);
   persistData();
+  sendFichaCloudPost({ action: 'deleteFichaTecnica', id: sheetId });
   renderKpis();
   renderLibraryTable();
   showToast('Ficha removida do banco.', 'info');

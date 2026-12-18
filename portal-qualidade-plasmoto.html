@@ -4380,6 +4380,7 @@
       function buildFichaTecnicaSyncPayload(autoFocusMachine = false) {
         return {
           type: 'plasmoto-ficha-sync',
+          webappUrl: state.webappUrl || DEFAULT_WEBAPP_URL,
           selectedMachineId: state.selectedMachineId || 'M01',
           session: state.session
             ? {
