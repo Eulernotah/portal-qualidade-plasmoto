@@ -847,10 +847,10 @@
           ]
         },
         {
-          id: 5, short: '5. Regulagem', title: 'Passo 3 — Regulador ajusta o processo e aponta Refugo (PIN 5555)', profile: 'Regulador (PIN 5555)', page: 'portal-qualidade-plasmoto.html',
+          id: 5, short: '5. Regulagem + Ficha', title: 'Passo 3 — Regulador ajusta o processo, Ficha Técnica Digital e Refugo (PIN 5555)', profile: 'Regulador (PIN 5555)', page: 'portal-qualidade-plasmoto.html',
           beats: [
             {
-              say: 'Com o molde montado, no mesmo tablet da máquina 1 entra o Regulador de Processo com o perfil dele. Ele usa o cronômetro exclusivo para medir o tempo real de regulagem.',
+              say: 'Com o molde montado, no mesmo tablet da máquina 1 entra o Regulador de Processo com o PIN cinco cinco cinco cinco. Ele usa o cronômetro exclusivo para medir o tempo real de regulagem.',
               act: async () => {
                 await loginPin('[data-login-target="REGULADOR"]', 'Regulador Demo', '5555');
                 await wait(350);
@@ -858,14 +858,22 @@
               }
             },
             {
-              say: 'Ao finalizar os ajustes, o Regulador aponta aqui a quantidade de refugos gerados na regulagem e descreve as ações tomadas — liberando a máquina automaticamente para a vistoria da Qualidade.',
+              say: 'Logo abaixo — e também na aba exclusiva Ficha Técnica — o Regulador acessa os parâmetros salvos da injetora, já em português e adaptados para painéis KEBA e Chen Hsong. Toda edição de pressão, velocidade ou temperatura grava automaticamente o histórico De Para, cruzando com refugo e paradas.',
+              act: async () => {
+                await focusTarget('#tabBtnFicha', { zoom: 1.45, label: 'Aba exclusiva Ficha Técnica (Regulador 5555 e Qualidade 9999)', tone: 'blue' });
+                await wait(550);
+                await focusTarget('#fichaTecnicaFrameWrap', { zoom: 1.18, label: 'Ficha Técnica Digital integrada à OP ativa • Prévia A4 e Histórico De → Para', tone: 'emerald' });
+              }
+            },
+            {
+              say: 'Ao finalizar os ajustes, o resumo das variações já preenche as ações tomadas na regulagem, e o Regulador aponta o refugo gerado — liberando a máquina automaticamente para a vistoria da Qualidade.',
               act: async () => {
                 setVal('#inpRegMin', '15');
                 setVal('#inpRegRefugo', '12');
-                setVal('#inpRegMotivo', 'Ajustada pressão de recalque e temperatura zona 3.');
+                setVal('#inpRegMotivo', '[Ficha FT-M01-001] Ajustes: Pressão +4 bar, Bico +4°C | Causa: Lote de MP.');
                 await focusTarget('#inpRegRefugo', { zoom: 1.52, label: 'Aponta refugo de regulagem na ordem de produção', tone: 'rose' });
                 await wait(700);
-                await focusTarget('#inpRegMotivo', { zoom: 1.45, label: 'Registra ações tomadas e chama a Qualidade', tone: 'emerald' });
+                await focusTarget('#inpRegMotivo', { zoom: 1.45, label: 'Resumo De → Para nas ações tomadas e chama a Qualidade', tone: 'emerald' });
                 setVal('#inpRegMin', '');
                 setVal('#inpRegRefugo', '0');
                 setVal('#inpRegMotivo', '');
