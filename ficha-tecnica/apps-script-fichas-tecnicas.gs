@@ -1,35 +1,49 @@
 /**
  * ============================================================================
- * PLASMOTO — MÓDULO APPS SCRIPT PARA FICHA TÉCNICA DIGITAL (M01–M11)
+ * PLASMOTO — APPS SCRIPT DEDICADO PARA FICHA TÉCNICA DIGITAL (M01–M11)
  * ============================================================================
- * NÃO ALTERA NENHUMA ABA EXISTENTE DA PLANILHA!
- * Cria automaticamente apenas 2 novas abas na sua planilha atual:
+ * 100% INDEPENDENTE DO SCRIPT PRINCIPAL DO PORTAL (zero risco de alterar nada!).
+ * Cria automaticamente apenas 2 novas abas na sua planilha Plasmoto:
  *   1) "Fichas_Tecnicas" (receitas completas + histórico De -> Para)
  *   2) "Fichas_OPs"      (diário de OPs, desvios, setup, refugo e causas)
  *
- * COMO ATIVAR (2 MINUTOS):
- * 1. Abra sua Planilha Google -> Extensões -> Apps Script.
- * 2. Crie um novo arquivo de script (+) chamado "FichasTecnicas" e cole TODO este código.
- * 3. No seu arquivo principal (Código.gs), adicione:
- *
- *    a) Logo no início de doGet(e):
- *       var ftdGet = handleFichaTecnicaGet(e);
- *       if (ftdGet) return ftdGet;
- *
- *    b) Logo após fazer o JSON.parse(e.postData.contents) no doPost(e):
- *       var ftdPost = handleFichaTecnicaPost(data);
- *       if (ftdPost) return ftdPost;
- *
- * 4. Clique em "Implantar" -> "Gerenciar implantações" -> Editar -> Nova versão -> Implantar.
- *    (Mantém a MESMA URL do WebApp que o Portal já usa!)
+ * COMO ATUALIZAR AGORA:
+ * 1. Apague tudo no editor deste Apps Script e cole TODO este código.
+ * 2. Salve (Ctrl+S).
+ * 3. Clique em "Implantar" -> "Gerenciar implantações" -> lápis (Editar)
+ *    -> Versão: "Nova versão" -> "Implantar".
+ *    (Mantenha "Executar como: Eu" e "Quem pode acessar: Qualquer pessoa".)
  * ============================================================================
  */
 
+var FTD_SHEET_ID = '10DThjOm7E27Wts6kgSdUhC9qyJdHrfy1c2OQGWU8SsA';
 var FTD_SHEET_FICHAS = 'Fichas_Tecnicas';
 var FTD_SHEET_OPS = 'Fichas_OPs';
 
+function doGet(e) {
+  var res = handleFichaTecnicaGet(e);
+  if (res) return res;
+  return ftdJsonOut_({
+    ok: true,
+    service: 'Plasmoto Ficha Técnica Digital',
+    hint: 'Use ?action=fichasList para listar receitas e OPs.'
+  });
+}
+
+function doPost(e) {
+  try {
+    var raw = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
+    var data = JSON.parse(raw);
+    var res = handleFichaTecnicaPost(data);
+    if (res) return res;
+    return ftdJsonOut_({ ok: false, error: 'Ação não reconhecida' });
+  } catch (err) {
+    return ftdJsonOut_({ ok: false, error: String(err) });
+  }
+}
+
 function ftdEnsureSheets_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(FTD_SHEET_ID);
 
   var shF = ss.getSheetByName(FTD_SHEET_FICHAS);
   if (!shF) {
@@ -62,11 +76,6 @@ function ftdJsonOut_(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-/**
- * Chame no início do seu doGet(e):
- *   var ftdGet = handleFichaTecnicaGet(e);
- *   if (ftdGet) return ftdGet;
- */
 function handleFichaTecnicaGet(e) {
   var action = e && e.parameter ? String(e.parameter.action || '') : '';
   if (action !== 'fichasList') return null;
@@ -107,11 +116,6 @@ function handleFichaTecnicaGet(e) {
   }
 }
 
-/**
- * Chame no seu doPost(e), logo após: var data = JSON.parse(e.postData.contents);
- *   var ftdPost = handleFichaTecnicaPost(data);
- *   if (ftdPost) return ftdPost;
- */
 function handleFichaTecnicaPost(data) {
   if (!data || !data.action) return null;
   var action = String(data.action);

@@ -12,7 +12,7 @@ const STORAGE_KEYS = {
 
 const CLOUD_CONFIG = {
   sheetId: '10DThjOm7E27Wts6kgSdUhC9qyJdHrfy1c2OQGWU8SsA',
-  webappUrl: 'https://script.google.com/macros/s/AKfycbwZbveXhIsBPaWQXuieRUKXvc0JeyiPYoxHiuttyNhX0oiX4uWkfmRIcCkkIzyaWFOT/exec',
+  webappUrl: 'https://script.google.com/macros/s/AKfycbw0xAgbujcMCy-WwpvQdyfV0CojBiGMfjJIhbwjpc3XdaiqVlFDL-_4lZSJXz53fw2J/exec',
   connected: false,
   syncing: false
 };
@@ -227,8 +227,8 @@ function setupPortalBridge() {
 
 function applyPortalSyncPayload(payload) {
   portalContext.connected = true;
-  if (payload.webappUrl && String(payload.webappUrl).startsWith('https://')) {
-    CLOUD_CONFIG.webappUrl = payload.webappUrl;
+  if (payload.fichaWebappUrl && String(payload.fichaWebappUrl).startsWith('https://')) {
+    CLOUD_CONFIG.webappUrl = payload.fichaWebappUrl;
   }
   if (payload.selectedMachineId) portalContext.selectedMachineId = payload.selectedMachineId;
   if (payload.session) portalContext.session = payload.session;
