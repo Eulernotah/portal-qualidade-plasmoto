@@ -853,6 +853,23 @@
           </button>
         </div>
 
+        <!-- SUBMENU UTILITÁRIOS (Escalável para formulários e serviços rápidos) -->
+        <div id="utilitariosNavWrap" class="relative shrink-0">
+          <button type="button" id="tabBtnUtilitarios" aria-haspopup="true" aria-expanded="false" class="tab-pill inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-900/75 border border-slate-700/70 text-xs sm:text-sm font-bold cursor-pointer">
+            <i data-lucide="grid-2x2" class="w-4 h-4 text-cyan-400"></i>
+            <span>Utilitários</span>
+            <span id="badgeTabUtilitarios" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-cyan-500/25 text-cyan-200">1</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-80"></i>
+          </button>
+          <div id="utilitariosDropdownMenu" class="hidden absolute right-0 md:left-0 mt-2 w-72 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 shadow-2xl p-2 z-50 text-left text-slate-900">
+            <div class="px-2.5 py-1.5 border-b border-slate-100 flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Submenu Utilitários</span>
+              <button type="button" id="btnOpenUtilitariosView" class="text-[11px] font-bold text-blue-600 hover:underline cursor-pointer">Ver painel →</button>
+            </div>
+            <div id="utilitariosDropdownList" class="py-1 space-y-1"></div>
+          </div>
+        </div>
+
         <div id="syncStatusPill" class="hidden lg:inline-flex items-center gap-1.5 text-[11px] text-slate-300">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-soft"></span>
           <span id="syncStatusText">Base oficial Planilha 1.0 carregada • Sincronização integrada ativa</span>
@@ -2623,6 +2640,151 @@
       </div>
     </section>
 
+    <!-- ==================== ABA UTILITÁRIOS (SERVIÇOS & FORMULÁRIOS RÁPIDOS) ==================== -->
+    <section id="viewUtilitarios" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-cyan-50 text-cyan-700 border border-cyan-200">Submenu Utilitários</span>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">Utilitários &amp; Formulários Rápidos Plasmoto</h2>
+          <p class="text-xs text-slate-500">Serviços operacionais integrados ao portal para acesso rápido no computador, tablet ou celular.</p>
+        </div>
+        <span id="utilitariosCountBadge" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">1 utilitário</span>
+      </div>
+
+      <div id="utilitariosCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Visualizador Nativo & Ultra-Responsivo: Controle de Borras (SGQ-POP-INJ-002) -->
+      <div id="utilitarioBorrasCard" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-cyan-600 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="scale" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Controle de Borras — Pesagem &amp; Identificação</h3>
+              <p class="text-[11px] text-slate-500 truncate">SGQ-POP-INJ-002 • Envio direto para a base oficial do Google Forms</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <a href="https://forms.gle/BaQnyD88e67LVJMs6" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>Forms Original</span>
+            </a>
+            <button id="btnCloseBorrasPanel" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer">Fechar</button>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Formulário rápido de toque (1 mão) -->
+          <form id="borrasFastForm" class="lg:col-span-7 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="borraDataInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">1. Data da Pesagem</label>
+                <input id="borraDataInput" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-slate-900 focus:border-cyan-500 outline-none" />
+              </div>
+              <div>
+                <span class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">2. Classificação</span>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" data-borra-tipo="Borra" class="borra-tipo-btn py-2.5 px-3 rounded-xl border-2 border-cyan-600 bg-cyan-50 text-cyan-800 text-xs font-extrabold transition cursor-pointer">Borra</button>
+                  <button type="button" data-borra-tipo="Pó" class="borra-tipo-btn py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs font-bold transition cursor-pointer">Pó</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <span class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">3. Matéria-Prima / Polímero</span>
+              <div id="borraPolimerosGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            </div>
+
+            <div>
+              <span class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">4. Cor do Material</span>
+              <div id="borraCoresGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+            </div>
+
+            <div>
+              <label for="borraPesoInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">5. Peso Líquido (kg)</label>
+              <div class="flex items-center gap-2">
+                <input id="borraPesoInput" type="number" step="0.01" min="0.01" required placeholder="Ex: 12.50" class="flex-1 px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-lg font-black text-slate-900 focus:border-cyan-500 outline-none" />
+                <span class="px-3.5 py-3 rounded-xl bg-slate-100 text-slate-700 text-sm font-extrabold">kg</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" data-peso-add="0.5" class="borra-peso-add px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">+0,5 kg</button>
+                <button type="button" data-peso-add="1" class="borra-peso-add px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">+1 kg</button>
+                <button type="button" data-peso-add="2" class="borra-peso-add px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">+2 kg</button>
+                <button type="button" data-peso-add="5" class="borra-peso-add px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">+5 kg</button>
+                <button type="button" data-peso-add="10" class="borra-peso-add px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">+10 kg</button>
+                <button type="button" id="btnBorraPesoLimpar" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">Zerar</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 pt-2">
+              <button id="btnBorraSubmit" type="submit" class="flex-1 min-w-[200px] py-3.5 px-5 rounded-2xl bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-extrabold shadow-md transition inline-flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>Registrar Pesagem no Google Forms</span>
+              </button>
+              <button id="btnBorraPrintTag" type="button" class="py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span>Etiqueta</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Resumo ao Vivo + Etiqueta Visual + Histórico de Pesagens -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="p-3.5 rounded-2xl bg-cyan-50 border border-cyan-200">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-800">Total Pesado Hoje</span>
+                <p id="borraKpiHojeKg" class="text-xl font-black text-slate-900 mt-0.5 stopwatch-display">0,00 kg</p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Registros Hoje</span>
+                <p id="borraKpiHojeQtd" class="text-xl font-black text-slate-900 mt-0.5 stopwatch-display">0</p>
+              </div>
+            </div>
+
+            <!-- Prévia da Etiqueta de Identificação -->
+            <div class="p-4 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Prévia da Etiqueta (SGQ-POP-INJ-002)</span>
+                <button type="button" id="btnBorraCopyWa" class="text-[11px] font-bold text-cyan-700 hover:underline cursor-pointer">Copiar p/ WhatsApp</button>
+              </div>
+              <div id="borraTagPreview" class="text-xs text-slate-700 space-y-1">
+                <div class="font-extrabold text-sm text-slate-900">PLASMOTO • IDENTIFICAÇÃO DE BORRA</div>
+                <div>Selecione polímero, cor e peso para gerar a etiqueta.</div>
+              </div>
+            </div>
+
+            <!-- Histórico recente local -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Últimas Pesagens Enviadas</span>
+                <button type="button" id="btnBorraClearHistory" class="text-[11px] font-bold text-slate-400 hover:text-rose-600 cursor-pointer">Limpar lista</button>
+              </div>
+              <div id="borraHistoryList" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visualizador embutido opcional quando um utilitário externo é aberto dentro do portal -->
+      <div id="utilitarioViewerCard" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+          <div class="min-w-0">
+            <h3 id="utilitarioViewerTitle" class="text-sm font-extrabold text-slate-900 truncate">Utilitário</h3>
+            <p id="utilitarioViewerDesc" class="text-[11px] text-slate-500 truncate"></p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <a id="utilitarioViewerExtLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>Abrir em Nova Aba</span>
+            </a>
+            <button id="btnCloseUtilitarioViewer" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold cursor-pointer">Fechar</button>
+          </div>
+        </div>
+        <iframe id="utilitarioViewerFrame" title="Utilitário Plasmoto" allow="microphone; camera; clipboard-write; clipboard-read" class="w-full border-0 bg-white" style="min-height: 75vh; height: 80vh;"></iframe>
+      </div>
+    </section>
+
   </main>
 
   <!-- DATALIST FOR BASE_BOM AUTO-COMPLETE -->
@@ -2744,6 +2906,15 @@
             <div id="mobSheetThemeLbl" class="text-[10px] text-slate-500 truncate">Claro / Escuro</div>
           </div>
         </button>
+      </div>
+
+      <!-- Submenu Utilitários no Celular -->
+      <div class="space-y-2 pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Utilitários</span>
+          <button type="button" data-mobile-sheet-tab="utilitarios" class="text-[11px] font-bold text-blue-600 cursor-pointer">Abrir painel →</button>
+        </div>
+        <div id="mobSheetUtilitariosList" class="space-y-2"></div>
       </div>
 
       <div class="space-y-2 pt-1 border-t border-slate-100">
@@ -4541,6 +4712,8 @@
           document.getElementById('viewLaudos').classList.add('hidden');
           const vfReset = document.getElementById('viewFerramentas');
           if (vfReset) vfReset.classList.add('hidden');
+          const vuReset = document.getElementById('viewUtilitarios');
+          if (vuReset) vuReset.classList.add('hidden');
           document.querySelectorAll('[data-main-tab]').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.mainTab === 'geral');
           });
@@ -4568,16 +4741,20 @@
         document.getElementById('viewLaudos').classList.toggle('hidden', tab !== 'laudos');
         const vf = document.getElementById('viewFerramentas');
         if (vf) vf.classList.toggle('hidden', tab !== 'ferramentas');
+        const vu = document.getElementById('viewUtilitarios');
+        if (vu) vu.classList.toggle('hidden', tab !== 'utilitarios');
 
         document.querySelectorAll('[data-main-tab]').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.mainTab === tab);
         });
+        const btnUtilTop = document.getElementById('tabBtnUtilitarios');
+        if (btnUtilTop) btnUtilTop.classList.toggle('active', tab === 'utilitarios');
         document.querySelectorAll('[data-mobile-tab]').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.mobileTab === tab);
         });
         const mobMoreBtn = document.getElementById('mobNavMore');
         if (mobMoreBtn) {
-          mobMoreBtn.classList.toggle('active', tab === 'ficha' || tab === 'laudos' || tab === 'ferramentas');
+          mobMoreBtn.classList.toggle('active', tab === 'ficha' || tab === 'laudos' || tab === 'ferramentas' || tab === 'utilitarios');
         }
         if (window.innerWidth < 768) {
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -10203,6 +10380,435 @@
       window.addEventListener('DOMContentLoaded', init);
 
       // =========================================================================
+      // SUBMENU UTILITÁRIOS (LISTA MODULAR DE FORMULÁRIOS E SERVIÇOS RÁPIDOS)
+      // Para adicionar novos utilitários no futuro, basta incluir um novo objeto abaixo.
+      // =========================================================================
+      const BORRAS_GOOGLE_FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSdWMwOKpJQIev8fZ6It-YpvFtXo4oXNM98ycGP8Ra333tf85g/formResponse';
+      const BORRAS_HISTORY_KEY = 'plasmoto_borras_history_v1';
+      const BORRAS_POLIMEROS = [
+        { short: 'PP', full: 'PP (Polipropileno Industrial)' },
+        { short: 'PP 20t', full: 'PP 20t (Com 20% Carga de Talco)' },
+        { short: 'PP FV 30', full: 'PP fv 30 (fibra de vidro)' },
+        { short: 'ABS', full: 'ABS (Preto Industrial / Cinza)' },
+        { short: 'PC', full: 'PC (Policarbonato)' },
+        { short: 'Sangel (SAN)', full: 'Sangel (SAN Rubi / Natural)' },
+        { short: 'PA 6', full: 'PA 6 (Poliamida 6)' },
+        { short: 'PA66 FV 30', full: 'PA66 fv 30 (Poliamida com Fibra)' },
+        { short: 'PA6 + PA66', full: 'PA 6 + PA66 (blenda)' },
+        { short: 'TPE', full: 'TPE (Elastômero)' },
+        { short: 'Contaminado / Purga', full: 'Contaminado / Purga de Transição' }
+      ];
+      const BORRAS_CORES = [
+        { name: 'Preto', hex: '#0f172a' },
+        { name: 'Cinza', hex: '#64748b' },
+        { name: 'Natural', hex: '#e2e8f0' },
+        { name: 'Rubi', hex: '#be123c' },
+        { name: 'Colorido', hex: '#2563eb' },
+        { name: 'Diversas', hex: '#f59e0b' }
+      ];
+
+      const PORTAL_UTILITARIOS = [
+        {
+          id: 'controle-borras',
+          title: 'Controle de Borras',
+          category: 'SGQ-POP-INJ-002',
+          desc: 'Pesagem rápida, etiqueta de identificação e envio direto para o Google Forms oficial.',
+          icon: 'scale',
+          theme: { bg: 'bg-cyan-50', text: 'text-cyan-700', border: 'border-cyan-200', solid: 'bg-cyan-600' },
+          url: 'https://forms.gle/BaQnyD88e67LVJMs6',
+          mode: 'native-borras'
+        },
+        {
+          id: 'protetivo-desmoldante',
+          title: 'Protetivo & Desmoldante',
+          category: 'Estoque & Consumo',
+          desc: 'Controle de estoque, retiradas e movimentação de protetivo de moldes e desmoldante.',
+          icon: 'flask-conical',
+          theme: { bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200', solid: 'bg-emerald-600' },
+          url: 'https://controle-estoque-eulernotah.vercel.app',
+          mode: 'iframe'
+        },
+        {
+          id: 'passagem-turno',
+          title: 'Passagem de Turno (M1–M11)',
+          category: 'Áudio, Foto & WhatsApp',
+          desc: 'Passagem rápida das 11 injetoras por voz, leitura de foto (OCR) e resumo pronto.',
+          icon: 'mic',
+          theme: { bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200', solid: 'bg-amber-500' },
+          url: 'https://polished-hill-21bc.egcarmo1.workers.dev/',
+          mode: 'iframe'
+        }
+      ];
+
+      const borraState = {
+        polimero: BORRAS_POLIMEROS[0].full,
+        cor: 'Preto',
+        tipo: 'Borra'
+      };
+
+      function getBorraHistory() {
+        try { return JSON.parse(localStorage.getItem(BORRAS_HISTORY_KEY) || '[]'); } catch (e) { return []; }
+      }
+      function saveBorraHistory(list) {
+        try { localStorage.setItem(BORRAS_HISTORY_KEY, JSON.stringify(list.slice(0, 60))); } catch (e) {}
+      }
+      function getTodayIso() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function renderBorrasUI() {
+        const dateInput = document.getElementById('borraDataInput');
+        if (dateInput && !dateInput.value) dateInput.value = getTodayIso();
+
+        const polGrid = document.getElementById('borraPolimerosGrid');
+        if (polGrid) {
+          polGrid.innerHTML = BORRAS_POLIMEROS.map(p => {
+            const active = borraState.polimero === p.full;
+            return `<button type="button" data-borra-pol="${p.full.replace(/"/g, '&quot;')}" class="px-2.5 py-2 rounded-xl text-left text-xs transition cursor-pointer ${active ? 'border-2 border-cyan-600 bg-cyan-50 text-cyan-900 font-extrabold shadow-xs' : 'border border-slate-200 bg-slate-50 text-slate-700 font-semibold hover:border-cyan-300'}">${p.short}</button>`;
+          }).join('');
+          polGrid.querySelectorAll('[data-borra-pol]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              borraState.polimero = btn.dataset.borraPol;
+              renderBorrasUI();
+            });
+          });
+        }
+
+        const corGrid = document.getElementById('borraCoresGrid');
+        if (corGrid) {
+          corGrid.innerHTML = BORRAS_CORES.map(c => {
+            const active = borraState.cor === c.name;
+            return `<button type="button" data-borra-cor="${c.name}" class="px-2 py-2 rounded-xl flex items-center justify-center gap-1.5 text-xs transition cursor-pointer ${active ? 'border-2 border-cyan-600 bg-cyan-50 text-cyan-900 font-extrabold' : 'border border-slate-200 bg-slate-50 text-slate-700 font-semibold'}"><span class="w-3 h-3 rounded-full border border-slate-300 shrink-0" style="background:${c.hex}"></span><span>${c.name}</span></button>`;
+          }).join('');
+          corGrid.querySelectorAll('[data-borra-cor]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              borraState.cor = btn.dataset.borraCor;
+              renderBorrasUI();
+            });
+          });
+        }
+
+        document.querySelectorAll('.borra-tipo-btn').forEach(btn => {
+          const active = btn.dataset.borraTipo === borraState.tipo;
+          btn.className = active
+            ? 'borra-tipo-btn py-2.5 px-3 rounded-xl border-2 border-cyan-600 bg-cyan-50 text-cyan-800 text-xs font-extrabold transition cursor-pointer'
+            : 'borra-tipo-btn py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs font-bold transition cursor-pointer';
+        });
+
+        updateBorraTagPreview();
+        renderBorraHistory();
+      }
+
+      function buildBorraTagText() {
+        const dt = (document.getElementById('borraDataInput')?.value || getTodayIso()).split('-').reverse().join('/');
+        const pesoRaw = parseFloat(document.getElementById('borraPesoInput')?.value || '0');
+        const pesoFmt = pesoRaw > 0 ? `${pesoRaw.toFixed(2).replace('.', ',')} kg` : '-- kg';
+        return `PLASMOTO • CONTROLE DE BORRAS (SGQ-POP-INJ-002)\nData: ${dt}\nTipo: ${borraState.tipo}\nPolímero: ${borraState.polimero}\nCor: ${borraState.cor}\nPeso Líquido: ${pesoFmt}`;
+      }
+
+      function updateBorraTagPreview() {
+        const el = document.getElementById('borraTagPreview');
+        if (!el) return;
+        const dt = (document.getElementById('borraDataInput')?.value || getTodayIso()).split('-').reverse().join('/');
+        const pesoRaw = parseFloat(document.getElementById('borraPesoInput')?.value || '0');
+        const pesoFmt = pesoRaw > 0 ? `${pesoRaw.toFixed(2).replace('.', ',')} kg` : 'Informe o peso';
+        el.innerHTML = `
+          <div class="font-extrabold text-sm text-slate-900">PLASMOTO • ${borraState.tipo.toUpperCase()}</div>
+          <div class="text-xs font-bold text-cyan-800">${borraState.polimero}</div>
+          <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 pt-1">
+            <span><strong>Cor:</strong> ${borraState.cor}</span>
+            <span><strong>Peso:</strong> ${pesoFmt}</span>
+            <span><strong>Data:</strong> ${dt}</span>
+          </div>
+        `;
+      }
+
+      function renderBorraHistory() {
+        const list = getBorraHistory();
+        const today = getTodayIso();
+        const todayItems = list.filter(x => x.date === today);
+        const totalKg = todayItems.reduce((acc, x) => acc + (parseFloat(x.peso) || 0), 0);
+        const kKg = document.getElementById('borraKpiHojeKg');
+        if (kKg) kKg.textContent = `${totalKg.toFixed(2).replace('.', ',')} kg`;
+        const kQtd = document.getElementById('borraKpiHojeQtd');
+        if (kQtd) kQtd.textContent = String(todayItems.length);
+
+        const wrap = document.getElementById('borraHistoryList');
+        if (!wrap) return;
+        if (!list.length) {
+          wrap.innerHTML = '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-400 text-center">Nenhuma pesagem registrada neste dispositivo ainda.</div>';
+          return;
+        }
+        wrap.innerHTML = list.slice(0, 12).map(item => `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-extrabold text-slate-900 truncate">${item.tipo} • ${item.polimero.split(' (')[0]} (${item.cor})</div>
+              <div class="text-[10px] text-slate-500">${item.date.split('-').reverse().join('/')} às ${item.time} • Enviado ao Google Forms</div>
+            </div>
+            <span class="shrink-0 px-2.5 py-1 rounded-lg bg-cyan-100 text-cyan-900 font-black">${Number(item.peso).toFixed(2).replace('.', ',')} kg</span>
+          </div>
+        `).join('');
+      }
+
+      function openUtilitario(itemId) {
+        const item = PORTAL_UTILITARIOS.find(u => u.id === itemId);
+        if (!item) return;
+        const dd = document.getElementById('utilitariosDropdownMenu');
+        if (dd) dd.classList.add('hidden');
+        const moreSheet = document.getElementById('mobileMoreSheet');
+        if (moreSheet) moreSheet.classList.add('hidden');
+
+        switchMainTab('utilitarios');
+        const viewer = document.getElementById('utilitarioViewerCard');
+        const frame = document.getElementById('utilitarioViewerFrame');
+        const borrasCard = document.getElementById('utilitarioBorrasCard');
+
+        if (item.mode === 'native-borras') {
+          if (viewer) viewer.classList.add('hidden');
+          if (frame) frame.src = 'about:blank';
+          if (borrasCard) {
+            borrasCard.classList.remove('hidden');
+            renderBorrasUI();
+            borrasCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        if (borrasCard) borrasCard.classList.add('hidden');
+        const titleEl = document.getElementById('utilitarioViewerTitle');
+        const descEl = document.getElementById('utilitarioViewerDesc');
+        const extLink = document.getElementById('utilitarioViewerExtLink');
+        if (viewer && frame) {
+          if (titleEl) titleEl.textContent = item.title;
+          if (descEl) descEl.textContent = item.desc;
+          if (extLink) extLink.href = item.url;
+          frame.src = item.url;
+          viewer.classList.remove('hidden');
+          viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.open(item.url, '_blank', 'noopener,noreferrer');
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderUtilitariosUI() {
+        const count = PORTAL_UTILITARIOS.length;
+        const badge = document.getElementById('badgeTabUtilitarios');
+        if (badge) badge.textContent = String(count);
+        const countBadge = document.getElementById('utilitariosCountBadge');
+        if (countBadge) countBadge.textContent = count === 1 ? '1 utilitário' : `${count} utilitários`;
+
+        // 1. Dropdown submenu no cabeçalho desktop/tablet
+        const ddList = document.getElementById('utilitariosDropdownList');
+        if (ddList) {
+          ddList.innerHTML = PORTAL_UTILITARIOS.map(u => `
+            <button type="button" data-open-util="${u.id}" class="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-100 text-left transition cursor-pointer">
+              <span class="w-8 h-8 rounded-lg ${u.theme.bg} ${u.theme.text} border ${u.theme.border} flex items-center justify-center shrink-0">
+                <i data-lucide="${u.icon || 'link'}" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-extrabold text-slate-900 truncate">${u.title}</div>
+                <div class="text-[10px] text-slate-500 truncate">${u.category}</div>
+              </div>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            </button>
+          `).join('');
+        }
+
+        // 2. Cards completos na aba #viewUtilitarios
+        const grid = document.getElementById('utilitariosCardsGrid');
+        if (grid) {
+          grid.innerHTML = PORTAL_UTILITARIOS.map(u => `
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between gap-4 hover:border-cyan-400 transition">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="w-10 h-10 rounded-xl ${u.theme.bg} ${u.theme.text} border ${u.theme.border} flex items-center justify-center">
+                    <i data-lucide="${u.icon || 'link'}" class="w-5 h-5"></i>
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-slate-100 text-slate-600">${u.category}</span>
+                </div>
+                <h3 class="text-sm font-extrabold text-slate-900">${u.title}</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">${u.desc}</p>
+              </div>
+              <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                <button type="button" data-open-util="${u.id}" class="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition cursor-pointer">
+                  Abrir no Portal
+                </button>
+                <a href="${u.url}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1"><i data-lucide="external-link" class="w-3.5 h-3.5"></i><span>Nova Aba</span></a>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // 3. Submenu Utilitários no menu Mais do celular
+        const mobList = document.getElementById('mobSheetUtilitariosList');
+        if (mobList) {
+          mobList.innerHTML = PORTAL_UTILITARIOS.map(u => `
+            <button type="button" data-open-util="${u.id}" class="w-full flex items-center gap-3 p-3 rounded-2xl ${u.theme.bg} border ${u.theme.border} text-left cursor-pointer">
+              <span class="w-9 h-9 rounded-xl ${u.theme.solid} text-white flex items-center justify-center shrink-0">
+                <i data-lucide="${u.icon || 'link'}" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-extrabold text-slate-900 truncate">${u.title}</div>
+                <div class="text-[10px] text-slate-500 truncate">${u.category}</div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 ${u.theme.text} shrink-0"></i>
+            </button>
+          `).join('');
+        }
+
+        document.querySelectorAll('[data-open-util]').forEach(btn => {
+          btn.addEventListener('click', () => openUtilitario(btn.dataset.openUtil));
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+
+      (function setupUtilitariosEvents() {
+        const btn = document.getElementById('tabBtnUtilitarios');
+        const dd = document.getElementById('utilitariosDropdownMenu');
+        if (btn && dd) {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isHidden = dd.classList.toggle('hidden');
+            btn.setAttribute('aria-expanded', String(!isHidden));
+          });
+          document.addEventListener('click', (e) => {
+            if (!dd.classList.contains('hidden') && !dd.contains(e.target) && e.target !== btn) {
+              dd.classList.add('hidden');
+              btn.setAttribute('aria-expanded', 'false');
+            }
+          });
+        }
+        const btnView = document.getElementById('btnOpenUtilitariosView');
+        if (btnView) {
+          btnView.addEventListener('click', () => {
+            if (dd) dd.classList.add('hidden');
+            switchMainTab('utilitarios');
+          });
+        }
+        const btnCloseViewer = document.getElementById('btnCloseUtilitarioViewer');
+        if (btnCloseViewer) {
+          btnCloseViewer.addEventListener('click', () => {
+            const v = document.getElementById('utilitarioViewerCard');
+            const f = document.getElementById('utilitarioViewerFrame');
+            if (v) v.classList.add('hidden');
+            if (f) f.src = 'about:blank';
+          });
+        }
+        const btnCloseBorras = document.getElementById('btnCloseBorrasPanel');
+        if (btnCloseBorras) {
+          btnCloseBorras.addEventListener('click', () => {
+            const b = document.getElementById('utilitarioBorrasCard');
+            if (b) b.classList.add('hidden');
+          });
+        }
+
+        // Eventos do formulário rápido de Controle de Borras
+        document.querySelectorAll('.borra-tipo-btn').forEach(b => {
+          b.addEventListener('click', () => { borraState.tipo = b.dataset.borraTipo; renderBorrasUI(); });
+        });
+        document.querySelectorAll('.borra-peso-add').forEach(b => {
+          b.addEventListener('click', () => {
+            const inp = document.getElementById('borraPesoInput');
+            if (!inp) return;
+            const cur = parseFloat(inp.value || '0') || 0;
+            inp.value = (cur + parseFloat(b.dataset.pesoAdd)).toFixed(2);
+            updateBorraTagPreview();
+          });
+        });
+        const btnZerar = document.getElementById('btnBorraPesoLimpar');
+        if (btnZerar) btnZerar.addEventListener('click', () => {
+          const inp = document.getElementById('borraPesoInput');
+          if (inp) { inp.value = ''; updateBorraTagPreview(); }
+        });
+        ['borraDataInput', 'borraPesoInput'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('input', updateBorraTagPreview);
+        });
+
+        const btnCopyWa = document.getElementById('btnBorraCopyWa');
+        if (btnCopyWa) btnCopyWa.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(buildBorraTagText());
+            showToast('Etiqueta copiada! Pronta para colar no WhatsApp.', 'success');
+          } catch (e) {
+            showToast('Selecione o texto da etiqueta para copiar.', 'info');
+          }
+        });
+
+        const btnPrintTag = document.getElementById('btnBorraPrintTag');
+        if (btnPrintTag) btnPrintTag.addEventListener('click', () => {
+          const dt = (document.getElementById('borraDataInput')?.value || getTodayIso()).split('-').reverse().join('/');
+          const pesoRaw = parseFloat(document.getElementById('borraPesoInput')?.value || '0');
+          const pesoFmt = pesoRaw > 0 ? `${pesoRaw.toFixed(2).replace('.', ',')} kg` : '-- kg';
+          const w = window.open('', '_blank', 'width=520,height=420');
+          if (!w) return;
+          w.document.write(`<!DOCTYPE html><html><head><title>Etiqueta Borra Plasmoto</title><style>body{font-family:Arial,sans-serif;padding:24px;margin:0} .box{border:3px solid #0f172a;border-radius:14px;padding:20px;max-width:440px} h1{margin:0 0 6px;font-size:20px} .sub{font-size:11px;color:#475569;margin-bottom:14px} .row{font-size:15px;margin:8px 0} .peso{font-size:28px;font-weight:900;margin-top:14px;padding-top:10px;border-top:2px dashed #94a3b8}</style></head><body><div class="box"><h1>PLASMOTO • ${borraState.tipo.toUpperCase()}</h1><div class="sub">Controle de Borras • SGQ-POP-INJ-002</div><div class="row"><strong>Polímero:</strong> ${borraState.polimero}</div><div class="row"><strong>Cor:</strong> ${borraState.cor}</div><div class="row"><strong>Data:</strong> ${dt}</div><div class="peso">PESO LÍQ.: ${pesoFmt}</div></div><script>window.print();<\/script></body></html>`);
+          w.document.close();
+        });
+
+        const btnClearHist = document.getElementById('btnBorraClearHistory');
+        if (btnClearHist) btnClearHist.addEventListener('click', () => {
+          saveBorraHistory([]);
+          renderBorraHistory();
+        });
+
+        const borrasForm = document.getElementById('borrasFastForm');
+        if (borrasForm) {
+          borrasForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const dtIso = document.getElementById('borraDataInput')?.value || getTodayIso();
+            const pesoNum = parseFloat(document.getElementById('borraPesoInput')?.value || '0');
+            if (!pesoNum || pesoNum <= 0) {
+              showToast('Informe um peso líquido válido em kg.', 'warning');
+              return;
+            }
+            const [year, month, day] = dtIso.split('-');
+            const submitBtn = document.getElementById('btnBorraSubmit');
+            if (submitBtn) submitBtn.disabled = true;
+
+            const params = new URLSearchParams();
+            params.append('entry.1214537869_year', year);
+            params.append('entry.1214537869_month', String(parseInt(month, 10)));
+            params.append('entry.1214537869_day', String(parseInt(day, 10)));
+            params.append('entry.1843260866', borraState.polimero);
+            params.append('entry.1363190399', borraState.cor);
+            params.append('entry.1951107385', String(pesoNum).replace('.', ','));
+            params.append('entry.1776167157', borraState.tipo);
+
+            try {
+              await fetch(BORRAS_GOOGLE_FORM_ACTION, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                body: params.toString()
+              });
+              const hist = getBorraHistory();
+              const nowTime = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+              hist.unshift({ date: dtIso, time: nowTime, polimero: borraState.polimero, cor: borraState.cor, peso: pesoNum, tipo: borraState.tipo });
+              saveBorraHistory(hist);
+              renderBorraHistory();
+              document.getElementById('borraPesoInput').value = '';
+              updateBorraTagPreview();
+              showToast(`Pesagem (${pesoNum.toFixed(2).replace('.', ',')} kg de ${borraState.tipo}) enviada ao Google Forms!`, 'success');
+            } catch (err) {
+              showToast('Falha de conexão ao enviar. Tente novamente ou use o Forms Original.', 'error');
+            } finally {
+              if (submitBtn) submitBtn.disabled = false;
+            }
+          });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+          renderUtilitariosUI();
+          renderBorrasUI();
+        });
+      })();
+
+      // =========================================================================
       // MOBILE APP NAVIGATION, BOTTOM-SHEET DRAWER, COLLAPSIBLE CHARTS & PWA
       // =========================================================================
       (function setupMobileAndPwa() {
@@ -10262,10 +10868,10 @@
           });
         }
 
-        // Atalhos PWA via hash (#geral, #fabrica, #rnc, #moldes)
+        // Atalhos PWA via hash (#geral, #fabrica, #rnc, #moldes, #utilitarios)
         const applyHashShortcut = () => {
           const h = (window.location.hash || '').replace('#', '').toLowerCase();
-          if (['geral', 'fabrica', 'moldes', 'rnc', 'laudos', 'ferramentas', 'ficha'].includes(h)) {
+          if (['geral', 'fabrica', 'moldes', 'rnc', 'laudos', 'ferramentas', 'ficha', 'utilitarios'].includes(h)) {
             setTimeout(() => switchMainTab(h), 120);
           }
         };
