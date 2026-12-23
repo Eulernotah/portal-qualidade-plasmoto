@@ -1432,8 +1432,8 @@ a {
           ← Voltar ao Hub Plasmoto
         </a>
         <button class="btn btn-secondary btn-full btn-sm" id="openShareModalBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-          Usar em Outro PC / Backup
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          <span id="sidebarCloudBtnLbl">Nuvem &amp; Backup</span>
         </button>
         <button class="btn btn-ghost btn-full btn-sm" id="printCurrentBtn">
           Imprimir / Salvar PDF
@@ -1447,7 +1447,7 @@ a {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
       <strong>Central da Qualidade • Plasmoto</strong>
-      <button class="btn btn-secondary btn-sm" id="mobileShareBtn">Outro PC</button>
+      <button class="btn btn-secondary btn-sm" id="mobileShareBtn">Nuvem</button>
     </div>
 
     <!-- Main Content -->
@@ -2206,25 +2206,27 @@ a {
     </main>
   </div>
 
-  <!-- MODAL: Usar em Outro Computador / Backup -->
+  <!-- MODAL: Sincronização em Nuvem & Backup -->
   <div class="modal-backdrop hidden" id="shareModal">
     <div class="modal">
       <div class="modal-header">
-        <h2>Usar em Outro Computador & Backup</h2>
+        <h2>Sincronização em Nuvem &amp; Backup</h2>
         <button class="icon-btn" id="closeShareModalBtn" aria-label="Fechar">✕</button>
       </div>
       <div class="modal-body">
         <div class="info-panel">
-          <strong>Como abrir esta Central em qualquer PC ou celular (grátis):</strong>
-          <ol>
-            <li>Acesse <a href="https://app.netlify.com/drop" target="_blank" rel="noopener noreferrer">app.netlify.com/drop</a> (ou suba a pasta <code>central-qualidade-plasmoto</code> no GitHub Pages / Vercel).</li>
-            <li>Arraste a pasta inteira para lá — em 15 segundos você recebe um <strong>link fixo</strong> para abrir no computador da fábrica, em casa ou no celular sem instalar nada.</li>
-            <li>Para transferir seus dados entre computadores hoje, use os botões de Backup abaixo. (Se quiser sincronização automática em tempo real entre vários PCs com login, podemos conectar ao Supabase na próxima etapa!)</li>
-          </ol>
+          <strong>Central 100% Online e Sincronizada na Nuvem:</strong>
+          <p style="margin:6px 0 8px;color:var(--text-muted);">
+            Suas análises (Ishikawa, 5 Porquês, 5W2H, Pareto, CEP, FMEA, GUT e histórico de OEE) são salvas automaticamente na nuvem e ficam acessíveis em qualquer PC, tablet ou celular pelo Portal Qualidade Plasmoto.
+          </p>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--border);">
+            <span id="cloudSyncStatusModal" style="font-weight:700;color:var(--success);">Conectado à nuvem Plasmoto</span>
+            <button class="btn btn-primary btn-sm" id="syncCloudNowBtn" type="button">Sincronizar Agora</button>
+          </div>
         </div>
 
         <div class="backup-actions">
-          <button class="btn btn-primary" id="exportBackupBtn">Exportar Backup Completo (.json)</button>
+          <button class="btn btn-secondary" id="exportBackupBtn">Exportar Backup (.json)</button>
           <button class="btn btn-secondary" id="importBackupBtn">Importar Backup (.json)</button>
           <input type="file" id="importBackupInput" accept="application/json" hidden />
         </div>
@@ -2245,6 +2247,11 @@ a {
 
   const STORAGE_KEY = "central_qualidade_plasmoto_v1";
   const THEME_KEY = "central_qualidade_theme";
+  const CLOUD_SUPABASE_URL = "https://ptsxjwhoazpchjyzioab.supabase.co";
+  const CLOUD_SUPABASE_KEY = "sb_publishable_fwjBrwAcReta-8xecx85pg_KgUcS4dz";
+  const CLOUD_WORKSPACE_KEY = "plasmoto_principal";
+  let cloudSaveTimer = null;
+  let cloudReady = false;
   const $ = (id) => document.getElementById(id);
 
   // =========================================================================
@@ -2597,11 +2604,85 @@ a {
     }
   }
 
+  function setCloudStatusUI(text, isError = false) {
+    const m = $("cloudSyncStatusModal");
+    if (m) {
+      m.textContent = text;
+      m.style.color = isError ? "var(--warning)" : "var(--success)";
+    }
+    const lbl = $("sidebarCloudBtnLbl");
+    if (lbl) lbl.textContent = isError ? "Nuvem (Offline)" : "Nuvem ✓ • Backup";
+  }
+
+  async function pushStoreToCloud(silent = true) {
+    try {
+      setCloudStatusUI("Salvando na nuvem...");
+      const resp = await fetch(`${CLOUD_SUPABASE_URL}/rest/v1/central_qualidade_cloud?workspace_key=eq.${CLOUD_WORKSPACE_KEY}`, {
+        method: "PATCH",
+        headers: {
+          "apikey": CLOUD_SUPABASE_KEY,
+          "Authorization": `Bearer ${CLOUD_SUPABASE_KEY}`,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({
+          payload: store,
+          updated_at: new Date().toISOString(),
+          updated_by: "Central Qualidade Plasmoto"
+        })
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      setCloudStatusUI(`Sincronizado na nuvem às ${hora}`);
+      if (!silent) showToast("Análises salvas na nuvem com sucesso!");
+    } catch {
+      setCloudStatusUI("Sem conexão (salvo localmente)", true);
+      if (!silent) showToast("Sem conexão no momento — dados salvos localmente.");
+    }
+  }
+
+  async function pullStoreFromCloud(silent = true) {
+    try {
+      const resp = await fetch(`${CLOUD_SUPABASE_URL}/rest/v1/central_qualidade_cloud?workspace_key=eq.${CLOUD_WORKSPACE_KEY}&select=payload,updated_at`, {
+        headers: {
+          "apikey": CLOUD_SUPABASE_KEY,
+          "Authorization": `Bearer ${CLOUD_SUPABASE_KEY}`
+        },
+        cache: "no-store"
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const rows = await resp.json();
+      const row = rows && rows[0];
+      const remote = row && row.payload && typeof row.payload === "object" ? row.payload : null;
+      const hasRemoteData = remote && Object.keys(remote).length > 0;
+      cloudReady = true;
+
+      if (hasRemoteData) {
+        store = { ...createDefaultStore(), ...remote };
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch {}
+        renderAll();
+        const dt = row.updated_at ? new Date(row.updated_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
+        setCloudStatusUI(`Sincronizado na nuvem${dt ? " (" + dt + ")" : ""}`);
+        if (!silent) showToast("Dados carregados da nuvem com sucesso!");
+      } else {
+        await pushStoreToCloud(true);
+      }
+    } catch {
+      cloudReady = true;
+      setCloudStatusUI("Modo local (nuvem indisponível)", true);
+      if (!silent) showToast("Não foi possível consultar a nuvem agora.");
+    }
+  }
+
   function saveStore() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
     } catch {}
     renderDashboard();
+    if (cloudReady) {
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(() => { pushStoreToCloud(true); }, 650);
+    }
   }
 
   function escapeHtml(str) {
@@ -4333,6 +4414,16 @@ a {
     }
 
     renderAll();
+
+    // Sincroniza análises com a nuvem (Supabase) e ativa botão manual
+    const syncBtn = $("syncCloudNowBtn");
+    if (syncBtn) {
+      syncBtn.addEventListener("click", async () => {
+        await pushStoreToCloud(false);
+        await pullStoreFromCloud(true);
+      });
+    }
+    pullStoreFromCloud(true);
 
     // Ask parent Portal for fresh live snapshot right after boot
     if (window.self !== window.top) {
