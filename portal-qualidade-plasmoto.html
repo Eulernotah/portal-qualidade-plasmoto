@@ -2,7 +2,14 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Plasmoto SGQ" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Portal Qualidade Plasmoto — SGQ 2.0 Integrado</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -231,13 +238,19 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     @media (max-width: 767px) {
-      /* Desafixa o cabeçalho no celular para liberar 100% da tela na rolagem completa */
+      /* Cabeçalho compacto estilo App nativo fixo no topo */
       header.glass-header {
-        position: static !important;
-        top: auto !important;
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 40 !important;
+        padding-top: env(safe-area-inset-top) !important;
       }
       header.glass-header > div {
-        padding: 0.5rem 0.65rem 0.55rem !important;
+        padding: 0.5rem 0.75rem !important;
+      }
+      /* Esconde a barra de 7 abas apertadas no topo — substituída pela barra inferior estilo app */
+      header nav {
+        display: none !important;
       }
       /* Linha 1 do cabeçalho: marca + ações compactas sem estourar */
       #headerTopRow {
@@ -246,19 +259,19 @@
         align-items: center !important;
       }
       #headerBrandWrap {
-        gap: 0.45rem !important;
+        gap: 0.5rem !important;
         min-width: 0 !important;
         flex: 1 1 auto !important;
       }
       #headerBrandLogoBox {
-        padding: 0.2rem 0.3rem !important;
-        border-radius: 0.5rem !important;
+        padding: 0.22rem 0.32rem !important;
+        border-radius: 0.6rem !important;
       }
       #brandLogo {
         height: 1.55rem !important;
       }
       #headerBrandTitle {
-        font-size: 0.82rem !important;
+        font-size: 0.88rem !important;
         line-height: 1.15 !important;
       }
       #headerBrandSub {
@@ -266,66 +279,59 @@
       }
       #headerActionsWrap {
         flex-wrap: nowrap !important;
-        gap: 0.3rem !important;
+        gap: 0.35rem !important;
         flex-shrink: 0 !important;
       }
       #btnSyncLive,
       #btnThemeToggle {
-        padding: 0.38rem !important;
-        border-radius: 0.6rem !important;
+        padding: 0.45rem !important;
+        border-radius: 0.7rem !important;
+      }
+      #btnThemeToggle {
+        display: none !important; /* Disponível no menu Mais no celular para desafogar o topo */
       }
       #networkStatusPill {
-        padding: 0.35rem 0.45rem !important;
-        border-radius: 0.6rem !important;
+        padding: 0.38rem 0.48rem !important;
+        border-radius: 0.7rem !important;
         font-size: 0.65rem !important;
       }
       #networkStatusText {
         display: none !important;
       }
       #btnOfflineQueue {
-        padding: 0.35rem 0.45rem !important;
-        font-size: 0.65rem !important;
+        padding: 0.38rem 0.5rem !important;
+        font-size: 0.68rem !important;
       }
       #btnSessionBadge {
-        padding: 0.38rem 0.55rem !important;
-        border-radius: 0.6rem !important;
-        font-size: 0.68rem !important;
-        gap: 0.25rem !important;
-      }
-      /* Linha 2 do cabeçalho: abas proporcionais (2 ou 4 abas ocupando 100% sem espaço vazio) */
-      header nav {
-        margin-top: 0.45rem !important;
-      }
-      #mainNavTabsWrap {
-        display: flex !important;
-        width: 100% !important;
-        padding: 0.2rem !important;
-        gap: 0.25rem !important;
-        border-radius: 0.85rem !important;
-      }
-      #mainNavTabsWrap .tab-pill {
-        position: relative !important;
-        flex: 1 1 0% !important;
-        min-width: 0 !important;
-        flex-direction: row !important;
-        padding: 0.45rem 0.35rem !important;
-        gap: 0.3rem !important;
+        padding: 0.42rem 0.65rem !important;
+        border-radius: 0.75rem !important;
         font-size: 0.72rem !important;
-        line-height: 1.1 !important;
-        border-radius: 0.65rem !important;
-        white-space: nowrap !important;
+        gap: 0.3rem !important;
+        max-width: 9.5rem !important;
+      }
+      #sessionBadgeText {
         overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
       }
-      #mainNavTabsWrap .tab-pill svg {
-        width: 0.9rem !important;
-        height: 0.9rem !important;
-        flex-shrink: 0 !important;
+
+      /* Oculta controles pesados exclusivos de Desktop/TV no celular */
+      #btnEnterTvMode,
+      #btnGeralViewCards,
+      #btnGeralViewTable {
+        display: none !important;
       }
-      #mainNavTabsWrap .tab-pill span[id^="badgeTab"] {
-        font-size: 0.58rem !important;
-        padding: 0.05rem 0.35rem !important;
-        line-height: 1.2 !important;
-        flex-shrink: 0 !important;
+      #btnGeralViewCards,
+      #btnGeralViewTable {
+        pointer-events: none !important;
+      }
+      #geralToolbarCard > div:last-child > div.inline-flex {
+        display: none !important;
+      }
+
+      /* Gráficos recolhíveis no celular para mostrar as 11 injetoras imediatamente */
+      #geralChartsRow.mobile-charts-collapsed {
+        display: none !important;
       }
 
       /* Libera rolagem completa da página removendo caixas com scroll interno preso */
@@ -335,20 +341,36 @@
         overflow-y: visible !important;
       }
 
-      /* Densidade visual otimizada para celular */
+      /* Densidade visual otimizada para celular + espaço para barra inferior fixa */
       main {
-        padding: 0.65rem 0.65rem 2.5rem !important;
-        gap: 0.85rem !important;
+        padding: 0.75rem 0.75rem calc(5.8rem + env(safe-area-inset-bottom)) !important;
+        gap: 0.9rem !important;
       }
       main > section {
         gap: 0.9rem !important;
       }
+      footer {
+        padding-bottom: calc(5.2rem + env(safe-area-inset-bottom)) !important;
+      }
+      #btnMobileBackToTop {
+        bottom: calc(5.2rem + env(safe-area-inset-bottom)) !important;
+        right: 0.85rem !important;
+      }
+      #toastContainer {
+        bottom: calc(5.1rem + env(safe-area-inset-bottom)) !important;
+      }
+
+      /* Cards de KPI mais limpos e legíveis no celular */
       #viewGeral .grid.grid-cols-2 > div {
-        padding: 0.75rem !important;
+        padding: 0.85rem !important;
       }
       #viewGeral .grid.grid-cols-2 p[id^="kpi"] {
-        font-size: 1.25rem !important;
+        font-size: 1.3rem !important;
         margin-top: 0.3rem !important;
+      }
+      /* Cards de injetoras com toque confortável */
+      #machinesGrid .machine-card {
+        border-radius: 1.15rem !important;
       }
       /* Filtros e sub-abas em linha única deslizável no celular */
       #geralFilterButtons,
@@ -357,16 +379,18 @@
         overflow-x: auto !important;
         -webkit-overflow-scrolling: touch !important;
         width: 100% !important;
-        padding-bottom: 0.15rem !important;
+        padding-bottom: 0.2rem !important;
       }
       #geralFilterButtons > button,
       #wsSubModeTabs > button {
         flex-shrink: 0 !important;
         white-space: nowrap !important;
+        min-height: 2.35rem !important;
       }
       /* Gráficos mais compactos no celular */
-      #viewGeral .relative.h-72 {
-        height: 14rem !important;
+      #viewGeral .relative.h-72,
+      #viewGeral .relative.h-60 {
+        height: 13.5rem !important;
       }
       /* Painéis e formulários mais enxutos */
       #panelWsProducao,
@@ -375,7 +399,7 @@
       #panelWsRegulagem,
       #panelWsMoinho,
       #panelWsAdmin {
-        padding: 0.9rem !important;
+        padding: 0.95rem !important;
       }
       /* Dropdowns de Beneficiamento / Vídeos POP sem vazar fora da tela */
       #benefDropdownMenu,
@@ -402,14 +426,103 @@
       }
       .overflow-x-auto table th,
       .overflow-x-auto table td {
-        padding: 0.5rem 0.6rem !important;
+        padding: 0.55rem 0.65rem !important;
       }
-      /* Tela de PIN mais compacta no celular */
+      /* Tela de PIN ergonômica para 1 mão no celular */
       .tablet-compact-pin > div {
         padding: 1rem !important;
       }
       .tablet-compact-pin .pin-key {
-        height: 3rem !important;
+        height: 3.35rem !important;
+        font-size: 1.25rem !important;
+        border-radius: 1rem !important;
+      }
+      /* Modal universal vira Bottom Sheet nativo no celular */
+      #appModal {
+        align-items: flex-end !important;
+        padding: 0 !important;
+      }
+      #appModal > div {
+        max-width: 100% !important;
+        width: 100% !important;
+        max-height: 88dvh !important;
+        border-radius: 1.5rem 1.5rem 0 0 !important;
+        border-bottom: none !important;
+        padding-bottom: env(safe-area-inset-bottom) !important;
+      }
+      #modalFooter button {
+        min-height: 2.6rem !important;
+      }
+    }
+
+    /* ===== MOBILE BOTTOM NAVIGATION BAR & MORE SHEET (APP/PWA EXPERIENCE) ===== */
+    #mobileBottomNav {
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 -8px 28px -12px rgba(15, 23, 42, 0.18);
+    }
+    html.dark-theme #mobileBottomNav {
+      background: rgba(11, 19, 36, 0.94);
+      border-color: #1e293b !important;
+      box-shadow: 0 -8px 28px -12px rgba(0, 0, 0, 0.55);
+    }
+    .mobile-nav-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.18rem;
+      min-height: 3.55rem;
+      padding: 0.35rem 0.25rem;
+      border-radius: 0.9rem;
+      color: #64748b;
+      font-size: 0.68rem;
+      font-weight: 700;
+      transition: color 0.15s ease, background-color 0.15s ease, transform 0.08s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mobile-nav-item:active {
+      transform: scale(0.95);
+    }
+    html.dark-theme .mobile-nav-item {
+      color: #94a3b8;
+    }
+    .mobile-nav-item.active {
+      color: #2563eb;
+      background: rgba(37, 99, 235, 0.1);
+    }
+    html.dark-theme .mobile-nav-item.active {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .mobile-nav-badge {
+      position: absolute;
+      top: 0.22rem;
+      right: calc(50% - 1.35rem);
+      min-width: 1.1rem;
+      height: 1.1rem;
+      padding: 0 0.28rem;
+      border-radius: 9999px;
+      font-size: 0.6rem;
+      font-weight: 800;
+      line-height: 1.1rem;
+      text-align: center;
+    }
+    #mobileMoreSheetPanel {
+      padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    }
+    html.tv-mode #mobileBottomNav,
+    html.tv-mode #mobileMoreSheet {
+      display: none !important;
+    }
+    @media print {
+      #mobileBottomNav,
+      #mobileMoreSheet,
+      #btnMobileToggleCharts {
+        display: none !important;
       }
     }
     .role-hidden { display: none !important; }
@@ -904,8 +1017,17 @@
         </div>
       </div>
 
+      <!-- Mobile-only toggle para expandir/recolher gráficos sem poluir a tela do celular -->
+      <button id="btnMobileToggleCharts" type="button" class="md:hidden role-hidden w-full flex items-center justify-between px-4 py-2.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm text-xs font-extrabold text-slate-800 cursor-pointer">
+        <span class="inline-flex items-center gap-2">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-blue-600"></i>
+          <span>Gráficos de Desempenho &amp; Saúde Fabril</span>
+        </span>
+        <span id="lblMobileToggleCharts" class="text-[11px] font-bold text-blue-600">Mostrar ▾</span>
+      </button>
+
       <!-- Executive Analytics Row (3-Mode Bar Chart + Plant Health Donut) -->
-      <div id="geralChartsRow" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div id="geralChartsRow" class="mobile-charts-collapsed grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-8 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
@@ -2535,6 +2657,107 @@
   <footer class="mt-auto border-t border-slate-200 bg-white/80 py-3 px-4 text-center text-[11px] text-slate-500">
     Plasmoto industria e comercio • Portal Qualidade SGQ 2.0 Integrado (Visão Geral • Fábrica • Moldes • RNC • Laudos • Ferramentas) • Planilha Oficial 1.0
   </footer>
+
+  <!-- MOBILE APP BOTTOM NAVIGATION BAR (< 768px) -->
+  <nav id="mobileBottomNav" class="md:hidden no-print fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200/90 px-2 pt-1.5" aria-label="Navegação Mobile">
+    <div id="mobileBottomNavGrid" class="flex items-center justify-around gap-1 max-w-lg mx-auto">
+      <button type="button" data-mobile-tab="geral" id="mobNavGeral" class="mobile-nav-item active flex-1 cursor-pointer">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span>Injetoras</span>
+        <span id="mobBadgeGeral" class="mobile-nav-badge bg-emerald-500 text-white">11</span>
+      </button>
+      <button type="button" data-mobile-tab="fabrica" id="mobNavFabrica" class="mobile-nav-item flex-1 cursor-pointer">
+        <i data-lucide="factory" class="w-5 h-5"></i>
+        <span>Fábrica</span>
+        <span id="mobBadgeFabrica" class="mobile-nav-badge bg-slate-700 text-white">PIN</span>
+      </button>
+      <button type="button" data-mobile-tab="rnc" id="mobNavRnc" class="mobile-nav-item role-hidden flex-1 cursor-pointer">
+        <i data-lucide="shield-alert" class="w-5 h-5"></i>
+        <span>RNC</span>
+        <span id="mobBadgeRnc" class="mobile-nav-badge hidden bg-rose-500 text-white">0</span>
+      </button>
+      <button type="button" data-mobile-tab="moldes" id="mobNavMoldes" class="mobile-nav-item role-hidden flex-1 cursor-pointer">
+        <i data-lucide="boxes" class="w-5 h-5"></i>
+        <span>Moldes</span>
+      </button>
+      <button type="button" id="mobNavMore" class="mobile-nav-item flex-1 cursor-pointer" aria-label="Mais módulos e opções">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+        <span>Mais</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MOBILE "MAIS" BOTTOM-SHEET DRAWER (< 768px) -->
+  <div id="mobileMoreSheet" class="hidden md:hidden no-print fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end justify-center">
+    <div id="mobileMoreSheetPanel" class="w-full bg-white rounded-t-3xl shadow-2xl border-t border-slate-200 px-4 pt-3 space-y-4 max-h-[82dvh] overflow-y-auto">
+      <div class="w-10 h-1.5 rounded-full bg-slate-300 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">Menu Rápido • Plasmoto SGQ</h3>
+          <p id="mobSheetSessionSub" class="text-[11px] text-slate-500">Modo visitante • Entre com seu PIN para liberar todos os módulos</p>
+        </div>
+        <button id="btnCloseMobileMore" type="button" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer" aria-label="Fechar menu">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" data-mobile-sheet-tab="ficha" id="mobSheetFicha" class="role-hidden flex items-center gap-2.5 p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-left cursor-pointer">
+          <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i></span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 truncate">Ficha Técnica</div>
+            <div class="text-[10px] text-slate-500 truncate">KEBA &amp; Chen Hsong</div>
+          </div>
+        </button>
+        <button type="button" data-mobile-sheet-tab="laudos" id="mobSheetLaudos" class="role-hidden flex items-center gap-2.5 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-left cursor-pointer">
+          <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0"><i data-lucide="file-check-2" class="w-4 h-4"></i></span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 truncate">Laudos (<span id="mobSheetLaudosCount">0</span>)</div>
+            <div class="text-[10px] text-slate-500 truncate">Arquivo oficial</div>
+          </div>
+        </button>
+        <button type="button" data-mobile-sheet-tab="ferramentas" id="mobSheetFerramentas" class="role-hidden flex items-center gap-2.5 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-left cursor-pointer">
+          <span class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0"><i data-lucide="wrench" class="w-4 h-4"></i></span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 truncate">Ferramentas</div>
+            <div class="text-[10px] text-slate-500 truncate">OEE, Ishikawa, 6Ms</div>
+          </div>
+        </button>
+        <button type="button" id="mobSheetReport" class="flex items-center gap-2.5 p-3 rounded-2xl bg-blue-50 border border-blue-200 text-left cursor-pointer">
+          <span class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0"><i data-lucide="file-bar-chart-2" class="w-4 h-4"></i></span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 truncate">Resumo PDF</div>
+            <div class="text-[10px] text-slate-500 truncate">Relatório do turno</div>
+          </div>
+        </button>
+        <button type="button" id="mobSheetSync" class="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-left cursor-pointer">
+          <span class="w-9 h-9 rounded-xl bg-slate-800 text-emerald-400 flex items-center justify-center shrink-0"><i data-lucide="refresh-cw" class="w-4 h-4"></i></span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 truncate">Sincronizar</div>
+            <div class="text-[10px] text-slate-500 truncate">Planilha 1.0 agora</div>
+          </div>
+        </button>
+        <button type="button" id="mobSheetTheme" class="role-hidden flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-left cursor-pointer">
+          <span class="w-9 h-9 rounded-xl bg-slate-800 text-amber-300 flex items-center justify-center shrink-0"><i data-lucide="moon" class="w-4 h-4"></i></span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 truncate">Tema</div>
+            <div id="mobSheetThemeLbl" class="text-[10px] text-slate-500 truncate">Claro / Escuro</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="space-y-2 pt-1 border-t border-slate-100">
+        <button type="button" id="btnPwaInstall" class="hidden w-full py-3 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm cursor-pointer">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
+          <span>Instalar Portal como Aplicativo no Celular</span>
+        </button>
+        <a href="./index.html" class="w-full py-2.5 px-4 rounded-2xl bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center gap-2">
+          <i data-lucide="home" class="w-4 h-4"></i>
+          <span>Voltar ao Hub Plasmoto</span>
+        </a>
+      </div>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -4264,6 +4487,21 @@
         setRoleVis('geralAlertBanner', isQual);
         setRoleVis('geralKpiRow', isQual);
         setRoleVis('geralChartsRow', isQual);
+        setRoleVis('btnMobileToggleCharts', isQual);
+
+        // Barra inferior mobile & menu Mais (espelha exatamente as permissões do perfil)
+        setRoleVis('mobNavRnc', isQual);
+        setRoleVis('mobNavMoldes', canMoldes);
+        setRoleVis('mobSheetFicha', canFicha);
+        setRoleVis('mobSheetLaudos', isQual);
+        setRoleVis('mobSheetFerramentas', isQual);
+        setRoleVis('mobSheetTheme', isQual);
+        const mobSub = document.getElementById('mobSheetSessionSub');
+        if (mobSub) {
+          mobSub.textContent = state.session
+            ? `Conectado como ${state.session.label} (${state.session.role})`
+            : 'Modo visitante • Entre com seu PIN para liberar todos os módulos';
+        }
         // Para não duplicar os 5 cards grandes quando a Qualidade entra, oculta apenas os 4 mini-cards da faixa pública (mantendo Modo TV, Resumo e Atualização!)
         const pubMetrics = document.getElementById('publicExecMetricsWrap');
         if (pubMetrics) pubMetrics.classList.toggle('hidden', isQual);
@@ -4334,6 +4572,16 @@
         document.querySelectorAll('[data-main-tab]').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.mainTab === tab);
         });
+        document.querySelectorAll('[data-mobile-tab]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mobileTab === tab);
+        });
+        const mobMoreBtn = document.getElementById('mobNavMore');
+        if (mobMoreBtn) {
+          mobMoreBtn.classList.toggle('active', tab === 'ficha' || tab === 'laudos' || tab === 'ferramentas');
+        }
+        if (window.innerWidth < 768) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
 
         if (tab !== 'fabrica') { stopPopAutoplay(); stopPopVideoPlayback(); }
         if (tab === 'ferramentas') {
@@ -4620,6 +4868,23 @@
           sessBtn.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-sm transition cursor-pointer';
         }
         applyRoleVisibility();
+        // Espelha badges na barra inferior mobile e no menu Mais
+        const mbGeral = document.getElementById('mobBadgeGeral');
+        if (mbGeral) mbGeral.textContent = `${runningCount}`;
+        const mbFab = document.getElementById('mobBadgeFabrica');
+        if (mbFab) {
+          mbFab.textContent = state.session ? (state.session.machineId || (state.session.role === 'QUALIDADE' ? 'SGQ' : 'OK')) : 'PIN';
+          mbFab.className = state.session
+            ? 'mobile-nav-badge bg-emerald-500 text-white'
+            : 'mobile-nav-badge bg-slate-700 text-white';
+        }
+        const mbRnc = document.getElementById('mobBadgeRnc');
+        if (mbRnc) {
+          mbRnc.textContent = String(openRncs);
+          mbRnc.classList.toggle('hidden', openRncs <= 0);
+        }
+        const msLaudos = document.getElementById('mobSheetLaudosCount');
+        if (msLaudos) msLaudos.textContent = String((state.laudosArchive || []).length);
       }
 
       // =========================================================================
@@ -9936,6 +10201,102 @@
       }
 
       window.addEventListener('DOMContentLoaded', init);
+
+      // =========================================================================
+      // MOBILE APP NAVIGATION, BOTTOM-SHEET DRAWER, COLLAPSIBLE CHARTS & PWA
+      // =========================================================================
+      (function setupMobileAndPwa() {
+        const moreSheet = document.getElementById('mobileMoreSheet');
+        const closeMoreSheet = () => { if (moreSheet) moreSheet.classList.add('hidden'); };
+        const openMoreSheet = () => {
+          if (!moreSheet) return;
+          moreSheet.classList.remove('hidden');
+          const themeLbl = document.getElementById('mobSheetThemeLbl');
+          if (themeLbl) themeLbl.textContent = document.documentElement.classList.contains('dark-theme') ? 'Mudar para Claro' : 'Mudar para Escuro';
+          if (window.lucide) lucide.createIcons();
+        };
+
+        document.querySelectorAll('[data-mobile-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            closeMoreSheet();
+            switchMainTab(btn.dataset.mobileTab);
+          });
+        });
+
+        document.querySelectorAll('[data-mobile-sheet-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            closeMoreSheet();
+            switchMainTab(btn.dataset.mobileSheetTab);
+          });
+        });
+
+        const mobMoreBtn = document.getElementById('mobNavMore');
+        if (mobMoreBtn) mobMoreBtn.addEventListener('click', openMoreSheet);
+        const btnCloseMore = document.getElementById('btnCloseMobileMore');
+        if (btnCloseMore) btnCloseMore.addEventListener('click', closeMoreSheet);
+        if (moreSheet) {
+          moreSheet.addEventListener('click', (e) => { if (e.target === moreSheet) closeMoreSheet(); });
+        }
+
+        const wireProxy = (srcId, targetId) => {
+          const el = document.getElementById(srcId);
+          if (el) el.addEventListener('click', () => {
+            closeMoreSheet();
+            const t = document.getElementById(targetId);
+            if (t) t.click();
+          });
+        };
+        wireProxy('mobSheetReport', 'btnExecReportModal');
+        wireProxy('mobSheetSync', 'btnSyncLive');
+        wireProxy('mobSheetTheme', 'btnThemeToggle');
+
+        // Recolher/mostrar gráficos no celular
+        const btnToggleCharts = document.getElementById('btnMobileToggleCharts');
+        const chartsRow = document.getElementById('geralChartsRow');
+        const lblToggleCharts = document.getElementById('lblMobileToggleCharts');
+        if (btnToggleCharts && chartsRow) {
+          btnToggleCharts.addEventListener('click', () => {
+            const collapsed = chartsRow.classList.toggle('mobile-charts-collapsed');
+            if (lblToggleCharts) lblToggleCharts.textContent = collapsed ? 'Mostrar ▾' : 'Ocultar ▴';
+            if (!collapsed) window.dispatchEvent(new Event('resize'));
+          });
+        }
+
+        // Atalhos PWA via hash (#geral, #fabrica, #rnc, #moldes)
+        const applyHashShortcut = () => {
+          const h = (window.location.hash || '').replace('#', '').toLowerCase();
+          if (['geral', 'fabrica', 'moldes', 'rnc', 'laudos', 'ferramentas', 'ficha'].includes(h)) {
+            setTimeout(() => switchMainTab(h), 120);
+          }
+        };
+        window.addEventListener('DOMContentLoaded', applyHashShortcut);
+        window.addEventListener('hashchange', applyHashShortcut);
+
+        // Registro seguro do Service Worker (somente em http/https) + Prompt de instalação PWA
+        if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+          });
+        }
+        let deferredInstallPrompt = null;
+        const btnPwaInstall = document.getElementById('btnPwaInstall');
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          if (btnPwaInstall) btnPwaInstall.classList.remove('hidden');
+        });
+        if (btnPwaInstall) {
+          btnPwaInstall.addEventListener('click', async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            btnPwaInstall.classList.add('hidden');
+            closeMoreSheet();
+          });
+        }
+      })();
+
       // Botão flutuante "Voltar ao topo" no celular (quando o cabeçalho rola junto com a página)
       const btnBackTop = document.getElementById('btnMobileBackToTop');
       if (btnBackTop) {

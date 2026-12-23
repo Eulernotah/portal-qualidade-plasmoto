@@ -1,0 +1,46 @@
+{
+  "name": "Portal Qualidade Plasmoto — SGQ 2.0",
+  "short_name": "Plasmoto SGQ",
+  "description": "Portal de Gestão da Qualidade, Injetoras M01–M11, Apontamento por PIN, RNC, Laudos, Moldes e Ficha Técnica da Plasmoto.",
+  "start_url": "./portal-qualidade-plasmoto.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090f1d",
+  "theme_color": "#0f172a",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Visão Geral (M01–M11)",
+      "short_name": "Injetoras",
+      "url": "./portal-qualidade-plasmoto.html#geral",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Fábrica / Apontamento PIN",
+      "short_name": "Fábrica",
+      "url": "./portal-qualidade-plasmoto.html#fabrica",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Módulo RNC",
+      "short_name": "RNC",
+      "url": "./portal-qualidade-plasmoto.html#rnc",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
