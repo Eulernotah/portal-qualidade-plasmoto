@@ -2733,14 +2733,18 @@
           <div class="lg:col-span-5 space-y-4">
             <div class="grid grid-cols-2 gap-2.5">
               <div class="p-3.5 rounded-2xl bg-cyan-50 border border-cyan-200">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-800">Total Pesado Hoje</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-800">Acumulado p/ Retirada</span>
                 <p id="borraKpiHojeKg" class="text-xl font-black text-slate-900 mt-0.5 stopwatch-display">0,00 kg</p>
               </div>
               <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Registros Hoje</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Apontamentos no Lote</span>
                 <p id="borraKpiHojeQtd" class="text-xl font-black text-slate-900 mt-0.5 stopwatch-display">0</p>
               </div>
             </div>
+            <button type="button" id="btnBorraRetirada" class="w-full py-2.5 px-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold inline-flex items-center justify-center gap-2 transition cursor-pointer">
+              <i data-lucide="truck" class="w-4 h-4 text-amber-700"></i>
+              <span>Registrar Retirada de Borras (Zerar Lote Atual)</span>
+            </button>
 
             <!-- Prévia da Etiqueta de Identificação -->
             <div class="p-4 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 space-y-2">
@@ -10527,13 +10531,12 @@
 
       function renderBorraHistory() {
         const list = getBorraHistory();
-        const today = getTodayIso();
-        const todayItems = list.filter(x => x.date === today);
-        const totalKg = todayItems.reduce((acc, x) => acc + (parseFloat(x.peso) || 0), 0);
+        const activeItems = list.filter(x => !x.retirado);
+        const totalKg = activeItems.reduce((acc, x) => acc + (parseFloat(x.peso) || 0), 0);
         const kKg = document.getElementById('borraKpiHojeKg');
         if (kKg) kKg.textContent = `${totalKg.toFixed(2).replace('.', ',')} kg`;
         const kQtd = document.getElementById('borraKpiHojeQtd');
-        if (kQtd) kQtd.textContent = String(todayItems.length);
+        if (kQtd) kQtd.textContent = String(activeItems.length);
 
         const wrap = document.getElementById('borraHistoryList');
         if (!wrap) return;
@@ -10541,13 +10544,13 @@
           wrap.innerHTML = '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-400 text-center">Nenhuma pesagem registrada neste dispositivo ainda.</div>';
           return;
         }
-        wrap.innerHTML = list.slice(0, 12).map(item => `
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+        wrap.innerHTML = list.slice(0, 15).map(item => `
+          <div class="p-2.5 rounded-xl ${item.retirado ? 'bg-slate-100/70 opacity-70' : 'bg-slate-50'} border border-slate-200 flex items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
               <div class="font-extrabold text-slate-900 truncate">${item.tipo} • ${item.polimero.split(' (')[0]} (${item.cor})</div>
-              <div class="text-[10px] text-slate-500">${item.date.split('-').reverse().join('/')} às ${item.time} • Enviado ao Google Forms</div>
+              <div class="text-[10px] text-slate-500">${item.date.split('-').reverse().join('/')} às ${item.time} • ${item.retirado ? 'Lote retirado' : 'Acumulado no lote • Google Forms ✓'}</div>
             </div>
-            <span class="shrink-0 px-2.5 py-1 rounded-lg bg-cyan-100 text-cyan-900 font-black">${Number(item.peso).toFixed(2).replace('.', ',')} kg</span>
+            <span class="shrink-0 px-2.5 py-1 rounded-lg ${item.retirado ? 'bg-slate-200 text-slate-600' : 'bg-cyan-100 text-cyan-900'} font-black">${Number(item.peso).toFixed(2).replace('.', ',')} kg</span>
           </div>
         `).join('');
       }
@@ -10754,6 +10757,22 @@
         if (btnClearHist) btnClearHist.addEventListener('click', () => {
           saveBorraHistory([]);
           renderBorraHistory();
+        });
+
+        const btnRetirada = document.getElementById('btnBorraRetirada');
+        if (btnRetirada) btnRetirada.addEventListener('click', () => {
+          const list = getBorraHistory();
+          const active = list.filter(x => !x.retirado);
+          if (!active.length) {
+            showToast('O lote atual já está zerado (0,00 kg acumulados).', 'info');
+            return;
+          }
+          const totalKg = active.reduce((acc, x) => acc + (parseFloat(x.peso) || 0), 0);
+          if (!window.confirm(`Confirmar retirada de ${totalKg.toFixed(2).replace('.', ',')} kg (${active.length} pesagens) e zerar o contador do lote atual?\n\nOs registros já enviados ao Google Sheets permanecem salvos na planilha.`)) return;
+          list.forEach(x => { x.retirado = true; });
+          saveBorraHistory(list);
+          renderBorraHistory();
+          showToast(`Retirada registrada (${totalKg.toFixed(2).replace('.', ',')} kg). Novo lote iniciado do zero!`, 'success');
         });
 
         const borrasForm = document.getElementById('borrasFastForm');
