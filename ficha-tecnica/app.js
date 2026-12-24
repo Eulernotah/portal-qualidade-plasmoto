@@ -2964,36 +2964,39 @@ async function runVideoAiExtraction() {
     if (viState.ephemeralVideoFile && viState.ephemeralVideoFile.size <= 14 * 1024 * 1024) {
       const b64Video = await fileToBase64(viState.ephemeralVideoFile);
       parts.push({
-        inline_data: {
-          mime_type: viState.ephemeralVideoFile.type || 'video/mp4',
+        inlineData: {
+          mimeType: viState.ephemeralVideoFile.type || 'video/mp4',
           data: b64Video
         }
       });
     } else {
       viState.frames.forEach((f) => {
         parts.push({
-          inline_data: {
-            mime_type: f.mimeType || 'image/jpeg',
+          inlineData: {
+            mimeType: f.mimeType || 'image/jpeg',
             data: f.base64
           }
         });
       });
     }
 
-    const resp = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: {
-            temperature: 0.1,
-            responseMimeType: 'application/json'
-          }
-        })
-      }
-    );
+    // Detecta automaticamente chave Vertex AI Express (AQ....) vs Google AI Studio (AIza...)
+    const isVertexExpress = apiKey.startsWith('AQ.');
+    const endpointUrl = isVertexExpress
+      ? `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`
+      : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    const resp = await fetch(endpointUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts }],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: 'application/json'
+        }
+      })
+    });
 
     if (!resp.ok) {
       const errTxt = await resp.text().catch(() => '');
@@ -3011,7 +3014,12 @@ async function runVideoAiExtraction() {
     renderViReviewPanel(extracted);
     showToast('Parâmetros extraídos e vídeo deletado da memória com sucesso!', 'success');
   } catch (err) {
-    showToast(`Falha na extração via API (${err.message || 'verifique chave/conexão'}).`, 'error');
+    const msg = String(err?.message || '');
+    if (apiKey.startsWith('AQ.') && /Failed to fetch|NetworkError|CORS/i.test(msg)) {
+      showToast('A chave Vertex Express (AQ.) pode ser bloqueada por CORS direto no navegador. Use uma chave AIza... do Google AI Studio ou me peça para configurar um proxy seguro.', 'error');
+    } else {
+      showToast(`Falha na extração via API (${msg || 'verifique chave/conexão'}).`, 'error');
+    }
   } finally {
     viState.busy = false;
     if (btn) btn.disabled = false;
