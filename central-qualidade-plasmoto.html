@@ -1325,6 +1325,152 @@ a {
   font-size: 0.86rem;
 }
 
+/* Live Machine Quick Pills, Per-Tool Context Bar & Dashboard Live Grid */
+.live-portal-bar {
+  position: sticky;
+  top: 0;
+  z-index: 22;
+  backdrop-filter: blur(10px);
+}
+.live-quick-pills {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-top: 8px;
+  margin-top: 8px;
+  border-top: 1px solid var(--border);
+  scrollbar-width: none;
+}
+.live-quick-pills::-webkit-scrollbar { display: none; }
+.mach-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.mach-pill:hover { border-color: var(--accent); }
+.mach-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.mach-pill .mp-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+}
+.mach-pill.is-setup .mp-dot { background: #f59e0b; }
+.mach-pill.has-scrap .mp-dot { background: #ef4444; }
+.mach-pill.active .mp-dot { background: #ffffff; }
+
+.tool-machine-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--accent);
+}
+.tool-machine-bar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.tool-machine-picker {
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  max-width: 100%;
+}
+.tool-machine-meta {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.tool-machine-meta strong { color: var(--text); }
+
+.dash-machines-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.dash-mach-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.dash-mach-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.dash-mach-card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+}
+.dash-mach-card.is-setup { opacity: 0.82; border-style: dashed; }
+.dash-mach-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.dash-mach-id {
+  font-size: 0.74rem;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+}
+.dash-mach-card.is-setup .dash-mach-id { background: #64748b; }
+.dash-mach-status {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--success);
+}
+.dash-mach-card.is-setup .dash-mach-status { color: var(--warning); }
+.dash-mach-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dash-mach-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Responsive */
 @media (max-width: 1020px) {
   .kpi-grid, .tools-grid, .sixm-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1341,6 +1487,10 @@ a {
   .sidebar.open { left: 0; }
   .mobile-bar { display: flex; }
   .main-content { padding: 70px 14px 40px; }
+  .live-portal-bar { position: static; }
+  .tool-machine-bar { flex-direction: column; align-items: stretch; }
+  .tool-machine-picker { width: 100%; font-size: 16px; min-height: 42px; }
+  .dash-machines-grid { grid-template-columns: repeat(2, 1fr); }
   .kpi-grid, .tools-grid, .sixm-grid, .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
   .oee-stop-add-row { grid-template-columns: 1fr 1fr; }
   .cep-stats-row { grid-template-columns: repeat(3, 1fr); }
@@ -1428,8 +1578,8 @@ a {
       </nav>
 
       <div class="sidebar-footer">
-        <a href="./index.html" class="btn btn-ghost btn-full btn-sm" id="backToPortalLink" style="text-decoration:none;">
-          ← Voltar ao Hub Plasmoto
+        <a href="./index.html" target="_top" class="btn btn-ghost btn-full btn-sm" id="backToPortalLink" style="text-decoration:none;">
+          ← Voltar ao Início (Hub)
         </a>
         <button class="btn btn-secondary btn-full btn-sm" id="openShareModalBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
@@ -1443,10 +1593,13 @@ a {
 
     <!-- Mobile Topbar -->
     <div class="mobile-bar">
-      <button class="icon-btn" id="mobileMenuBtn" aria-label="Menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button>
-      <strong>Central da Qualidade • Plasmoto</strong>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="icon-btn" id="mobileMenuBtn" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <a href="./index.html" target="_top" class="btn btn-ghost btn-sm" style="text-decoration:none;padding:6px 10px;font-weight:800;" aria-label="Voltar ao Início">← Início</a>
+      </div>
+      <strong style="font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Central Qualidade</strong>
       <button class="btn btn-secondary btn-sm" id="mobileShareBtn">Nuvem</button>
     </div>
 
@@ -1471,6 +1624,7 @@ a {
           </div>
         </div>
         <div class="live-chips-strip" id="liveMachineChips"></div>
+        <div class="live-quick-pills" id="liveQuickMachinePills"></div>
       </div>
 
       <!-- ==================== VIEW 1: DASHBOARD ==================== -->
@@ -1507,6 +1661,12 @@ a {
             <span class="kpi-meta" id="dashActionsDone">0 concluídas</span>
           </div>
         </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:6px;">
+          <h2 class="section-title" style="margin:0;">Injetoras ao Vivo (M01–M11) — toque para selecionar a máquina</h2>
+          <span style="font-size:0.74rem;color:var(--text-muted);">Atualiza automaticamente ao fechar ou iniciar uma OP</span>
+        </div>
+        <div class="dash-machines-grid" id="dashLiveMachinesGrid" style="margin-top:10px;"></div>
 
         <h2 class="section-title">Escolha uma ferramenta</h2>
         <div class="tools-grid">
@@ -2587,8 +2747,12 @@ a {
     ]
   };
 
+  const PORTAL_STATE_KEY = "plasmoto_sgq_state_v10";
+  const MOLDES_STORAGE_KEY = "plasmoto_sgq_moldes_v1";
+  const PORTAL_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwZbveXhIsBPaWQXuieRUKXvc0JeyiPYoxHiuttyNhX0oiX4uWkfmRIcCkkIzyaWFOT/exec";
   let liveData = structuredClone(FALLBACK_LIVE_DATA);
   let selectedMachineId = "ALL";
+  let lastAppliedMachineSig = "";
   let oeeStops = [];
 
   let store = loadStore();
@@ -3835,9 +3999,7 @@ a {
 
     // Live Global Machine Filter & Portal Sync controls
     $("globalMachineSelect").addEventListener("change", () => {
-      selectedMachineId = $("globalMachineSelect").value || "ALL";
-      renderLivePortalBar();
-      applySelectedMachineToTools(false);
+      selectGlobalMachine($("globalMachineSelect").value || "ALL", false);
     });
 
     $("btnApplyMachineNow").addEventListener("click", () => {
@@ -3847,10 +4009,9 @@ a {
     $("btnRefreshPortalData").addEventListener("click", () => {
       if (window.self !== window.top) {
         window.parent.postMessage({ type: "plasmoto-request-data" }, "*");
-        showToast("Sincronizando dados ao vivo das 11 máquinas...");
-      } else {
-        applySelectedMachineToTools(false);
       }
+      loadPortalStateFromLocalStorage();
+      syncPortalDataFromCloud(false);
     });
 
     // Save per-machine cycle/cavities preference whenever edited
@@ -3943,39 +4104,210 @@ a {
   }
 
   // =========================================================================
-  // LIVE PORTAL INTEGRATION (11 MÁQUINAS M01–M11, PARADAS E RNCs)
+  // LIVE PORTAL INTEGRATION (11 MÁQUINAS M01–M11, MOLDES, PARADAS E RNCs)
   // =========================================================================
+  function getMoldCatalogList() {
+    try {
+      const raw = localStorage.getItem(MOLDES_STORAGE_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr;
+      }
+    } catch {}
+    return [];
+  }
+
+  function enrichMachinesWithMoldCatalog(machines) {
+    const moldes = getMoldCatalogList();
+    if (!Array.isArray(machines)) return [];
+    return machines.map((rawM, idx) => {
+      const base = FALLBACK_LIVE_DATA.machines.find((x) => x.id === rawM.id) || {};
+      const m = { ...base, ...rawM };
+      const isSetup = m.workflowStage === "AGUARDANDO_SETUP" || (!m.op && !m.peca && !m.molde);
+      let matched = null;
+      if (moldes.length > 0) {
+        matched =
+          moldes.find((r) => String(r.mountedMachine || "").toUpperCase() === String(m.id || "").toUpperCase()) ||
+          (!isSetup && m.molde ? moldes.find((r) => String(r.molde || "").trim().replace(/^0+/, "") === String(m.molde || "").trim().replace(/^0+/, "")) : null) ||
+          (!isSetup && m.peca
+            ? moldes.find((r) =>
+                String(r.codigo || "")
+                  .toUpperCase()
+                  .split(/[\/,]/)
+                  .map((s) => s.trim())
+                  .includes(String(m.peca || "").toUpperCase())
+              )
+            : null);
+      }
+      if (matched) {
+        if (!m.molde && matched.molde) m.molde = matched.molde;
+        if (!m.peca && matched.codigo) m.peca = matched.codigo;
+        if (!m.descricao && matched.descricao) m.descricao = matched.descricao;
+        if (Number(matched.ciclo) > 0) m.moldCiclo = Number(matched.ciclo);
+        if (Number(matched.cavidades) > 0) m.moldCavidades = Number(matched.cavidades);
+        if (matched.locacao) m.moldLocacao = matched.locacao;
+      }
+      return m;
+    });
+  }
+
+  function getMachineProductionSignature(m) {
+    if (!m) {
+      return (liveData.machines || [])
+        .map((x) => `${x.id}:${x.op || ""}:${x.peca || ""}:${x.molde || ""}:${x.workflowStage || ""}:${x.prod || 0}:${x.refugo || 0}`)
+        .join("|");
+    }
+    const stops = (m.paradasTurno || []).map((p) => `${p.motivo}:${p.minutos}`).join(",");
+    return `${m.id}|${m.op || ""}|${m.peca || ""}|${m.molde || ""}|${m.workflowStage || ""}|${m.status || ""}|${m.prod || 0}|${m.refugo || 0}|${m.meta || 0}|${stops}`;
+  }
+
+  function getMachineCoreOpSignature(m) {
+    if (!m) return "ALL";
+    return `${m.id}|${m.op || ""}|${m.peca || ""}|${m.molde || ""}|${m.workflowStage || ""}`;
+  }
+
   function applyIncomingPortalPayload(payload, isInitialSeed = false) {
-    if (!payload || !Array.isArray(payload.machines)) return;
+    if (!payload || !Array.isArray(payload.machines) || payload.machines.length === 0) return;
     const firstConnect = !liveData.connectedToPortal;
+    const prevSelected = getSelectedMachine();
+    const prevCoreSig = getMachineCoreOpSignature(prevSelected);
+
+    const enrichedMachines = enrichMachinesWithMoldCatalog(payload.machines);
     liveData = {
       connectedToPortal: true,
-      shiftMinutes: Number(payload.shiftMinutes) || 600,
-      syncedAt: payload.syncedAt || new Date().toLocaleTimeString("pt-BR"),
-      machines: payload.machines,
-      rncs: Array.isArray(payload.rncs) ? payload.rncs : []
+      shiftMinutes: Number(payload.shiftMinutes) || liveData.shiftMinutes || 600,
+      syncedAt: payload.syncedAt || new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+      machines: enrichedMachines,
+      rncs: Array.isArray(payload.rncs) ? payload.rncs : liveData.rncs || []
     };
     if (typeof payload.dark === "boolean") {
       document.documentElement.setAttribute("data-theme", payload.dark ? "dark" : "light");
     }
+
     populateLiveSelectors();
     renderLivePortalBar();
-    if (firstConnect || isInitialSeed) {
+    renderToolMachineBars();
+    renderDashboardMachines();
+
+    const curSelected = getSelectedMachine();
+    const nextSig = getMachineProductionSignature(curSelected);
+    const nextCoreSig = getMachineCoreOpSignature(curSelected);
+
+    if (firstConnect || isInitialSeed || nextSig !== lastAppliedMachineSig) {
+      lastAppliedMachineSig = nextSig;
       applySelectedMachineToTools(true);
+      if (!firstConnect && !isInitialSeed && curSelected && prevCoreSig !== nextCoreSig) {
+        const isClosed = curSelected.workflowStage === "AGUARDANDO_SETUP" || (!curSelected.op && !curSelected.peca);
+        showToast(
+          isClosed
+            ? `🔄 ${curSelected.id}: produção encerrada (Aguardando novo setup/OP). Ferramentas atualizadas!`
+            : `🔄 ${curSelected.id} atualizada automaticamente: Peça ${curSelected.peca || "-"} • OP ${curSelected.op || "-"}${curSelected.molde ? " • Molde #" + curSelected.molde : ""}`
+        );
+      }
     }
+  }
+
+  function loadPortalStateFromLocalStorage() {
+    try {
+      const raw = localStorage.getItem(PORTAL_STATE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.machines) && parsed.machines.length > 0) {
+          applyIncomingPortalPayload(
+            {
+              machines: parsed.machines,
+              rncs: Array.isArray(parsed.rncs) ? parsed.rncs : [],
+              shiftMinutes: Number(parsed.shiftMinutes) || 600,
+              syncedAt: `Portal local • ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`
+            },
+            false
+          );
+          return true;
+        }
+      }
+    } catch {}
+    return false;
+  }
+
+  async function syncPortalDataFromCloud(silent = true) {
+    if (!PORTAL_WEBAPP_URL) return false;
+    try {
+      const resp = await fetch(`${PORTAL_WEBAPP_URL}?action=summary&_t=${Date.now()}`, { cache: "no-store" });
+      if (!resp.ok) return false;
+      const j = await resp.json();
+      if (j && j.ok && Array.isArray(j.estadoMaquinas) && j.estadoMaquinas.length > 0) {
+        const baseList = liveData.machines && liveData.machines.length ? liveData.machines : FALLBACK_LIVE_DATA.machines;
+        const merged = baseList.map((bm) => {
+          const rec = j.estadoMaquinas.find((x) => String(x.id || "").toUpperCase() === bm.id);
+          if (!rec) return bm;
+          const isSetup = rec.workflowStage === "AGUARDANDO_SETUP";
+          return {
+            ...bm,
+            op: isSetup ? "" : String(rec.op || ""),
+            peca: isSetup ? "" : String(rec.peca || ""),
+            descricao: isSetup ? "" : String(rec.descricao || bm.descricao || ""),
+            meta: isSetup ? 0 : Number(rec.meta || 0),
+            prod: isSetup ? 0 : Number(rec.prod || 0),
+            refugo: isSetup ? 0 : Number(rec.refugo || 0),
+            mp: isSetup ? "" : String(rec.mp || ""),
+            pesoG: isSetup ? 0 : Number(rec.pesoG || 0),
+            status: String(rec.status || bm.status || "Conforme"),
+            workflowStage: String(rec.workflowStage || "LIBERADA"),
+            molde: isSetup ? "" : String(rec.molde || ""),
+            paradasTurno: Array.isArray(rec.paradasTurno) ? rec.paradasTurno : []
+          };
+        });
+        applyIncomingPortalPayload(
+          {
+            machines: merged,
+            rncs: Array.isArray(j.rncs) ? j.rncs : liveData.rncs,
+            shiftMinutes: liveData.shiftMinutes || 600,
+            syncedAt: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+          },
+          false
+        );
+        if (!silent) showToast("Máquinas sincronizadas em tempo real com a fábrica!");
+        return true;
+      }
+    } catch {}
+    if (!silent) showToast("Dados locais do Portal aplicados (sem resposta da nuvem no momento).");
+    return false;
+  }
+
+  function selectGlobalMachine(machineId, silent = false) {
+    selectedMachineId = machineId || "ALL";
+    const globalSel = $("globalMachineSelect");
+    if (globalSel) globalSel.value = selectedMachineId;
+    document.querySelectorAll(".tool-machine-picker").forEach((s) => {
+      s.value = selectedMachineId;
+    });
+    renderLivePortalBar();
+    renderToolMachineBars();
+    renderDashboardMachines();
+    lastAppliedMachineSig = getMachineProductionSignature(getSelectedMachine());
+    applySelectedMachineToTools(silent);
+  }
+
+  function buildMachineOptionsHtml() {
+    return [
+      `<option value="ALL">Todas as Máquinas (Parque Fabril — ${liveData.machines.length} injetoras)</option>`,
+      ...liveData.machines.map((m) => {
+        const isSetup = m.workflowStage === "AGUARDANDO_SETUP" || (!m.op && !m.peca && !m.molde);
+        const refTag = m.refugo > 0 ? ` • Refugo: ${m.refugo}` : "";
+        const moldeTag = m.molde ? ` • Molde #${m.molde}` : "";
+        const info = isSetup
+          ? "Livre / Aguardando Setup"
+          : `Peça ${m.peca || "-"} (OP ${m.op || "-"})${moldeTag}${refTag}`;
+        return `<option value="${escapeHtml(m.id)}">${escapeHtml(m.id)} — ${escapeHtml(m.shortName)} | ${escapeHtml(info)}</option>`;
+      })
+    ].join("");
   }
 
   function populateLiveSelectors() {
     const sel = $("globalMachineSelect");
     const prev = selectedMachineId;
-    const opts = [
-      `<option value="ALL">Todas as Máquinas (Parque Fabril — ${liveData.machines.length} injetoras)</option>`,
-      ...liveData.machines.map((m) => {
-        const refTag = m.refugo > 0 ? ` • Refugo: ${m.refugo}` : "";
-        return `<option value="${escapeHtml(m.id)}">${escapeHtml(m.id)} — ${escapeHtml(m.shortName)} | Peça ${escapeHtml(m.peca || "-")} (OP ${escapeHtml(m.op || "-")})${refTag}</option>`;
-      })
-    ];
-    sel.innerHTML = opts.join("");
+    const optsHtml = buildMachineOptionsHtml();
+    sel.innerHTML = optsHtml;
     if (prev && (prev === "ALL" || liveData.machines.some((m) => m.id === prev))) {
       sel.value = prev;
       selectedMachineId = prev;
@@ -3983,6 +4315,11 @@ a {
       sel.value = "ALL";
       selectedMachineId = "ALL";
     }
+
+    document.querySelectorAll(".tool-machine-picker").forEach((picker) => {
+      picker.innerHTML = optsHtml;
+      picker.value = selectedMachineId;
+    });
 
     // Populate RNC selectors in Ishikawa and 5 Whys
     const rncOpts = [
@@ -4009,19 +4346,29 @@ a {
     const m = getSelectedMachine();
     const chipsEl = $("liveMachineChips");
     if (m) {
+      const isSetup = m.workflowStage === "AGUARDANDO_SETUP" || (!m.op && !m.peca && !m.molde);
       const stopsMin = (m.paradasTurno || []).reduce((s, p) => s + (Number(p.minutos) || 0), 0);
       const scrapPct = m.prod > 0 ? ((m.refugo / m.prod) * 100).toFixed(1) : "0.0";
-      chipsEl.innerHTML = `
-        <span class="live-chip">OP: <strong>${escapeHtml(m.op || "-")}</strong></span>
-        <span class="live-chip">Peça: <strong>${escapeHtml(m.peca || "-")}</strong></span>
-        <span class="live-chip">MP: <strong>${escapeHtml(m.mp || "-")}</strong></span>
-        <span class="live-chip">Peso: <strong>${m.pesoG || 0} g</strong></span>
-        <span class="live-chip ok">Produzido: <strong>${m.prod.toLocaleString("pt-BR")} / ${(m.meta || 0).toLocaleString("pt-BR")}</strong></span>
-        <span class="live-chip ${m.refugo > 0 ? "warn" : ""}">Refugo: <strong>${m.refugo} (${scrapPct}%)</strong></span>
-        <span class="live-chip">Paradas: <strong>${stopsMin} min</strong></span>
-        <span class="live-chip">Status: <strong>${escapeHtml(m.status || "-")}</strong></span>
-      `;
+      chipsEl.innerHTML = isSetup
+        ? `
+          <span class="live-chip warn">Estado: <strong>Livre / Aguardando Nova OP (Setup)</strong></span>
+          <span class="live-chip">Injetora: <strong>${escapeHtml(m.id)} — ${escapeHtml(m.shortName)}</strong></span>
+          <span class="live-chip">Status: <strong>${escapeHtml(m.status || "Aguardando Trocador")}</strong></span>
+        `
+        : `
+          <span class="live-chip">OP: <strong>${escapeHtml(m.op || "-")}</strong></span>
+          <span class="live-chip">Peça: <strong>${escapeHtml(m.peca || "-")}</strong></span>
+          ${m.molde ? `<span class="live-chip ok">Molde: <strong>#${escapeHtml(m.molde)}</strong>${m.moldLocacao ? " (Prat. " + escapeHtml(m.moldLocacao) + ")" : ""}</span>` : ""}
+          ${m.moldCiclo ? `<span class="live-chip">Ficha Molde: <strong>${m.moldCiclo}s • ${m.moldCavidades || 1} cav.</strong></span>` : ""}
+          <span class="live-chip">MP: <strong>${escapeHtml(m.mp || "-")}</strong></span>
+          <span class="live-chip">Peso: <strong>${m.pesoG || 0} g</strong></span>
+          <span class="live-chip ok">Produzido: <strong>${(m.prod || 0).toLocaleString("pt-BR")} / ${(m.meta || 0).toLocaleString("pt-BR")}</strong></span>
+          <span class="live-chip ${m.refugo > 0 ? "warn" : ""}">Refugo: <strong>${m.refugo || 0} (${scrapPct}%)</strong></span>
+          <span class="live-chip">Paradas: <strong>${stopsMin} min</strong></span>
+          <span class="live-chip">Status: <strong>${escapeHtml(m.status || "-")}</strong></span>
+        `;
     } else {
+      const activeCount = liveData.machines.filter((x) => x.workflowStage !== "AGUARDANDO_SETUP" && (x.op || x.peca || x.molde)).length;
       const totProd = liveData.machines.reduce((s, x) => s + (x.prod || 0), 0);
       const totRef = liveData.machines.reduce((s, x) => s + (x.refugo || 0), 0);
       const totStops = liveData.machines.reduce(
@@ -4031,12 +4378,184 @@ a {
       const openRncs = liveData.rncs.filter((r) => r.status !== "Encerrada").length;
       const pctRef = totProd > 0 ? ((totRef / totProd) * 100).toFixed(2) : "0.00";
       chipsEl.innerHTML = `
+        <span class="live-chip ok">Máquinas Rodando: <strong>${activeCount}/${liveData.machines.length}</strong></span>
         <span class="live-chip">Turno Portal: <strong>${liveData.shiftMinutes} min</strong></span>
         <span class="live-chip ok">Produzido Total: <strong>${totProd.toLocaleString("pt-BR")} pçs</strong></span>
         <span class="live-chip ${totRef > 0 ? "warn" : ""}">Refugo Total: <strong>${totRef} pçs (${pctRef}%)</strong></span>
         <span class="live-chip">Paradas Acum.: <strong>${totStops} min</strong></span>
         <span class="live-chip ${openRncs > 0 ? "warn" : ""}">RNCs Abertas: <strong>${openRncs}</strong></span>
       `;
+    }
+
+    // Quick 1-tap machine pills inside global bar
+    const pillsWrap = $("liveQuickMachinePills");
+    if (pillsWrap) {
+      pillsWrap.innerHTML =
+        `<button type="button" class="mach-pill ${selectedMachineId === "ALL" ? "active" : ""}" data-quick-mach="ALL">Todas (${liveData.machines.length})</button>` +
+        liveData.machines
+          .map((x) => {
+            const isSetup = x.workflowStage === "AGUARDANDO_SETUP" || (!x.op && !x.peca && !x.molde);
+            const hasScrap = !isSetup && (x.refugo || 0) > 0;
+            const cls = `${selectedMachineId === x.id ? "active" : ""} ${isSetup ? "is-setup" : hasScrap ? "has-scrap" : ""}`;
+            const label = isSetup ? `${x.id} • Livre` : `${x.id} • ${x.peca || (x.molde ? "#" + x.molde : "OP " + (x.op || "-"))}`;
+            return `<button type="button" class="mach-pill ${cls}" data-quick-mach="${escapeHtml(x.id)}"><span class="mp-dot"></span>${escapeHtml(label)}</button>`;
+          })
+          .join("");
+
+      pillsWrap.querySelectorAll("[data-quick-mach]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectGlobalMachine(btn.dataset.quickMach, false);
+        });
+      });
+    }
+  }
+
+  function renderDashboardMachines() {
+    const grid = $("dashLiveMachinesGrid");
+    if (!grid) return;
+    grid.innerHTML = liveData.machines
+      .map((m) => {
+        const isSetup = m.workflowStage === "AGUARDANDO_SETUP" || (!m.op && !m.peca && !m.molde);
+        const isSel = selectedMachineId === m.id;
+        const pct = m.meta > 0 ? Math.min(100, Math.round(((m.prod || 0) / m.meta) * 100)) : 0;
+        return `
+          <div class="dash-mach-card ${isSel ? "selected" : ""} ${isSetup ? "is-setup" : ""}" data-dash-mach="${escapeHtml(m.id)}">
+            <div class="dash-mach-top">
+              <span class="dash-mach-id">${escapeHtml(m.id)}</span>
+              <span class="dash-mach-status">${isSetup ? "Livre / Setup" : m.molde ? "Molde #" + escapeHtml(m.molde) : escapeHtml(m.status || "Ativa")}</span>
+            </div>
+            <div class="dash-mach-title">${isSetup ? "Aguardando nova OP" : `Peça ${escapeHtml(m.peca || "-")} • OP ${escapeHtml(m.op || "-")}`}</div>
+            <div class="dash-mach-sub">${isSetup ? escapeHtml(m.shortName) : `Prod: ${(m.prod || 0).toLocaleString("pt-BR")}/${(m.meta || 0).toLocaleString("pt-BR")} (${pct}%) • Refugo: ${m.refugo || 0}`}</div>
+          </div>
+        `;
+      })
+      .join("");
+
+    grid.querySelectorAll("[data-dash-mach]").forEach((card) => {
+      card.addEventListener("click", () => {
+        selectGlobalMachine(card.dataset.dashMach, false);
+      });
+    });
+  }
+
+  const TOOL_BAR_ACTIONS = {
+    oee: { label: "↺ Atualizar OEE da Máquina" },
+    ishikawa: { label: "⚡ Iniciar Ishikawa desta Máquina/OP" },
+    pareto: { label: "⚡ Puxar Paradas desta Máquina" },
+    action: { label: "⚡ Carregar OP nos 5 Porquês" },
+    cep: { label: "↺ Atualizar CEP da Peça/Máquina" },
+    fmea: { label: "⚡ Preencher Etapa com esta Máquina" },
+    calc: { label: "↺ Recalcular com dados da OP" },
+    gut: { label: "⚡ Puxar Alerta desta Máquina" }
+  };
+
+  function injectToolMachineBars() {
+    Object.keys(TOOL_BAR_ACTIONS).forEach((toolKey) => {
+      const viewEl = $(`view-${toolKey}`);
+      if (!viewEl || viewEl.querySelector(".tool-machine-bar")) return;
+      const header = viewEl.querySelector(".view-header");
+      const bar = document.createElement("div");
+      bar.className = "tool-machine-bar";
+      bar.dataset.toolKey = toolKey;
+      bar.innerHTML = `
+        <div class="tool-machine-bar-left">
+          <select class="tool-machine-picker" aria-label="Escolher máquina nesta ferramenta"></select>
+          <span class="tool-machine-meta" data-tool-meta="${toolKey}">Selecione uma máquina para atuar com os dados ao vivo.</span>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-tool-apply="${toolKey}">${TOOL_BAR_ACTIONS[toolKey].label}</button>
+      `;
+      if (header && header.nextSibling) viewEl.insertBefore(bar, header.nextSibling);
+      else viewEl.prepend(bar);
+
+      bar.querySelector(".tool-machine-picker").addEventListener("change", (e) => {
+        selectGlobalMachine(e.target.value || "ALL", false);
+      });
+      bar.querySelector("[data-tool-apply]").addEventListener("click", () => {
+        applyMachineContextToTool(toolKey);
+      });
+    });
+  }
+
+  function renderToolMachineBars() {
+    const m = getSelectedMachine();
+    let metaHtml = "";
+    if (m) {
+      const isSetup = m.workflowStage === "AGUARDANDO_SETUP" || (!m.op && !m.peca && !m.molde);
+      const stopsMin = (m.paradasTurno || []).reduce((s, p) => s + (Number(p.minutos) || 0), 0);
+      metaHtml = isSetup
+        ? `<strong>${escapeHtml(m.id)}</strong> • Livre / Aguardando Setup (sem OP ativa)`
+        : `<strong>${escapeHtml(m.id)}</strong> • OP <strong>${escapeHtml(m.op || "-")}</strong> • Peça <strong>${escapeHtml(m.peca || "-")}</strong>${m.molde ? ` • Molde <strong>#${escapeHtml(m.molde)}</strong>` : ""} • Prod: <strong>${(m.prod || 0).toLocaleString("pt-BR")}</strong> • Refugo: <strong>${m.refugo || 0}</strong> • Paradas: <strong>${stopsMin}m</strong>`;
+    } else {
+      const activeCount = liveData.machines.filter((x) => x.workflowStage !== "AGUARDANDO_SETUP" && (x.op || x.peca || x.molde)).length;
+      metaHtml = `<strong>Todas as Máquinas</strong> (${activeCount}/${liveData.machines.length} em produção) — escolha uma máquina específica ao lado para atuar nela.`;
+    }
+    document.querySelectorAll("[data-tool-meta]").forEach((el) => {
+      el.innerHTML = metaHtml;
+    });
+    document.querySelectorAll(".tool-machine-picker").forEach((s) => {
+      s.value = selectedMachineId;
+    });
+  }
+
+  function applyMachineContextToTool(toolKey) {
+    const m = getSelectedMachine();
+    if (!m && ["ishikawa", "action", "fmea", "gut"].includes(toolKey)) {
+      showToast("Escolha uma máquina específica (M01–M11) no seletor ao lado primeiro!");
+      return;
+    }
+    if (toolKey === "oee" || toolKey === "cep" || toolKey === "calc") {
+      applySelectedMachineToTools(false);
+      return;
+    }
+    if (toolKey === "pareto") {
+      loadLiveStopsPareto();
+      return;
+    }
+    if (toolKey === "ishikawa") {
+      const stopsMin = (m.paradasTurno || []).reduce((s, p) => s + (Number(p.minutos) || 0), 0);
+      store.ishikawaCurrent = structuredClone(ISHIKAWA_TEMPLATES.vazio);
+      store.ishikawaCurrent.effect = `${m.id} • Peça ${m.peca || "-"} (OP ${m.op || "-"}${m.molde ? " • Molde #" + m.molde : ""}) — Análise de Desvio/Refugo`;
+      store.ishikawaCurrent.causes.maquina.push({ text: `${m.id} (${m.shortName}) • Status: ${m.status || "Ativa"}`, priority: true });
+      if (m.molde) store.ishikawaCurrent.causes.metodo.push({ text: `Molde #${m.molde}${m.moldCiclo ? " (Ciclo " + m.moldCiclo + "s / " + (m.moldCavidades || 1) + " cav.)" : ""}`, priority: true });
+      if (m.mp) store.ishikawaCurrent.causes.material.push({ text: `MP: ${m.mp}${m.pesoG ? " (" + m.pesoG + "g)" : ""}`, priority: false });
+      if (m.refugo > 0) store.ishikawaCurrent.causes.medicao.push({ text: `Refugo acumulado na OP: ${m.refugo} peças`, priority: true });
+      if (stopsMin > 0) store.ishikawaCurrent.causes.metodo.push({ text: `Paradas acumuladas no turno: ${stopsMin} min`, priority: false });
+      saveStore();
+      renderIshikawa();
+      showToast(`Ishikawa iniciado com os dados atuais da ${m.id} (OP ${m.op || "-"})!`);
+      return;
+    }
+    if (toolKey === "action") {
+      const stopsMin = (m.paradasTurno || []).reduce((s, p) => s + (Number(p.minutos) || 0), 0);
+      store.fiveWhys = {
+        problem: `${m.id} • Peça ${m.peca || "-"} • OP ${m.op || "-"}${m.molde ? " • Molde #" + m.molde : ""} (Refugo: ${m.refugo || 0} pçs | Paradas: ${stopsMin} min)`,
+        whys: ["", "", "", "", ""],
+        rootCause: ""
+      };
+      $("wWhere").value = `${m.id} — ${m.shortName}${m.op ? " (OP " + m.op + ")" : ""}`;
+      saveStore();
+      render5WhysAnd5W2H();
+      showToast(`Contexto ao vivo da ${m.id} carregado nos 5 Porquês e 5W2H!`);
+      return;
+    }
+    if (toolKey === "fmea") {
+      $("fmeaStep").value = `Injeção ${m.id} • Peça ${m.peca || "-"} (OP ${m.op || "-"}${m.molde ? " • Molde #" + m.molde : ""})`;
+      if (m.mp) $("fmeaCause").value = `Variação de processo / MP ${m.mp}`;
+      $("fmeaMode").focus();
+      showToast(`Dados atuais da ${m.id} preenchidos no FMEA!`);
+      return;
+    }
+    if (toolKey === "gut") {
+      const stopsMin = (m.paradasTurno || []).reduce((s, p) => s + (Number(p.minutos) || 0), 0);
+      const motivo =
+        m.refugo > 0
+          ? `Refugo de ${m.refugo} pçs na ${m.id} (Peça ${m.peca || "-"} • OP ${m.op || "-"}${m.molde ? " • Molde #" + m.molde : ""})`
+          : stopsMin > 0
+          ? `Paradas de ${stopsMin} min na ${m.id} (Peça ${m.peca || "-"} • OP ${m.op || "-"})`
+          : `Acompanhamento de processo na ${m.id} (Peça ${m.peca || "-"} • OP ${m.op || "-"})`;
+      $("gutProblem").value = motivo;
+      $("gutProblem").focus();
+      showToast(`Alerta da ${m.id} pronto para priorizar na Matriz GUT!`);
     }
   }
 
@@ -4082,16 +4601,21 @@ a {
     const shiftMin = Number(liveData.shiftMinutes) || 600;
 
     if (m) {
+      const isSetup = m.workflowStage === "AGUARDANDO_SETUP" || (!m.op && !m.peca && !m.molde);
       const savedP = store.machineParams?.[m.id] || {};
+      const effCycle = Number(m.moldCiclo) || savedP.cycle || 32;
+      const effCav = Number(m.moldCavidades) || savedP.cavities || 2;
       $("oeeMachine").value = `${m.id} — ${m.shortName}`;
-      $("oeePart").value = `Peça ${m.peca || "-"} • OP ${m.op || "-"}`;
+      $("oeePart").value = isSetup
+        ? "Livre / Aguardando nova OP (Setup)"
+        : `Peça ${m.peca || "-"} • OP ${m.op || "-"}${m.molde ? " • Molde #" + m.molde : ""}`;
       $("oeeShift").value = `Turno (${shiftMin} min)`;
       $("oeePlannedMin").value = shiftMin;
       $("oeeScheduledStop").value = 30;
-      $("oeeIdealCycle").value = savedP.cycle || 32;
-      $("oeeCavities").value = savedP.cavities || 2;
-      $("oeeTotalProduced").value = m.prod || 0;
-      $("oeeScrap").value = m.refugo || 0;
+      $("oeeIdealCycle").value = effCycle;
+      $("oeeCavities").value = effCav;
+      $("oeeTotalProduced").value = isSetup ? 0 : m.prod || 0;
+      $("oeeScrap").value = isSetup ? 0 : m.refugo || 0;
 
       oeeStops = (m.paradasTurno || []).map((p, i) => ({
         id: p.id || `st-${i}`,
@@ -4102,27 +4626,37 @@ a {
       syncOeeStopsToInputs();
 
       // Quick Calcs synced to this machine (all editable!)
-      $("calcPpmTotal").value = Math.max(1, m.prod || 0);
-      $("calcPpmBad").value = m.refugo || 0;
-      $("calcOpCycle").value = savedP.cycle || 32;
-      $("calcOpCav").value = savedP.cavities || 2;
+      $("calcPpmTotal").value = Math.max(1, isSetup ? 0 : m.prod || 0);
+      $("calcPpmBad").value = isSetup ? 0 : m.refugo || 0;
+      $("calcOpCycle").value = effCycle;
+      $("calcOpCav").value = effCav;
       $("calcOpQty").value = Math.max(1, m.meta || m.prod || 1000);
       if (m.pesoG > 0) {
         $("calcMpPartG").value = m.pesoG;
-        $("cepMeasureName").value = `Peso Peça ${m.peca} — ${m.id} (g)`;
+        $("cepMeasureName").value = `Peso Peça ${m.peca}${m.molde ? " (Molde #" + m.molde + ")" : ""} — ${m.id} • OP ${m.op || "-"} (g)`;
         const tol = Math.max(1, Number((m.pesoG * 0.02).toFixed(1)));
         $("cepLsl").value = (m.pesoG - tol).toFixed(1);
         $("cepUsl").value = (m.pesoG + tol).toFixed(1);
         const offsets = [0.1, -0.2, 0.3, 0, -0.4, 0.5, 0.2, -0.1, 0.4, 0.1, -0.3, 0.2];
         $("cepValuesInput").value = offsets.map((o) => (m.pesoG + o).toFixed(1)).join(", ");
+      } else if (!isSetup && m.peca) {
+        $("cepMeasureName").value = `Medida Peça ${m.peca}${m.molde ? " (Molde #" + m.molde + ")" : ""} — ${m.id} • OP ${m.op || "-"}`;
       }
-      $("calcMpCav").value = savedP.cavities || 2;
+      $("calcMpCav").value = effCav;
       $("calcMpQty").value = Math.max(1, m.meta || m.prod || 1000);
       $("calcNqaLot").value = Math.max(2, m.meta || m.prod || 500);
 
-      // Context pre-fill in 5W2H & FMEA
-      $("wWhere").value = `${m.id} — ${m.shortName}`;
-      $("fmeaStep").value = `Injeção ${m.id} (Peça ${m.peca})`;
+      // Context pre-fill in 5W2H, FMEA & GUT
+      $("wWhere").value = `${m.id} — ${m.shortName}${m.op ? " (OP " + m.op + ")" : ""}`;
+      $("fmeaStep").value = isSetup
+        ? `Setup ${m.id} (${m.shortName})`
+        : `Injeção ${m.id} — Peça ${m.peca || "-"} (OP ${m.op || "-"}${m.molde ? " • Molde #" + m.molde : ""})`;
+      const gutInp = $("gutProblem");
+      if (gutInp) {
+        gutInp.placeholder = isSetup
+          ? `Ex: Pendência de setup na ${m.id}...`
+          : `Ex: Desvio na ${m.id} — Peça ${m.peca || "-"} (OP ${m.op || "-"})...`;
+      }
     } else {
       // Aggregate across all 11 machines
       const totProd = liveData.machines.reduce((s, x) => s + (x.prod || 0), 0);
@@ -4403,17 +4937,46 @@ a {
       $("backToPortalLink").classList.add("hidden");
     }
 
+    injectToolMachineBars();
     bindEvents();
     populateLiveSelectors();
     renderLivePortalBar();
+    renderToolMachineBars();
+    renderDashboardMachines();
 
     if (window.__PLASMOTO_LIVE_SEED__) {
       applyIncomingPortalPayload(window.__PLASMOTO_LIVE_SEED__, true);
-    } else {
+    } else if (!loadPortalStateFromLocalStorage()) {
+      liveData.machines = enrichMachinesWithMoldCatalog(liveData.machines);
+      populateLiveSelectors();
+      renderLivePortalBar();
+      renderToolMachineBars();
+      renderDashboardMachines();
       applySelectedMachineToTools(true);
     }
 
     renderAll();
+
+    // Sincroniza automaticamente com o estado real das máquinas na Planilha Oficial (Apps Script)
+    syncPortalDataFromCloud(true);
+
+    // Atualização instantânea quando o Portal SGQ ou Gestão de Moldes alterar alguma máquina/OP em outra aba
+    window.addEventListener("storage", (e) => {
+      if (e.key === PORTAL_STATE_KEY || e.key === MOLDES_STORAGE_KEY) {
+        loadPortalStateFromLocalStorage();
+      }
+    });
+
+    // Atualiza ao voltar para a aba e a cada 30s automaticamente (ao fechar OP / iniciar nova produção)
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        loadPortalStateFromLocalStorage();
+        syncPortalDataFromCloud(true);
+      }
+    });
+    setInterval(() => {
+      if (!document.hidden) syncPortalDataFromCloud(true);
+    }, 30000);
 
     // Sincroniza análises com a nuvem (Supabase) e ativa botão manual
     const syncBtn = $("syncCloudNowBtn");
