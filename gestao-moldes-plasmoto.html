@@ -2,7 +2,12 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Gestão de Moldes &amp; Ferramentaria — Plasmoto</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -33,6 +38,48 @@
     .tab-pill:not(.active):hover { background: rgba(255,255,255,0.1); color: #ffffff; }
     .mold-slot-card { transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease; }
     .mold-slot-card:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -8px rgba(15, 23, 42, 0.16); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ===== MOBILE-FIRST UX (TROCADOR DE MOLDES) ===== */
+    .mobile-bottom-nav {
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+    }
+    .mob-nav-btn { transition: all 0.15s ease; }
+    .mob-nav-btn.active { color: #2563eb; }
+    .mob-nav-btn.active .mob-nav-pill { background: rgba(37, 99, 235, 0.12); color: #2563eb; }
+    .mov-type-chip { transition: all 0.15s ease; }
+    .mov-type-chip.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+      box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.45);
+    }
+    .mov-type-chip.active.chip-mount {
+      background: #059669;
+      border-color: #059669;
+      color: #ffffff;
+      box-shadow: 0 6px 16px -6px rgba(5, 150, 105, 0.55);
+    }
+    .mov-type-chip.active.chip-unmount {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.55);
+    }
+    .mach-pick-btn { transition: all 0.14s ease; }
+    .mach-pick-btn.selected {
+      background: #059669 !important;
+      color: #ffffff !important;
+      border-color: #047857 !important;
+      box-shadow: 0 6px 14px -6px rgba(5, 150, 105, 0.65);
+    }
+    .mach-pick-btn.selected .mach-sub { color: #d1fae5 !important; }
+    .mobile-charts-collapsed { display: none !important; }
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+      .touch-target { min-height: 44px; }
+    }
 
     @media print {
       body * { visibility: hidden !important; }
@@ -88,6 +135,15 @@
     html.dark-theme .bg-emerald-50, html.dark-theme .bg-emerald-50\/70 { background-color: rgba(6, 78, 59, 0.28) !important; border-color: rgba(16, 185, 129, 0.4) !important; }
     html.dark-theme .bg-amber-50 { background-color: rgba(120, 53, 15, 0.28) !important; border-color: rgba(245, 158, 11, 0.4) !important; }
     html.dark-theme .bg-rose-50 { background-color: rgba(159, 18, 57, 0.24) !important; border-color: rgba(244, 63, 94, 0.4) !important; }
+    html.dark-theme .mobile-bottom-nav { background-color: rgba(15, 23, 42, 0.96) !important; border-color: #1e293b !important; }
+    html.dark-theme .mob-nav-btn { color: #94a3b8; }
+    html.dark-theme .mob-nav-btn.active { color: #60a5fa; }
+    html.dark-theme .mob-nav-btn.active .mob-nav-pill { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+    html.dark-theme .mov-type-chip:not(.active) { background-color: #0d1627 !important; border-color: #334155 !important; color: #e2e8f0 !important; }
+    html.dark-theme .mach-pick-btn:not(.selected) { background-color: #0d1627 !important; border-color: #334155 !important; color: #f1f5f9 !important; }
+    html.dark-theme .bg-emerald-50\/80 { background-color: rgba(6, 78, 59, 0.32) !important; border-color: rgba(16, 185, 129, 0.45) !important; }
+    html.dark-theme .text-emerald-900, html.dark-theme .text-emerald-800 { color: #6ee7b7 !important; }
+    html.dark-theme .text-amber-900, html.dark-theme .text-amber-800 { color: #fcd34d !important; }
     html.dark-theme #printArea { background-color: #ffffff !important; color: #0f172a !important; }
     html.dark-theme #printArea * { color: #0f172a !important; }
     html.dark-theme #printArea .bg-white { background-color: #ffffff !important; }
@@ -145,9 +201,9 @@
         </div>
       </div>
 
-      <!-- NAVIGATION TABS -->
-      <nav class="mt-3 flex items-center justify-between gap-2 flex-wrap" aria-label="Navegação Ferramentaria">
-        <div class="inline-flex bg-slate-900/75 p-1 rounded-2xl border border-slate-700/70 gap-1 w-full sm:w-auto overflow-x-auto">
+      <!-- NAVIGATION TABS (Desktop / Tablet) -->
+      <nav class="mt-2.5 hidden md:flex items-center justify-between gap-2 flex-wrap" aria-label="Navegação Ferramentaria">
+        <div class="inline-flex bg-slate-900/75 p-1 rounded-2xl border border-slate-700/70 gap-1 w-full sm:w-auto overflow-x-auto no-scrollbar">
           <button type="button" data-tab="catalogo" class="tab-pill active flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap">
             <i data-lucide="table-2" class="w-4 h-4"></i>
             <span>Catálogo</span>
@@ -175,11 +231,19 @@
           <span id="syncPortalHint">Base sincronizada com o Portal Qualidade Plasmoto neste navegador</span>
         </div>
       </nav>
+
+      <!-- MOBILE QUICK ACTION BAR -->
+      <div class="mt-2.5 flex md:hidden items-center justify-between gap-2">
+        <button id="btnMobileQuickMount" type="button" class="touch-target flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black shadow-sm transition cursor-pointer">
+          <i data-lucide="cpu" class="w-4 h-4"></i>
+          <span>Montar / Desmontar Molde</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- MAIN CONTENT -->
-  <main class="flex-1 w-full max-w-[1920px] mx-auto px-3 sm:px-5 py-4 space-y-5">
+  <main class="flex-1 w-full max-w-[1920px] mx-auto px-3 sm:px-5 py-3 sm:py-4 pb-24 md:pb-6 space-y-4 sm:space-y-5">
 
     <!-- 6 KPI CARDS -->
     <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
@@ -321,12 +385,16 @@
 
     <!-- ==================== ABA 1: CATÁLOGO ==================== -->
     <section id="viewCatalogo" class="space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <!-- Versão Mobile em Cards (Otimizada para Trocador de Moldes) -->
+      <div id="catalogCardsMobile" class="md:hidden space-y-2.5"></div>
+
+      <!-- Versão Desktop / Tablet em Tabela -->
+      <div class="hidden md:block bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
         <div class="overflow-x-auto max-h-[68vh] overflow-y-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider border-b border-slate-200 sticky top-0 z-10">
               <tr>
-                <th class="px-3.5 py-3 font-extrabold whitespace-nowrap">Locação</th>
+                <th class="px-3.5 py-3 font-extrabold whitespace-nowrap">Locação / Máquina Atual</th>
                 <th class="px-3 py-3 font-extrabold whitespace-nowrap">Nº Molde</th>
                 <th class="px-3 py-3 font-extrabold">Descrição da Peça</th>
                 <th class="px-3 py-3 font-extrabold whitespace-nowrap">Código</th>
@@ -466,87 +534,147 @@
     </section>
 
     <!-- ==================== ABA 4: MOVIMENTAÇÕES & TERCEIROS ==================== -->
-    <section id="viewMovimentacoes" class="hidden space-y-5">
-      <!-- Gráficos -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
-          <h2 class="text-sm font-extrabold text-slate-900">Distribuição Física por Setor / Prateleira</h2>
-          <p class="text-xs text-slate-500 mb-3">Quantidade de moldes alocados em cada corredor, chão e terceiros</p>
-          <div class="relative h-56"><canvas id="chartSectors"></canvas></div>
-        </div>
-        <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
-          <h2 class="text-sm font-extrabold text-slate-900">Distribuição por Local / Terceiro</h2>
-          <p class="text-xs text-slate-500 mb-3">Planta interna (SV) vs terceiros (CV, SF, NL, SUL, etc.)</p>
-          <div class="relative h-56"><canvas id="chartLocais"></canvas></div>
-        </div>
-      </div>
-
-      <!-- Movimentar Molde + Log -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm space-y-4 self-start">
+    <section id="viewMovimentacoes" class="hidden flex flex-col gap-4 sm:gap-5">
+      <!-- Movimentar Molde + Log (PRIMEIRO no celular para acesso imediato do trocador) -->
+      <div class="order-1 lg:order-2 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+        <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm space-y-4 self-start">
           <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center"><i data-lucide="arrow-left-right" class="w-4 h-4"></i></div>
-            <div>
-              <h2 class="text-sm font-extrabold text-slate-900">Registrar Movimentação / Envio Externo</h2>
-              <p class="text-xs text-slate-500">Atualiza automaticamente a locação/local do molde e salva no histórico</p>
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0"><i data-lucide="arrow-left-right" class="w-5 h-5"></i></div>
+            <div class="min-w-0">
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Registrar Movimentação / Setup</h2>
+              <p class="text-[11px] sm:text-xs text-slate-500">Vincule à máquina da OP ou atualize prateleira e terceiros em segundos</p>
             </div>
           </div>
 
           <form id="formMovMold" class="space-y-3.5">
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label for="movMoldeNum" class="block text-xs font-bold text-slate-700 mb-1">Nº do Molde *</label>
-                <input id="movMoldeNum" list="moldesListDatalist" type="text" required placeholder="Ex: 165" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-extrabold uppercase" />
+            <!-- Atalhos rápidos de Tipo de Movimento (excelente para polegar no celular) -->
+            <div>
+              <span class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Tipo de Movimento *</span>
+              <div id="movTypeChips" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                <button type="button" data-mov-type="Montagem em Máquina" class="mov-type-chip chip-mount touch-target px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-[11px] font-extrabold text-left flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="cpu" class="w-3.5 h-3.5 shrink-0"></i><span>Montar em Máquina</span>
+                </button>
+                <button type="button" data-mov-type="Desmontagem / Retorno à Prateleira" class="mov-type-chip chip-unmount touch-target px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-[11px] font-extrabold text-left flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="package-check" class="w-3.5 h-3.5 shrink-0"></i><span>Voltar p/ Prateleira</span>
+                </button>
+                <button type="button" data-mov-type="Mudança de Rack / Prateleira" class="mov-type-chip active touch-target px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-[11px] font-extrabold text-left flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="grid-3x3" class="w-3.5 h-3.5 shrink-0"></i><span>Mudar Rack</span>
+                </button>
+                <button type="button" data-mov-type="Envio para Terceiro" class="mov-type-chip touch-target px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-[11px] font-extrabold text-left flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="truck" class="w-3.5 h-3.5 shrink-0"></i><span>Envio Terceiro</span>
+                </button>
+                <button type="button" data-mov-type="Retorno de Terceiro" class="mov-type-chip touch-target px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-[11px] font-extrabold text-left flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="undo-2" class="w-3.5 h-3.5 shrink-0"></i><span>Retorno Terceiro</span>
+                </button>
+                <button type="button" data-mov-type="Retirada para Ferramentaria" class="mov-type-chip touch-target px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-[11px] font-extrabold text-left flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="wrench" class="w-3.5 h-3.5 shrink-0"></i><span>Ferramentaria</span>
+                </button>
               </div>
-              <div>
-                <label for="movTipo" class="block text-xs font-bold text-slate-700 mb-1">Tipo de Movimento *</label>
-                <select id="movTipo" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
-                  <option value="Mudança de Rack / Prateleira">Mudança de Rack / Prateleira</option>
-                  <option value="Envio para Terceiro">Envio para Terceiro (Externo)</option>
-                  <option value="Retorno de Terceiro">Retorno de Terceiro para Planta (SV)</option>
-                  <option value="Montagem em Máquina">Montagem em Máquina</option>
-                  <option value="Retirada para Ferramentaria">Retirada para Ferramentaria</option>
-                </select>
-              </div>
+              <select id="movTipo" class="mt-2 w-full px-3 py-2.5 sm:py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="Montagem em Máquina">Montagem em Máquina (Vincular à OP / Injetora)</option>
+                <option value="Desmontagem / Retorno à Prateleira">Desmontagem / Retorno à Prateleira</option>
+                <option value="Mudança de Rack / Prateleira" selected>Mudança de Rack / Prateleira</option>
+                <option value="Envio para Terceiro">Envio para Terceiro (Externo)</option>
+                <option value="Retorno de Terceiro">Retorno de Terceiro para Planta (SV)</option>
+                <option value="Retirada para Ferramentaria">Retirada para Ferramentaria</option>
+              </select>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <!-- Nº do Molde + Preview Inteligente -->
+            <div>
+              <label for="movMoldeNum" class="block text-xs font-bold text-slate-700 mb-1">Nº do Molde *</label>
+              <input id="movMoldeNum" list="moldesListDatalist" type="text" required placeholder="Digite ou selecione o Nº do molde (ex: 165)" class="touch-target w-full px-3.5 py-2.5 sm:py-2 rounded-xl border border-slate-300 text-sm sm:text-xs font-extrabold uppercase" />
+              <div id="movMoldPreview" class="hidden mt-2 p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-1"></div>
+            </div>
+
+            <!-- PAINEL CONDICIONAL: MONTAGEM EM MÁQUINA (VINCULADO À OP) -->
+            <div id="movMachinePanel" class="hidden rounded-2xl p-3.5 bg-emerald-50/80 border-2 border-emerald-300 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span class="text-xs font-black text-emerald-900 uppercase tracking-wide">Destino na Fábrica (OP → Máquina)</span>
+                </div>
+                <span id="movShelfPreservedTag" class="px-2 py-0.5 rounded-lg bg-white/90 border border-emerald-200 text-[10px] font-extrabold text-emerald-800">Prateleira preservada</span>
+              </div>
+
+              <!-- 1. Seleção pela OP Ativa nas Injetoras -->
               <div>
-                <label for="movNovaLocacao" class="block text-xs font-bold text-slate-700 mb-1">Nova Locação *</label>
-                <input id="movNovaLocacao" type="text" required placeholder="Ex: B-32, CHÃO, EXTERNO" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold uppercase" />
+                <label for="movOpSelect" class="block text-[11px] font-extrabold text-emerald-900 mb-1">1. Selecionar OP Ativa (define a máquina automaticamente)</label>
+                <select id="movOpSelect" class="touch-target w-full px-3 py-2.5 sm:py-2 rounded-xl border border-emerald-300 bg-white text-xs font-bold text-slate-900"></select>
+              </div>
+
+              <!-- 2. Nº da OP + Máquina Destino -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="movOpNum" class="block text-[11px] font-bold text-emerald-900 mb-1">Nº da OP (automático / manual)</label>
+                  <input id="movOpNum" type="text" placeholder="Ex: 45821" class="touch-target w-full px-3 py-2.5 sm:py-2 rounded-xl border border-emerald-300 bg-white text-xs font-extrabold uppercase" />
+                </div>
+                <div>
+                  <label for="movMaquina" class="block text-[11px] font-extrabold text-emerald-900 mb-1">2. Máquina de Destino *</label>
+                  <select id="movMaquina" class="touch-target w-full px-3 py-2.5 sm:py-2 rounded-xl border border-emerald-400 bg-white text-xs font-black text-slate-900">
+                    <option value="">Selecione a injetora (M01–M11)...</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Grade tátil rápida M01–M11 (ideal para o trocador no celular) -->
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">Toque rápido na Injetora:</span>
+                  <span class="text-[10px] font-semibold text-emerald-700">★ = compatível com o molde</span>
+                </div>
+                <div id="movMachineQuickGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5"></div>
+              </div>
+
+              <!-- Alertas de compatibilidade / conflito de máquina -->
+              <div id="movMachineWarning" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-900 leading-snug"></div>
+            </div>
+
+            <!-- PAINEL CONDICIONAL: DESMONTAGEM / RETORNO À PRATELEIRA -->
+            <div id="movUnmountPanel" class="hidden rounded-2xl p-3 bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-1"></div>
+
+            <!-- CAMPOS DE LOCAÇÃO / LOCAL (ocultos na Montagem para preservar a prateleira original) -->
+            <div id="movLocationFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="movNovaLocacao" class="block text-xs font-bold text-slate-700 mb-1">Nova Locação / Prateleira *</label>
+                <input id="movNovaLocacao" type="text" required placeholder="Ex: B-32, CHÃO, EXTERNO" class="touch-target w-full px-3 py-2.5 sm:py-2 rounded-xl border border-slate-300 text-xs font-bold uppercase" />
               </div>
               <div>
                 <label for="movNovoLocal" class="block text-xs font-bold text-slate-700 mb-1">Novo Local / Terceiro</label>
-                <input id="movNovoLocal" type="text" placeholder="Ex: SV, CV, SF, NL, SUL" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold uppercase" />
+                <input id="movNovoLocal" type="text" placeholder="Ex: SV, CV, SF, NL, SUL" class="touch-target w-full px-3 py-2.5 sm:py-2 rounded-xl border border-slate-300 text-xs font-bold uppercase" />
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label for="movResp" class="block text-xs font-bold text-slate-700 mb-1">Responsável *</label>
-                <input id="movResp" type="text" required placeholder="Ex: Trocador / Expedição" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+                <input id="movResp" type="text" required placeholder="Ex: Trocador / Expedição" class="touch-target w-full px-3 py-2.5 sm:py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
               </div>
               <div>
                 <label for="movObs" class="block text-xs font-bold text-slate-700 mb-1">Observação / NF</label>
-                <input id="movObs" type="text" placeholder="Ex: NF 1245 / Polimento" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                <input id="movObs" type="text" placeholder="Ex: Setup turno 1 / NF 1245" class="touch-target w-full px-3 py-2.5 sm:py-2 rounded-xl border border-slate-300 text-xs" />
               </div>
             </div>
 
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
-              Confirmar Movimentação
+            <button id="btnSubmitMov" type="submit" class="touch-target w-full py-3 sm:py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm sm:text-xs font-black shadow-md transition cursor-pointer flex items-center justify-center gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span id="btnSubmitMovLabel">Confirmar Movimentação</span>
             </button>
           </form>
         </div>
 
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
-          <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-extrabold text-slate-900">Histórico de Movimentações</h2>
-              <p class="text-xs text-slate-500">Rastreabilidade de mudanças de prateleira, envios e retornos de terceiros</p>
+              <p class="text-xs text-slate-500">Rastreabilidade de montagens em máquina (OP), prateleiras e terceiros</p>
             </div>
-            <input id="movSearchInput" type="text" placeholder="Filtrar molde, local ou responsável..." class="text-xs border border-slate-200 rounded-xl px-3 py-1.5 bg-slate-50 w-56 outline-none" />
+            <input id="movSearchInput" type="text" placeholder="Filtrar molde, máquina, OP ou responsável..." class="touch-target text-xs border border-slate-200 rounded-xl px-3 py-2 sm:py-1.5 bg-slate-50 w-full sm:w-60 outline-none" />
           </div>
-          <div class="overflow-x-auto max-h-[520px] overflow-y-auto">
+          <!-- Histórico Mobile em Cards -->
+          <div id="movCardsMobile" class="md:hidden p-3 space-y-2.5 max-h-[540px] overflow-y-auto"></div>
+          <!-- Histórico Desktop em Tabela -->
+          <div class="hidden md:block overflow-x-auto max-h-[520px] overflow-y-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider sticky top-0">
                 <tr>
@@ -559,6 +687,26 @@
               </thead>
               <tbody id="movTableBody" class="divide-y divide-slate-100"></tbody>
             </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráficos (Recolhíveis no celular e posicionados abaixo do formulário no mobile) -->
+      <div class="order-2 lg:order-1 space-y-2">
+        <button id="btnToggleMovCharts" type="button" class="md:hidden w-full flex items-center justify-between px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs font-extrabold text-slate-700 shadow-sm cursor-pointer">
+          <span class="inline-flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-600"></i>Gráficos de Distribuição (Setores e Locais)</span>
+          <span id="lblToggleMovCharts" class="text-indigo-600">Mostrar ▾</span>
+        </button>
+        <div id="movChartsGrid" class="mobile-charts-collapsed md:!grid grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm">
+            <h2 class="text-sm font-extrabold text-slate-900">Distribuição Física por Setor / Prateleira</h2>
+            <p class="text-xs text-slate-500 mb-3">Quantidade de moldes alocados em cada corredor, chão e terceiros</p>
+            <div class="relative h-56"><canvas id="chartSectors"></canvas></div>
+          </div>
+          <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm">
+            <h2 class="text-sm font-extrabold text-slate-900">Distribuição por Local / Terceiro</h2>
+            <p class="text-xs text-slate-500 mb-3">Planta interna (SV) vs terceiros (CV, SF, NL, SUL, etc.)</p>
+            <div class="relative h-56"><canvas id="chartLocais"></canvas></div>
           </div>
         </div>
       </div>
@@ -584,9 +732,34 @@
   </div>
 
   <!-- TOAST -->
-  <div id="toastContainer" class="fixed bottom-3 left-3 right-3 sm:left-auto sm:bottom-4 sm:right-4 z-50 space-y-2 sm:max-w-sm sm:w-full pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-4 left-3 right-3 sm:left-auto sm:right-4 z-50 space-y-2 sm:max-w-sm sm:w-full pointer-events-none"></div>
 
-  <footer class="mt-auto border-t border-slate-200 bg-white/80 py-3 px-4 text-center text-[11px] text-slate-500 no-print">
+  <!-- MOBILE BOTTOM NAVIGATION BAR (Otimizada para uso com 1 mão no celular) -->
+  <nav class="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.2)] no-print" aria-label="Navegação Mobile">
+    <div class="grid grid-cols-4 gap-1 px-2 pt-1.5">
+      <button type="button" data-tab="catalogo" class="mob-nav-btn active flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 cursor-pointer relative">
+        <span class="mob-nav-pill px-3 py-1 rounded-full flex items-center justify-center"><i data-lucide="table-2" class="w-4 h-4"></i></span>
+        <span class="text-[10px] font-extrabold mt-0.5">Catálogo</span>
+        <span id="badgeMobCatalogo" class="absolute top-0.5 right-2 px-1.5 rounded-full text-[9px] font-black bg-blue-600 text-white">0</span>
+      </button>
+      <button type="button" data-tab="mapa" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 cursor-pointer relative">
+        <span class="mob-nav-pill px-3 py-1 rounded-full flex items-center justify-center"><i data-lucide="map" class="w-4 h-4"></i></span>
+        <span class="text-[10px] font-extrabold mt-0.5">Mapa</span>
+      </button>
+      <button type="button" data-tab="manutencao" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 cursor-pointer relative">
+        <span class="mob-nav-pill px-3 py-1 rounded-full flex items-center justify-center"><i data-lucide="wrench" class="w-4 h-4"></i></span>
+        <span class="text-[10px] font-extrabold mt-0.5">OS</span>
+        <span id="badgeMobOs" class="absolute top-0.5 right-3 px-1.5 rounded-full text-[9px] font-black bg-rose-500 text-white">0</span>
+      </button>
+      <button type="button" data-tab="movimentacoes" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 cursor-pointer relative">
+        <span class="mob-nav-pill px-3 py-1 rounded-full flex items-center justify-center"><i data-lucide="arrow-left-right" class="w-4 h-4"></i></span>
+        <span class="text-[10px] font-extrabold mt-0.5">Movimentar</span>
+        <span id="badgeMobMov" class="absolute top-0.5 right-2 px-1.5 rounded-full text-[9px] font-black bg-amber-500 text-slate-950">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <footer class="mt-auto border-t border-slate-200 bg-white/80 py-3 px-4 mb-16 md:mb-0 text-center text-[11px] text-slate-500 no-print">
     Plasmoto Indústria e Comércio • Sistema Dedicado de Gestão de Moldes &amp; Ferramentaria • Sincronizado com Portal Qualidade SGQ 2.0
   </footer>
 
@@ -729,6 +902,10 @@
                 prodHora: Number(r.prodHora) || calcProdH(r.cavidades, r.ciclo),
                 pcaCxa: Number(r.pcaCxa) || 0,
                 obs: String(r.obs || '').trim(),
+                mountedMachine: String(r.mountedMachine || '').trim().toUpperCase(),
+                mountedOp: String(r.mountedOp || '').trim().toUpperCase(),
+                mountedAt: String(r.mountedAt || ''),
+                mountedBy: String(r.mountedBy || ''),
                 updatedAt: r.updatedAt || ''
               }));
             }
@@ -748,6 +925,10 @@
             prodHora: Number(r.prodHora) || calcProdH(r.cavidades, r.ciclo),
             pcaCxa: Number(r.pcaCxa) || 0,
             obs: '',
+            mountedMachine: '',
+            mountedOp: '',
+            mountedAt: '',
+            mountedBy: '',
             updatedAt: ''
           }));
         }
@@ -858,6 +1039,42 @@
         try { localStorage.setItem(MOLDES_STORAGE_KEY, JSON.stringify(app.moldes)); } catch (e) {}
         refreshDatalists();
       }
+      function persistPortalMachines() {
+        try {
+          const raw = localStorage.getItem(PORTAL_STATE_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          parsed.machines = app.machines;
+          localStorage.setItem(PORTAL_STATE_KEY, JSON.stringify(parsed));
+        } catch (e) {}
+      }
+      function syncMachineStateCloud(m) {
+        if (!m || !m.id) return;
+        sendMoldesCloud({
+          action: 'syncEstadoMaquina',
+          id: m.id,
+          op: m.op || '',
+          peca: m.peca || '',
+          descricao: m.descricao || '',
+          meta: Number(m.meta || 0),
+          prod: Number(m.prod || 0),
+          refugo: Number(m.refugo || 0),
+          mp: m.mp || '',
+          pesoG: Number(m.pesoG || 0),
+          beneficiamento: m.beneficiamento || 'Produto Final',
+          status: m.status || 'Conforme',
+          workflowStage: m.workflowStage || 'LIBERADA',
+          bloqueadaSgq: Boolean(m.bloqueadaSgq),
+          motivoBloqueio: m.motivoBloqueio || '',
+          lastOperator: m.lastOperator || '',
+          moinho: m.moinho || '',
+          paradasTurno: Array.isArray(m.paradasTurno) ? m.paradasTurno : [],
+          opHistory: Array.isArray(m.opHistory) ? m.opHistory.slice(0, 50) : [],
+          popVideoChoice: m.popVideoChoice || '',
+          popDisplayMode: m.popDisplayMode || '',
+          molde: m.molde || '',
+          prodEstimadaDia: Number(m.prodEstimadaDia || 0)
+        });
+      }
       function saveOs() {
         try { localStorage.setItem(OS_STORAGE_KEY, JSON.stringify(app.osList)); } catch (e) {}
         sendMoldesCloud({ action: 'syncMoldesOs', osList: app.osList.slice(0, 200) });
@@ -884,15 +1101,35 @@
       }
 
       // ===== STATUS HELPERS =====
+      function normMoldNum(v) { return String(v || '').trim().replace(/^0+/, '').toUpperCase(); }
       function getLiveMachines(rec) {
-        const rm = String(rec.molde || '').trim().replace(/^0+/, '');
+        const rm = normMoldNum(rec.molde);
         const rcParts = String(rec.codigo || '').trim().toUpperCase().split(/[\/,]/).map(s => s.trim()).filter(Boolean);
-        return app.machines.filter(m => {
-          if (!m || m.workflowStage === 'AGUARDANDO_SETUP') return false;
-          const mm = String(m.molde || '').trim().replace(/^0+/, '');
+        const explicitId = String(rec.mountedMachine || '').trim().toUpperCase();
+        const result = [];
+        const seen = new Set();
+        app.machines.forEach(m => {
+          if (!m) return;
+          const mm = normMoldNum(m.molde);
           const mp = String(m.peca || '').trim().toUpperCase();
-          return (rm && mm && rm === mm) || (mp && rcParts.includes(mp));
+          const isExplicit = explicitId && m.id === explicitId;
+          const isLivePortal = m.workflowStage !== 'AGUARDANDO_SETUP' && ((rm && mm && rm === mm) || (mp && rcParts.includes(mp)));
+          if (isExplicit || isLivePortal) {
+            if (!seen.has(m.id)) {
+              seen.add(m.id);
+              result.push(m);
+            }
+          }
         });
+        if (explicitId && !seen.has(explicitId)) {
+          result.push({ id: explicitId, op: rec.mountedOp || '', molde: rec.molde, peca: rec.codigo || '', shortName: explicitId });
+        }
+        return result;
+      }
+      function getPrimaryMountOp(rec, liveList) {
+        const list = liveList || getLiveMachines(rec);
+        const opFromMach = list.map(m => String(m.op || '').trim()).find(Boolean);
+        return opFromMach || String(rec.mountedOp || '').trim();
       }
       function getActiveMaintOs(moldeNum) {
         const mn = String(moldeNum || '').trim().replace(/^0+/, '');
@@ -909,16 +1146,19 @@
             key: 'MAINT', label: `Manutenção (${maint[0].id})`,
             badgeCls: 'bg-rose-100 text-rose-800 border border-rose-300',
             slotCls: 'mold-slot-maint bg-rose-50/80 border-rose-400',
-            dotCls: 'bg-rose-500 animate-pulse', live: [], maint
+            dotCls: 'bg-rose-500 animate-pulse', live: [], maint, op: ''
           };
         }
         const live = getLiveMachines(rec);
         if (live.length > 0) {
+          const op = getPrimaryMountOp(rec, live);
+          const machTxt = live.map(m => m.id).join(', ');
           return {
-            key: 'RUNNING', label: `Em ${live.map(m => m.id).join(', ')}`,
+            key: 'RUNNING', label: op ? `Em ${machTxt} • OP ${op}` : `Em ${machTxt}`,
+            shortLabel: `Em ${machTxt}`,
             badgeCls: 'bg-emerald-100 text-emerald-800 border border-emerald-300',
             slotCls: 'mold-slot-running bg-emerald-50/80 border-emerald-300',
-            dotCls: 'bg-emerald-500 animate-pulse', live, maint: []
+            dotCls: 'bg-emerald-500 animate-pulse', live, maint: [], op
           };
         }
         const local = normLocal(rec.local);
@@ -927,7 +1167,7 @@
             key: 'INATIVO', label: 'Inativo',
             badgeCls: 'bg-slate-200 text-slate-600 border border-slate-300',
             slotCls: 'mold-slot-inactive bg-slate-100/80 border-slate-300 opacity-80',
-            dotCls: 'bg-slate-400', live: [], maint: []
+            dotCls: 'bg-slate-400', live: [], maint: [], op: ''
           };
         }
         if (local === 'SV' && normLoc(rec.locacao) !== 'EXTERNO') {
@@ -935,14 +1175,14 @@
             key: 'INTERNO', label: 'SV • Interno',
             badgeCls: 'bg-blue-100 text-blue-800 border border-blue-200',
             slotCls: 'bg-white border-blue-200/90',
-            dotCls: 'bg-blue-500', live: [], maint: []
+            dotCls: 'bg-blue-500', live: [], maint: [], op: ''
           };
         }
         return {
           key: 'EXTERNO', label: local ? `${local} • Externo` : 'Externo',
           badgeCls: 'bg-amber-100 text-amber-900 border border-amber-200',
           slotCls: 'mold-slot-ext bg-amber-50/60 border-amber-200/90',
-          dotCls: 'bg-amber-500', live: [], maint: []
+          dotCls: 'bg-amber-500', live: [], maint: [], op: ''
         };
       }
 
@@ -950,7 +1190,7 @@
         const q = app.search.trim().toLowerCase();
         const filtered = app.moldes.filter(r => {
           if (q) {
-            const hay = `${r.molde} ${r.codigo} ${r.descricao} ${r.locacao} ${r.local} ${r.maquina} ${r.obs || ''}`.toLowerCase();
+            const hay = `${r.molde} ${r.codigo} ${r.descricao} ${r.locacao} ${r.local} ${r.maquina} ${r.mountedMachine || ''} ${r.mountedOp || ''} ${r.obs || ''}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           if (app.filterArea !== 'all') {
@@ -1011,64 +1251,125 @@
         set('badgeTabCatalogo', String(uniq.size));
         set('badgeTabOs', String(openOs));
         set('badgeTabMov', String(app.movs.length));
+        set('badgeMobCatalogo', String(uniq.size));
+        set('badgeMobOs', String(openOs));
+        set('badgeMobMov', String(app.movs.length));
       }
 
       function renderCatalog(list) {
         const tbody = document.getElementById('catalogTableBody');
-        if (!tbody) return;
-        if (list.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="11" class="px-6 py-12 text-center text-slate-500 font-bold">Nenhum molde encontrado com os filtros atuais.</td></tr>`;
-          return;
+        const mobCont = document.getElementById('catalogCardsMobile');
+        if (tbody) {
+          if (list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="11" class="px-6 py-12 text-center text-slate-500 font-bold">Nenhum molde encontrado com os filtros atuais.</td></tr>`;
+          } else {
+            tbody.innerHTML = list.map(r => {
+              const st = getMoldStatus(r);
+              const machBadges = parseMachines(r.maquina).map(n => `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-extrabold text-slate-700">M${String(n).padStart(2,'0')}</span>`).join(' ') || '<span class="text-slate-400">—</span>';
+              const isMounted = st.key === 'RUNNING' && st.live.length > 0;
+              const locPill = isMounted
+                ? `<div class="space-y-0.5"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-black bg-emerald-600 text-white"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>${esc(st.shortLabel || st.label)}</span><span class="block text-[10px] font-bold text-slate-500">Prat.: ${esc(r.locacao || 'Sem loc.')}${st.op ? ' • OP ' + esc(st.op) : ''}</span></div>`
+                : (r.locacao
+                  ? `<span class="inline-flex px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${r.locacao === 'EXTERNO' ? 'bg-amber-100 text-amber-900' : (r.locacao === 'CHÃO' ? 'bg-purple-100 text-purple-800' : 'bg-indigo-100 text-indigo-800')}">${esc(r.locacao)}</span>`
+                  : `<span class="text-slate-400 text-[11px]">Sem loc.</span>`);
+              const quickMovBtn = isMounted
+                ? `<button type="button" data-unmount-mold="${esc(r.molde)}" class="px-2 py-1 rounded-lg bg-emerald-100 hover:bg-blue-100 text-emerald-900 hover:text-blue-900 text-[11px] font-extrabold cursor-pointer" title="Desmontar da máquina e devolver à prateleira">Retornar</button>`
+                : `<button type="button" data-mount-mold="${esc(r.molde)}" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold cursor-pointer" title="Registrar montagem em máquina (OP)">Montar</button>`;
+              return `
+                <tr data-view-mold="${esc(r.uid)}" class="hover:bg-slate-50 transition cursor-pointer ${isMounted ? 'bg-emerald-50/40' : (st.key === 'MAINT' ? 'bg-rose-50/50' : '')}">
+                  <td class="px-3.5 py-2.5 whitespace-nowrap">${locPill}</td>
+                  <td class="px-3 py-2.5 whitespace-nowrap font-black text-slate-900">#${esc(r.molde)}</td>
+                  <td class="px-3 py-2.5">
+                    <p class="font-bold text-slate-800 leading-snug max-w-md">${esc(r.descricao || '—')}</p>
+                    ${r.obs ? `<p class="text-[10px] text-amber-700 font-semibold mt-0.5 truncate max-w-md">${esc(r.obs)}</p>` : ''}
+                  </td>
+                  <td class="px-3 py-2.5 whitespace-nowrap font-extrabold text-blue-700">${esc(r.codigo || '—')}</td>
+                  <td class="px-3 py-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.badgeCls}">${esc(st.label)}</span></td>
+                  <td class="px-3 py-2.5 whitespace-nowrap"><div class="flex flex-wrap gap-1">${machBadges}</div></td>
+                  <td class="px-2.5 py-2.5 text-center font-extrabold stopwatch-display">${r.cavidades || '—'}</td>
+                  <td class="px-2.5 py-2.5 text-right font-bold stopwatch-display">${r.ciclo ? r.ciclo + 's' : '—'}</td>
+                  <td class="px-3 py-2.5 text-right font-extrabold stopwatch-display">${r.prodHora ? fmtNum(r.prodHora) : '—'}</td>
+                  <td class="px-2.5 py-2.5 text-right font-semibold text-slate-600 stopwatch-display">${r.pcaCxa ? fmtNum(r.pcaCxa) : '—'}</td>
+                  <td class="px-3.5 py-2.5 text-right whitespace-nowrap sticky right-0 bg-white/95 shadow-[-6px_0_12px_-6px_rgba(15,23,42,0.12)]">
+                    ${quickMovBtn}
+                    <button type="button" data-label-mold="${esc(r.uid)}" class="ml-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 text-[11px] font-bold cursor-pointer" title="Imprimir Etiqueta">Etiqueta</button>
+                    <button type="button" data-os-mold="${esc(r.molde)}" class="ml-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-800 text-[11px] font-bold cursor-pointer" title="Abrir OS de Manutenção">OS</button>
+                    <button type="button" data-edit-mold="${esc(r.uid)}" class="ml-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-800 text-[11px] font-bold cursor-pointer">Editar</button>
+                  </td>
+                </tr>
+              `;
+            }).join('');
+          }
         }
-        tbody.innerHTML = list.map(r => {
-          const st = getMoldStatus(r);
-          const machBadges = parseMachines(r.maquina).map(n => `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-extrabold text-slate-700">M${String(n).padStart(2,'0')}</span>`).join(' ') || '<span class="text-slate-400">—</span>';
-          const locPill = r.locacao
-            ? `<span class="inline-flex px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${r.locacao === 'EXTERNO' ? 'bg-amber-100 text-amber-900' : (r.locacao === 'CHÃO' ? 'bg-purple-100 text-purple-800' : 'bg-indigo-100 text-indigo-800')}">${esc(r.locacao)}</span>`
-            : `<span class="text-slate-400 text-[11px]">Sem loc.</span>`;
-          return `
-            <tr data-view-mold="${esc(r.uid)}" class="hover:bg-slate-50 transition cursor-pointer ${st.key === 'RUNNING' ? 'bg-emerald-50/40' : (st.key === 'MAINT' ? 'bg-rose-50/50' : '')}">
-              <td class="px-3.5 py-2.5 whitespace-nowrap">${locPill}</td>
-              <td class="px-3 py-2.5 whitespace-nowrap font-black text-slate-900">#${esc(r.molde)}</td>
-              <td class="px-3 py-2.5">
-                <p class="font-bold text-slate-800 leading-snug max-w-md">${esc(r.descricao || '—')}</p>
-                ${r.obs ? `<p class="text-[10px] text-amber-700 font-semibold mt-0.5 truncate max-w-md">${esc(r.obs)}</p>` : ''}
-              </td>
-              <td class="px-3 py-2.5 whitespace-nowrap font-extrabold text-blue-700">${esc(r.codigo || '—')}</td>
-              <td class="px-3 py-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.badgeCls}">${esc(st.label)}</span></td>
-              <td class="px-3 py-2.5 whitespace-nowrap"><div class="flex flex-wrap gap-1">${machBadges}</div></td>
-              <td class="px-2.5 py-2.5 text-center font-extrabold stopwatch-display">${r.cavidades || '—'}</td>
-              <td class="px-2.5 py-2.5 text-right font-bold stopwatch-display">${r.ciclo ? r.ciclo + 's' : '—'}</td>
-              <td class="px-3 py-2.5 text-right font-extrabold stopwatch-display">${r.prodHora ? fmtNum(r.prodHora) : '—'}</td>
-              <td class="px-2.5 py-2.5 text-right font-semibold text-slate-600 stopwatch-display">${r.pcaCxa ? fmtNum(r.pcaCxa) : '—'}</td>
-              <td class="px-3.5 py-2.5 text-right whitespace-nowrap sticky right-0 bg-white/95 shadow-[-6px_0_12px_-6px_rgba(15,23,42,0.12)]">
-                <button type="button" data-label-mold="${esc(r.uid)}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 text-[11px] font-bold cursor-pointer" title="Imprimir Etiqueta">Etiqueta</button>
-                <button type="button" data-os-mold="${esc(r.molde)}" class="ml-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-800 text-[11px] font-bold cursor-pointer" title="Abrir OS de Manutenção">OS</button>
-                <button type="button" data-edit-mold="${esc(r.uid)}" class="ml-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-800 text-[11px] font-bold cursor-pointer">Editar</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
+
+        if (mobCont) {
+          if (list.length === 0) {
+            mobCont.innerHTML = `<div class="bg-white rounded-2xl p-8 border border-slate-200 text-center text-xs font-bold text-slate-500">Nenhum molde encontrado com os filtros atuais.</div>`;
+          } else {
+            const visible = list.slice(0, app.mobileCatalogLimit || 80);
+            mobCont.innerHTML = visible.map(r => {
+              const st = getMoldStatus(r);
+              const isMounted = st.key === 'RUNNING' && st.live.length > 0;
+              const compatTxt = parseMachines(r.maquina).map(n => `M${String(n).padStart(2,'0')}`).join(', ') || '—';
+              return `
+                <div data-view-mold="${esc(r.uid)}" class="bg-white rounded-2xl p-3.5 border-2 shadow-sm space-y-2.5 cursor-pointer ${isMounted ? 'border-emerald-400 bg-emerald-50/40' : (st.key === 'MAINT' ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200/90')}">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="px-2 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-black">#${esc(r.molde)}</span>
+                      <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${r.locacao === 'EXTERNO' ? 'bg-amber-100 text-amber-900' : (r.locacao === 'CHÃO' ? 'bg-purple-100 text-purple-800' : 'bg-indigo-100 text-indigo-800')}">${esc(r.locacao || 'Sem loc.')}</span>
+                      <span class="text-xs font-extrabold text-blue-700">${esc(r.codigo || '—')}</span>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${isMounted ? 'bg-emerald-600 text-white' : st.badgeCls}">${esc(st.label)}</span>
+                  </div>
+                  <p class="text-xs font-extrabold text-slate-800 leading-snug">${esc(r.descricao || '—')}</p>
+                  ${isMounted ? `<div class="px-2.5 py-1.5 rounded-xl bg-emerald-100/80 border border-emerald-300 text-[11px] font-extrabold text-emerald-900">⚙ Retirado de <strong>${esc(r.locacao || 'Prateleira')}</strong> → Registrado em <strong>${esc(st.live.map(m => m.id).join(', '))}</strong>${st.op ? ' (OP ' + esc(st.op) + ')' : ''}</div>` : ''}
+                  <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-100">
+                    <span>Máq.: <strong class="text-slate-700">${esc(compatTxt)}</strong></span>
+                    <span>${r.cavidades ? r.cavidades + ' cav.' : '—'} • ${r.prodHora ? fmtNum(r.prodHora) + ' pç/h' : '—'}</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-1.5 pt-1">
+                    ${isMounted
+                      ? `<button type="button" data-unmount-mold="${esc(r.molde)}" class="touch-target px-2.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black cursor-pointer">Devolver Prat.</button>`
+                      : `<button type="button" data-mount-mold="${esc(r.molde)}" class="touch-target px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer">Montar Máq.</button>`}
+                    <button type="button" data-os-mold="${esc(r.molde)}" class="touch-target px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold cursor-pointer">Abrir OS</button>
+                    <button type="button" data-edit-mold="${esc(r.uid)}" class="touch-target px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer">Editar</button>
+                  </div>
+                </div>
+              `;
+            }).join('') + (list.length > visible.length ? `<button id="btnLoadMoreMobCatalog" type="button" class="touch-target w-full py-3 rounded-2xl bg-slate-900 text-white text-xs font-extrabold cursor-pointer">Mostrar mais (${list.length - visible.length} restantes)</button>` : '');
+          }
+        }
       }
 
       function renderMap(list) {
         const liveGrid = document.getElementById('liveMachinesGrid');
         if (liveGrid) {
           liveGrid.innerHTML = app.machines.map(m => {
-            const isSetup = m.workflowStage === 'AGUARDANDO_SETUP' || (!m.molde && !m.peca);
-            const matched = !isSetup ? app.moldes.find(r => {
-              const rm = String(r.molde || '').replace(/^0+/, ''), mm = String(m.molde || '').replace(/^0+/, '');
+            const explicitMatched = app.moldes.find(r => String(r.mountedMachine || '').toUpperCase() === m.id);
+            const isSetup = !explicitMatched && (m.workflowStage === 'AGUARDANDO_SETUP' || (!m.molde && !m.peca));
+            const matched = explicitMatched || (!isSetup ? app.moldes.find(r => {
+              const rm = normMoldNum(r.molde), mm = normMoldNum(m.molde);
               const rc = String(r.codigo || '').toUpperCase().split(/[\/,]/).map(s => s.trim());
               return (rm && mm && rm === mm) || (m.peca && rc.includes(String(m.peca).toUpperCase()));
-            }) : null;
+            }) : null);
+            const activeMoldeNum = (matched && matched.molde) || m.molde || '';
+            const activeOp = m.op || (matched && matched.mountedOp) || '';
+            const activePeca = m.peca || (matched && matched.codigo) || '';
             return `
-              <div ${matched ? `data-view-mold="${esc(matched.uid)}"` : ''} class="rounded-xl p-2.5 border transition ${matched ? 'cursor-pointer hover:shadow-md' : ''} ${isSetup ? 'bg-slate-50 border-slate-200' : 'bg-emerald-50/70 border-emerald-200'}">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="px-1.5 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-black">${esc(m.id)}</span>
-                  <span class="text-[10px] font-extrabold ${isSetup ? 'text-amber-700' : 'text-emerald-700'}">${isSetup ? 'Livre/Setup' : (m.molde ? 'Molde #' + esc(m.molde) : 'Ativa')}</span>
+              <div ${matched ? `data-view-mold="${esc(matched.uid)}"` : ''} class="rounded-xl p-2.5 border-2 transition flex flex-col justify-between gap-1.5 ${matched ? 'cursor-pointer hover:shadow-md' : ''} ${isSetup ? 'bg-slate-50 border-slate-200' : 'bg-emerald-50/80 border-emerald-300'}">
+                <div>
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="px-1.5 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-black">${esc(m.id)}</span>
+                    <span class="text-[10px] font-black ${isSetup ? 'text-amber-700' : 'text-emerald-700'}">${isSetup ? 'Livre/Setup' : (activeMoldeNum ? 'Molde #' + esc(activeMoldeNum) : 'Ativa')}</span>
+                  </div>
+                  <p class="mt-1.5 text-[11px] font-extrabold text-slate-900 truncate">${esc(activePeca || 'Aguardando molde')}${activeOp ? ` <span class="text-emerald-700">• OP ${esc(activeOp)}</span>` : ''}</p>
+                  <p class="text-[10px] text-slate-500 truncate">${matched ? `Saiu de: ${esc(matched.locacao || 'Sem loc.')} • ${esc(matched.descricao)}` : esc(m.shortName || '')}</p>
                 </div>
-                <p class="mt-1.5 text-[11px] font-extrabold text-slate-900 truncate">${esc(m.peca || 'Aguardando molde')}</p>
-                <p class="text-[10px] text-slate-500 truncate">${matched ? `Loc.: ${esc(matched.locacao || 'Sem loc.')} • ${esc(matched.descricao)}` : esc(m.shortName || '')}</p>
+                <div class="pt-1 border-t border-slate-200/70 flex items-center justify-end gap-1">
+                  ${activeMoldeNum
+                    ? `<button type="button" data-unmount-mold="${esc(activeMoldeNum)}" class="px-2 py-1 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-[10px] font-extrabold text-blue-700 cursor-pointer">Devolver Prat.</button>`
+                    : `<button type="button" data-mount-machine="${esc(m.id)}" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold cursor-pointer">+ Montar</button>`}
+                </div>
               </div>
             `;
           }).join('');
@@ -1130,7 +1431,7 @@
                           <span class="font-bold">${it.maquina ? 'Máq: ' + esc(it.maquina) : esc(it.local || '—')}</span>
                           <span class="font-bold">${it.prodHora ? fmtNum(it.prodHora) + '/h' : '—'}</span>
                         </div>
-                        ${ist.key === 'RUNNING' || ist.key === 'MAINT' ? `<span class="mt-1 inline-flex px-1.5 py-0.5 rounded-md ${ist.key === 'MAINT' ? 'bg-rose-600' : 'bg-emerald-600'} text-white text-[9px] font-black">${esc(ist.label)}</span>` : ''}
+                        ${ist.key === 'RUNNING' ? `<span class="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[9px] font-black">⚙ Fora da prat. → ${esc(ist.label)}</span>` : (ist.key === 'MAINT' ? `<span class="mt-1 inline-flex px-1.5 py-0.5 rounded-md bg-rose-600 text-white text-[9px] font-black">${esc(ist.label)}</span>` : '')}
                       </div>
                     `;
                   }).join('')}
@@ -1219,7 +1520,15 @@
       function renderMovsAndCharts() {
         const q = app.movSearch.trim().toLowerCase();
         const tbody = document.getElementById('movTableBody');
-        const list = app.movs.filter(m => !q || `${m.molde} ${m.tipo} ${m.de} ${m.para} ${m.responsavel} ${m.obs}`.toLowerCase().includes(q));
+        const mobCont = document.getElementById('movCardsMobile');
+        const list = app.movs.filter(m => !q || `${m.molde} ${m.tipo} ${m.de} ${m.para} ${m.maquina || ''} ${m.op || ''} ${m.responsavel} ${m.obs}`.toLowerCase().includes(q));
+        const typeBadgeCls = t => {
+          if (t === 'Montagem em Máquina') return 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+          if (String(t || '').startsWith('Desmontagem')) return 'bg-sky-100 text-sky-800 border border-sky-200';
+          if (String(t || '').includes('Terceiro')) return 'bg-amber-100 text-amber-900 border border-amber-200';
+          if (String(t || '').includes('Ferramentaria')) return 'bg-rose-100 text-rose-800 border border-rose-200';
+          return 'bg-blue-100 text-blue-800';
+        };
         if (tbody) {
           tbody.innerHTML = list.length === 0
             ? `<tr><td colspan="5" class="px-4 py-10 text-center text-slate-500 font-semibold">Nenhuma movimentação registrada ainda.</td></tr>`
@@ -1227,12 +1536,30 @@
               <tr class="hover:bg-slate-50">
                 <td class="px-3.5 py-2.5 whitespace-nowrap font-bold text-slate-600 stopwatch-display">${esc(m.dataHora)}</td>
                 <td class="px-3 py-2.5 whitespace-nowrap font-black text-slate-900">#${esc(m.molde)}</td>
-                <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-800">${esc(m.tipo)}</span></td>
-                <td class="px-3 py-2.5 font-bold text-slate-700">${esc(m.de)} → <span class="text-indigo-700">${esc(m.para)}</span></td>
+                <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${typeBadgeCls(m.tipo)}">${esc(m.tipo)}</span></td>
+                <td class="px-3 py-2.5 font-bold text-slate-700">${esc(m.de)} → <span class="${m.tipo === 'Montagem em Máquina' ? 'text-emerald-700 font-black' : 'text-indigo-700'}">${esc(m.para)}</span></td>
                 <td class="px-3 py-2.5 text-slate-600"><strong>${esc(m.responsavel)}</strong>${m.obs ? ' • ' + esc(m.obs) : ''}</td>
               </tr>
             `).join('');
         }
+        if (mobCont) {
+          mobCont.innerHTML = list.length === 0
+            ? `<div class="p-6 text-center text-xs text-slate-500 font-semibold">Nenhuma movimentação registrada ainda.</div>`
+            : list.slice(0, 60).map(m => `
+              <div class="rounded-2xl p-3 border border-slate-200 bg-slate-50/70 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-lg bg-slate-900 text-white text-[11px] font-black">#${esc(m.molde)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${typeBadgeCls(m.tipo)}">${esc(m.tipo)}</span>
+                  </div>
+                  <span class="text-[10px] font-bold text-slate-500 stopwatch-display shrink-0">${esc(m.dataHora)}</span>
+                </div>
+                <p class="text-xs font-bold text-slate-700">${esc(m.de)} → <span class="${m.tipo === 'Montagem em Máquina' ? 'text-emerald-700 font-black' : 'text-indigo-700'}">${esc(m.para)}</span></p>
+                <p class="text-[11px] text-slate-600"><strong>${esc(m.responsavel)}</strong>${m.obs ? ' • ' + esc(m.obs) : ''}</p>
+              </div>
+            `).join('');
+        }
+        refreshMovFormUI();
 
         // Charts
         if (typeof Chart === 'undefined') return;
@@ -1298,13 +1625,23 @@
         const siblings = app.moldes.filter(x => x.molde === rec.molde && x.uid !== rec.uid);
         const histOs = app.osList.filter(o => String(o.molde).trim() === String(rec.molde).trim());
 
+        const isMounted = st.key === 'RUNNING' && st.live.length > 0;
+        const mountedBanner = isMounted ? `
+          <div class="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900 space-y-1">
+            <p class="text-xs font-black flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span> Molde Montado em Máquina Agora</p>
+            ${st.live.map(m => `<p class="text-xs font-semibold"><strong>${esc(m.id)}</strong>${m.shortName ? ' — ' + esc(m.shortName) : ''}${m.op || rec.mountedOp ? ' • <strong>OP ' + esc(m.op || rec.mountedOp) + '</strong>' : ''} • Retirado da prateleira <strong>${esc(rec.locacao || 'Sem loc.')}</strong></p>`).join('')}
+            ${rec.mountedAt ? `<p class="text-[11px] text-emerald-700">Registrado em ${esc(rec.mountedAt)}${rec.mountedBy ? ' por ' + esc(rec.mountedBy) : ''}</p>` : ''}
+          </div>
+        ` : '';
+
         openModal(`Ficha Técnica — Molde #${rec.molde}`, `
           <div id="printArea" class="space-y-4">
             <div class="flex flex-wrap items-center gap-2 pb-3 border-b border-slate-200">
               <span class="px-2.5 py-1 rounded-xl bg-slate-900 text-white text-xs font-black">MOLDE #${esc(rec.molde)}</span>
               <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold ${st.badgeCls}">${esc(st.label)}</span>
-              <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-indigo-100 text-indigo-800">Locação: ${esc(rec.locacao || 'Sem locação')}</span>
+              <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-indigo-100 text-indigo-800">Prateleira: ${esc(rec.locacao || 'Sem locação')}</span>
             </div>
+            ${mountedBanner}
             <div>
               <h4 class="text-sm sm:text-base font-extrabold text-slate-900">${esc(rec.descricao)}</h4>
               <p class="text-xs font-bold text-blue-700 mt-0.5">Código da Peça: ${esc(rec.codigo || 'Não informado')}</p>
@@ -1346,6 +1683,9 @@
             ` : ''}
           </div>
         `, `
+          ${isMounted
+            ? `<button type="button" id="btnDetUnmount" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black cursor-pointer">Devolver p/ Prateleira</button>`
+            : `<button type="button" id="btnDetMount" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer">Montar em Máquina</button>`}
           <button type="button" id="btnDetLabel" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">Etiqueta</button>
           <button type="button" id="btnDetPdf" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">Salvar PDF</button>
           <button type="button" id="btnDetPrint" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer">Imprimir Ficha</button>
@@ -1353,6 +1693,11 @@
           <button type="button" id="btnDetEdit" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold cursor-pointer">Editar</button>
           <button type="button" id="btnDetClose" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">Fechar</button>
         `);
+
+        const btnDetMount = document.getElementById('btnDetMount');
+        if (btnDetMount) btnDetMount.addEventListener('click', () => { closeModal(); openMovTabForMold(rec.molde, 'Montagem em Máquina', ''); });
+        const btnDetUnmount = document.getElementById('btnDetUnmount');
+        if (btnDetUnmount) btnDetUnmount.addEventListener('click', () => { closeModal(); openMovTabForMold(rec.molde, 'Desmontagem / Retorno à Prateleira', ''); });
 
         document.getElementById('btnQuickMove').addEventListener('click', () => {
           const oldLoc = rec.locacao || 'Sem locação';
@@ -1672,6 +2017,211 @@
         if (inp) { inp.value = moldeNum; inp.dispatchEvent(new Event('input')); inp.focus(); }
       }
 
+      // ===== FLUXO INTELIGENTE DE MOVIMENTAÇÃO (OP → MÁQUINA + MOBILE) =====
+      function getMachineActiveMold(machineId) {
+        const mid = String(machineId || '').toUpperCase();
+        if (!mid) return null;
+        const explicit = app.moldes.find(r => String(r.mountedMachine || '').toUpperCase() === mid);
+        if (explicit) return explicit;
+        const m = app.machines.find(x => x.id === mid);
+        if (m && m.workflowStage !== 'AGUARDANDO_SETUP' && m.molde) {
+          return app.moldes.find(r => normMoldNum(r.molde) === normMoldNum(m.molde)) || { molde: m.molde, codigo: m.peca || '', locacao: '', descricao: '' };
+        }
+        return null;
+      }
+
+      function populateMovOpAndMachineSelects(selectedMoldRec) {
+        const opSel = document.getElementById('movOpSelect');
+        const maqSel = document.getElementById('movMaquina');
+        const grid = document.getElementById('movMachineQuickGrid');
+        if (!opSel || !maqSel || !grid) return;
+
+        const compatNums = selectedMoldRec ? parseMachines(selectedMoldRec.maquina) : [];
+        const moldCodeParts = selectedMoldRec ? String(selectedMoldRec.codigo || '').toUpperCase().split(/[\/,]/).map(s => s.trim()).filter(Boolean) : [];
+        const curMaq = maqSel.value;
+        const curOpSel = opSel.value;
+
+        // 1) Dropdown de OPs ativas nas máquinas (vinculação automática pela OP)
+        const activeOps = app.machines.filter(m => String(m.op || '').trim() !== '');
+        let opHtml = `<option value="">${activeOps.length ? 'Selecione uma OP ativa para puxar a máquina...' : 'Nenhuma OP ativa detectada (escolha a máquina abaixo)'}</option>`;
+        activeOps.forEach(m => {
+          const isPartMatch = moldCodeParts.length > 0 && moldCodeParts.includes(String(m.peca || '').toUpperCase());
+          const isCompat = compatNums.includes(Number(m.num));
+          const tag = isPartMatch ? '🎯 OP DESTA PEÇA • ' : (isCompat ? '★ Compatível • ' : '');
+          opHtml += `<option value="${esc(m.id)}">${tag}OP ${esc(m.op)} → ${esc(m.id)} (${esc(m.peca || 'S/ peça')})</option>`;
+        });
+        opSel.innerHTML = opHtml;
+        if (curOpSel && app.machines.some(m => m.id === curOpSel && m.op)) opSel.value = curOpSel;
+
+        // 2) Dropdown de Máquinas M01–M11
+        let maqHtml = '<option value="">Selecione a injetora (M01–M11)...</option>';
+        app.machines.forEach(m => {
+          const isCompat = compatNums.includes(Number(m.num));
+          const occ = getMachineActiveMold(m.id);
+          const occTxt = occ ? ` • [Com Molde #${occ.molde}]` : ' • Livre';
+          const opTxt = m.op ? ` • OP ${m.op}` : '';
+          maqHtml += `<option value="${esc(m.id)}">${isCompat ? '★ ' : ''}${esc(m.id)} — ${esc(m.shortName)}${opTxt}${occTxt}</option>`;
+        });
+        maqSel.innerHTML = maqHtml;
+        if (curMaq) maqSel.value = curMaq;
+
+        // 3) Grade tátil rápida M01–M11 para o trocador no celular
+        grid.innerHTML = app.machines.map(m => {
+          const isSel = maqSel.value === m.id;
+          const isCompat = compatNums.includes(Number(m.num));
+          const isPartMatch = moldCodeParts.length > 0 && moldCodeParts.includes(String(m.peca || '').toUpperCase());
+          const occ = getMachineActiveMold(m.id);
+          const subTxt = m.op ? `OP ${m.op}` : (occ ? `#${occ.molde}` : 'Livre');
+          return `
+            <button type="button" data-pick-machine="${esc(m.id)}" class="mach-pick-btn touch-target px-2 py-2 rounded-xl border text-left cursor-pointer ${isSel ? 'selected' : (isPartMatch ? 'bg-emerald-100 border-emerald-400 text-emerald-950' : (isCompat ? 'bg-white border-emerald-300 text-slate-900' : 'bg-white/80 border-slate-200 text-slate-700'))}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-black">${esc(m.id)}</span>
+                ${isPartMatch ? '<span class="text-[9px] font-black">🎯</span>' : (isCompat ? '<span class="text-[10px] font-black text-emerald-600">★</span>' : '')}
+              </div>
+              <span class="mach-sub block text-[10px] font-bold truncate ${occ && !isSel ? 'text-amber-700' : 'text-slate-500'}">${esc(subTxt)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function refreshMovFormUI() {
+        const tipoEl = document.getElementById('movTipo');
+        const moldeInp = document.getElementById('movMoldeNum');
+        const machPanel = document.getElementById('movMachinePanel');
+        const unmountPanel = document.getElementById('movUnmountPanel');
+        const locFields = document.getElementById('movLocationFields');
+        const locInp = document.getElementById('movNovaLocacao');
+        const localInp = document.getElementById('movNovoLocal');
+        const maqSel = document.getElementById('movMaquina');
+        const opSel = document.getElementById('movOpSelect');
+        const opNumInp = document.getElementById('movOpNum');
+        const preview = document.getElementById('movMoldPreview');
+        const warn = document.getElementById('movMachineWarning');
+        const shelfTag = document.getElementById('movShelfPreservedTag');
+        const btnSubmit = document.getElementById('btnSubmitMov');
+        const btnLbl = document.getElementById('btnSubmitMovLabel');
+        if (!tipoEl || !moldeInp) return;
+
+        const tipo = tipoEl.value;
+        const isMount = tipo === 'Montagem em Máquina';
+        const isUnmount = tipo === 'Desmontagem / Retorno à Prateleira';
+        const num = moldeInp.value.trim();
+        const rec = num ? app.moldes.find(r => normMoldNum(r.molde) === normMoldNum(num)) : null;
+
+        // Chips ativos
+        document.querySelectorAll('[data-mov-type]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.movType === tipo);
+        });
+
+        // Preview do molde
+        if (rec) {
+          const st = getMoldStatus(rec);
+          const liveTxt = st.live.length ? ` • <strong class="text-emerald-700">Atual: ${esc(st.label)}</strong>` : '';
+          preview.classList.remove('hidden');
+          preview.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="font-black text-slate-900">Molde #${esc(rec.molde)} • ${esc(rec.codigo || 'S/C')}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.badgeCls}">${esc(st.label)}</span>
+            </div>
+            <p class="font-semibold leading-snug">${esc(rec.descricao)}</p>
+            <p class="text-[11px] text-slate-600">Prateleira: <strong>${esc(rec.locacao || 'Sem loc.')}</strong> • Máq. compatíveis: <strong>${esc(rec.maquina || 'Todas')}</strong>${liveTxt}</p>
+          `;
+        } else {
+          preview.classList.add('hidden');
+        }
+
+        // Mostrar/ocultar painéis condicionais
+        machPanel.classList.toggle('hidden', !isMount);
+        unmountPanel.classList.toggle('hidden', !isUnmount);
+        locFields.classList.toggle('hidden', isMount);
+        locInp.required = !isMount;
+        maqSel.required = isMount;
+
+        if (isMount) {
+          if (shelfTag) shelfTag.textContent = rec && rec.locacao ? `Prateleira preservada: ${rec.locacao}` : 'Prateleira original preservada';
+          populateMovOpAndMachineSelects(rec);
+
+          // Auto-sugerir OP/Máquina se o usuário ainda não escolheu uma máquina e houver OP ativa exatamente para a peça deste molde
+          if (rec && !maqSel.value) {
+            const rcParts = String(rec.codigo || '').toUpperCase().split(/[\/,]/).map(s => s.trim()).filter(Boolean);
+            const matchedOpMach = app.machines.find(m => m.op && rcParts.includes(String(m.peca || '').toUpperCase()));
+            if (matchedOpMach) {
+              maqSel.value = matchedOpMach.id;
+              if (opSel) opSel.value = matchedOpMach.id;
+              if (opNumInp && !opNumInp.value) opNumInp.value = matchedOpMach.op;
+              populateMovOpAndMachineSelects(rec);
+            }
+          }
+
+          // Alertas de compatibilidade e conflito
+          const warnings = [];
+          const targetMid = maqSel.value;
+          if (targetMid) {
+            const targetMach = app.machines.find(m => m.id === targetMid);
+            if (rec) {
+              const compat = parseMachines(rec.maquina);
+              if (compat.length > 0 && targetMach && !compat.includes(Number(targetMach.num))) {
+                warnings.push(`⚠️ Compatibilidade: o Molde #${rec.molde} normalmente roda em ${compat.map(n => 'M' + String(n).padStart(2, '0')).join(', ')}. Confirme se cabe em ${targetMid}.`);
+              }
+              const curLive = getLiveMachines(rec).filter(x => x.id !== targetMid);
+              if (curLive.length > 0) {
+                warnings.push(`🔄 Transferência: o Molde #${rec.molde} está registrado em ${curLive.map(x => x.id).join(', ')} e será transferido automaticamente para ${targetMid}.`);
+              }
+            }
+            const occupant = getMachineActiveMold(targetMid);
+            if (occupant && normMoldNum(occupant.molde) !== normMoldNum(num)) {
+              warnings.push(`⚡ Troca Rápida (Setup): ${targetMid} está com o Molde #${occupant.molde}. Ao confirmar, o Molde #${occupant.molde} retornará para a prateleira (${occupant.locacao || 'SV'}) e o novo molde assumirá ${targetMid}.`);
+            }
+          }
+          if (warnings.length > 0) {
+            warn.classList.remove('hidden');
+            warn.innerHTML = warnings.join('<br>');
+          } else {
+            warn.classList.add('hidden');
+          }
+
+          if (btnSubmit) btnSubmit.className = 'touch-target w-full py-3 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm sm:text-xs font-black shadow-md transition cursor-pointer flex items-center justify-center gap-2';
+          if (btnLbl) btnLbl.textContent = targetMid ? `Confirmar Montagem em ${targetMid}${opNumInp && opNumInp.value.trim() ? ' (OP ' + opNumInp.value.trim() + ')' : ''}` : 'Confirmar Montagem em Máquina';
+        } else if (isUnmount) {
+          const live = rec ? getLiveMachines(rec) : [];
+          if (rec && !locInp.value.trim() && rec.locacao) locInp.value = rec.locacao;
+          if (!localInp.value.trim()) localInp.value = 'SV';
+          unmountPanel.innerHTML = live.length > 0
+            ? `<p class="font-extrabold">📦 Saindo de <strong>${esc(live.map(m => m.id + (m.op ? ' (OP ' + m.op + ')' : '')).join(', '))}</strong> → Retornando para <strong>${esc(locInp.value || (rec && rec.locacao) || 'Prateleira')}</strong>.</p><p class="text-[11px] text-blue-800">A máquina será liberada e todas as gestões serão atualizadas automaticamente.</p>`
+            : `<p class="font-bold">Informe o molde para liberar da máquina e devolver à prateleira de origem.</p>`;
+          if (btnSubmit) btnSubmit.className = 'touch-target w-full py-3 sm:py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm sm:text-xs font-black shadow-md transition cursor-pointer flex items-center justify-center gap-2';
+          if (btnLbl) btnLbl.textContent = 'Confirmar Retorno à Prateleira';
+        } else {
+          if (btnSubmit) btnSubmit.className = 'touch-target w-full py-3 sm:py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm sm:text-xs font-black shadow-md transition cursor-pointer flex items-center justify-center gap-2';
+          if (btnLbl) btnLbl.textContent = 'Confirmar Movimentação';
+        }
+      }
+
+      function openMovTabForMold(moldeNum, presetType, presetMachineId) {
+        app.tab = 'movimentacoes';
+        renderAll();
+        const tipoSel = document.getElementById('movTipo');
+        const moldeInp = document.getElementById('movMoldeNum');
+        const maqSel = document.getElementById('movMaquina');
+        const opSel = document.getElementById('movOpSelect');
+        const opNumInp = document.getElementById('movOpNum');
+        const locInp = document.getElementById('movNovaLocacao');
+        if (tipoSel && presetType) tipoSel.value = presetType;
+        if (moldeInp) moldeInp.value = moldeNum || '';
+        if (locInp) locInp.value = '';
+        if (opNumInp) opNumInp.value = '';
+        if (opSel) opSel.value = '';
+        if (maqSel) maqSel.value = presetMachineId || '';
+        if (presetMachineId) {
+          const pm = app.machines.find(x => x.id === presetMachineId);
+          if (pm && pm.op && opNumInp) opNumInp.value = pm.op;
+          if (pm && pm.op && opSel) opSel.value = pm.id;
+        }
+        refreshMovFormUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (moldeInp && !moldeNum) moldeInp.focus();
+      }
+
       function applyTheme(dark) {
         app.darkTheme = Boolean(dark);
         document.documentElement.classList.toggle('dark-theme', app.darkTheme);
@@ -1731,6 +2281,14 @@
 
         // Delegated clicks for Catalog & Map
         document.querySelector('main').addEventListener('click', e => {
+          const loadMore = e.target.closest('#btnLoadMoreMobCatalog');
+          if (loadMore) { app.mobileCatalogLimit = (app.mobileCatalogLimit || 80) + 120; renderAll(); return; }
+          const mntMold = e.target.closest('[data-mount-mold]');
+          if (mntMold) { e.stopPropagation(); openMovTabForMold(mntMold.dataset.mountMold, 'Montagem em Máquina', ''); return; }
+          const unmMold = e.target.closest('[data-unmount-mold]');
+          if (unmMold) { e.stopPropagation(); openMovTabForMold(unmMold.dataset.unmountMold, 'Desmontagem / Retorno à Prateleira', ''); return; }
+          const mntMach = e.target.closest('[data-mount-machine]');
+          if (mntMach) { e.stopPropagation(); openMovTabForMold('', 'Montagem em Máquina', mntMach.dataset.mountMachine); return; }
           const lbl = e.target.closest('[data-label-mold]');
           if (lbl) { openLabelModal(lbl.dataset.labelMold); return; }
           const osb = e.target.closest('[data-os-mold]');
@@ -1795,24 +2353,245 @@
         });
         document.getElementById('osFilterStatus').addEventListener('change', e => { app.osFilter = e.target.value; renderOsList(); });
 
-        // Form Movimentação
+        // Mobile quick action & charts toggle
+        const btnMobQuick = document.getElementById('btnMobileQuickMount');
+        if (btnMobQuick) btnMobQuick.addEventListener('click', () => openMovTabForMold('', 'Montagem em Máquina', ''));
+        const btnToggleCharts = document.getElementById('btnToggleMovCharts');
+        const chartsGrid = document.getElementById('movChartsGrid');
+        const lblToggleCharts = document.getElementById('lblToggleMovCharts');
+        if (btnToggleCharts && chartsGrid) {
+          btnToggleCharts.addEventListener('click', () => {
+            const collapsed = chartsGrid.classList.toggle('mobile-charts-collapsed');
+            if (lblToggleCharts) lblToggleCharts.textContent = collapsed ? 'Mostrar ▾' : 'Ocultar ▴';
+            if (!collapsed) setTimeout(() => renderMovsAndCharts(), 50);
+          });
+        }
+
+        // Interactive bindings for Movimentação (OP → Máquina + Quick Chips + Grid)
+        document.getElementById('movTypeChips').addEventListener('click', e => {
+          const chip = e.target.closest('[data-mov-type]');
+          if (!chip) return;
+          document.getElementById('movTipo').value = chip.dataset.movType;
+          refreshMovFormUI();
+        });
+        document.getElementById('movTipo').addEventListener('change', refreshMovFormUI);
+        document.getElementById('movMoldeNum').addEventListener('input', refreshMovFormUI);
+        document.getElementById('movNovaLocacao').addEventListener('input', () => {
+          if (document.getElementById('movTipo').value === 'Desmontagem / Retorno à Prateleira') refreshMovFormUI();
+        });
+        document.getElementById('movOpSelect').addEventListener('change', e => {
+          const mid = e.target.value;
+          const m = app.machines.find(x => x.id === mid);
+          if (m) {
+            document.getElementById('movMaquina').value = m.id;
+            document.getElementById('movOpNum').value = m.op || '';
+          }
+          refreshMovFormUI();
+        });
+        document.getElementById('movOpNum').addEventListener('input', e => {
+          const typedOp = e.target.value.trim().toUpperCase();
+          if (typedOp) {
+            const matchedMach = app.machines.find(m => String(m.op || '').trim().toUpperCase() === typedOp);
+            if (matchedMach) {
+              document.getElementById('movMaquina').value = matchedMach.id;
+              document.getElementById('movOpSelect').value = matchedMach.id;
+            }
+          }
+          refreshMovFormUI();
+        });
+        document.getElementById('movMaquina').addEventListener('change', e => {
+          const mid = e.target.value;
+          const m = app.machines.find(x => x.id === mid);
+          const opSel = document.getElementById('movOpSelect');
+          const opNumInp = document.getElementById('movOpNum');
+          if (m && m.op) {
+            if (opSel) opSel.value = m.id;
+            if (opNumInp && !opNumInp.value.trim()) opNumInp.value = m.op;
+          }
+          refreshMovFormUI();
+        });
+        document.getElementById('movMachineQuickGrid').addEventListener('click', e => {
+          const btn = e.target.closest('[data-pick-machine]');
+          if (!btn) return;
+          const mid = btn.dataset.pickMachine;
+          const m = app.machines.find(x => x.id === mid);
+          document.getElementById('movMaquina').value = mid;
+          if (m && m.op) {
+            document.getElementById('movOpSelect').value = mid;
+            document.getElementById('movOpNum').value = m.op;
+          } else {
+            document.getElementById('movOpSelect').value = '';
+          }
+          refreshMovFormUI();
+        });
+
+        // Form Movimentação (com vínculo OP → Máquina + sincronização entre gestões)
         document.getElementById('formMovMold').addEventListener('submit', e => {
           e.preventDefault();
-          const num = document.getElementById('movMoldeNum').value.trim();
+          const num = document.getElementById('movMoldeNum').value.trim().toUpperCase();
           const tipo = document.getElementById('movTipo').value;
           const novaLoc = normLoc(document.getElementById('movNovaLocacao').value);
           const novoLocal = normLocal(document.getElementById('movNovoLocal').value);
           const resp = document.getElementById('movResp').value.trim();
           const obs = document.getElementById('movObs').value.trim();
-          const matches = app.moldes.filter(r => String(r.molde).trim() === num);
+          const matches = app.moldes.filter(r => normMoldNum(r.molde) === normMoldNum(num));
+          const stamp = nowStamp();
+
+          if (tipo === 'Montagem em Máquina') {
+            const targetMid = document.getElementById('movMaquina').value.trim().toUpperCase();
+            if (!targetMid) {
+              toast('Selecione qual máquina (M01–M11) vai receber o molde.', 'warning');
+              return;
+            }
+            const targetMach = app.machines.find(m => m.id === targetMid);
+            const opNum = document.getElementById('movOpNum').value.trim().toUpperCase() || (targetMach && targetMach.op) || '';
+
+            // 1) Se outra peça/molde já estava montado nesta máquina, retorna automaticamente para a prateleira dele
+            const prevOcc = getMachineActiveMold(targetMid);
+            if (prevOcc && normMoldNum(prevOcc.molde) !== normMoldNum(num)) {
+              const prevMatches = app.moldes.filter(r => normMoldNum(r.molde) === normMoldNum(prevOcc.molde));
+              const prevOpTxt = (targetMach && targetMach.op) || prevOcc.mountedOp || '';
+              prevMatches.forEach(pr => {
+                pr.mountedMachine = '';
+                pr.mountedOp = '';
+                pr.updatedAt = stamp;
+              });
+              app.movs.unshift({
+                dataHora: stamp,
+                molde: prevOcc.molde,
+                tipo: 'Desmontagem / Retorno à Prateleira',
+                de: prevOpTxt ? `${targetMid} (OP ${prevOpTxt})` : targetMid,
+                para: `${prevOcc.locacao || 'Prateleira'} (${prevOcc.local || 'SV'})`,
+                maquina: targetMid,
+                op: prevOpTxt,
+                responsavel: resp,
+                obs: `Retorno automático por setup do Molde #${num}`
+              });
+            }
+
+            // 2) Se este molde já estava em outra máquina, libera a máquina anterior
+            const oldMachines = matches.length ? getLiveMachines(matches[0]).filter(m => m.id !== targetMid) : [];
+            oldMachines.forEach(om => {
+              const realOm = app.machines.find(x => x.id === om.id);
+              if (realOm && normMoldNum(realOm.molde) === normMoldNum(num)) {
+                realOm.molde = '';
+                realOm.lastUpdate = stamp;
+                syncMachineStateCloud(realOm);
+              }
+            });
+
+            // 3) Atualiza o molde preservando sua prateleira de origem (locacao)
+            const originShelf = matches.length ? (matches[0].locacao || 'Sem loc.') : 'Não cadastrado';
+            const originDesc = oldMachines.length
+              ? `${oldMachines.map(x => x.id).join(', ')} (Prat. ${originShelf})`
+              : `Prat. ${originShelf} (${matches.length ? (matches[0].local || 'SV') : '—'})`;
+            matches.forEach(r => {
+              r.mountedMachine = targetMid;
+              r.mountedOp = opNum;
+              r.mountedAt = stamp;
+              r.mountedBy = resp;
+              if (!r.local || r.local === 'INATIVO') r.local = 'SV';
+              r.updatedAt = stamp;
+            });
+
+            // 4) Atualiza o estado vivo da máquina no Portal SGQ (localStorage + Cloud)
+            if (targetMach) {
+              targetMach.molde = num;
+              if (opNum) targetMach.op = opNum;
+              if (matches.length) {
+                if (!targetMach.peca && matches[0].codigo) targetMach.peca = matches[0].codigo;
+                if (!targetMach.descricao && matches[0].descricao) targetMach.descricao = matches[0].descricao;
+              }
+              if (targetMach.workflowStage === 'AGUARDANDO_SETUP') {
+                targetMach.workflowStage = 'AGUARDANDO_REGULAGEM';
+                targetMach.status = 'Aguardando Regulador';
+              }
+              targetMach.lastUpdate = stamp;
+              persistPortalMachines();
+              syncMachineStateCloud(targetMach);
+            }
+
+            const destTxt = opNum ? `${targetMid} • OP ${opNum}` : targetMid;
+            const obsFull = [opNum ? `OP ${opNum}` : '', `Prat. origem: ${originShelf}`, obs].filter(Boolean).join(' • ');
+            app.movs.unshift({
+              dataHora: stamp, molde: num, tipo,
+              de: originDesc, para: destTxt,
+              maquina: targetMid, op: opNum,
+              responsavel: resp, obs: obsFull
+            });
+
+            saveMoldes(); saveMovs();
+            e.target.reset();
+            document.getElementById('movTipo').value = 'Montagem em Máquina';
+            renderAll();
+            toast(`Molde #${num} montado em ${destTxt}! Todas as gestões foram atualizadas.`);
+            return;
+          }
+
+          if (tipo === 'Desmontagem / Retorno à Prateleira') {
+            const liveList = matches.length ? getLiveMachines(matches[0]) : [];
+            const fromMachIds = liveList.map(m => m.id);
+            const fromOp = matches.length ? getPrimaryMountOp(matches[0], liveList) : '';
+            const fromTxt = fromMachIds.length
+              ? `${fromMachIds.join(', ')}${fromOp ? ' (OP ' + fromOp + ')' : ''}`
+              : (matches.length ? `${matches[0].locacao || 'Sem loc.'} (${matches[0].local || '—'})` : 'Não cadastrado');
+            const targetShelf = novaLoc || (matches.length && matches[0].locacao) || 'Sem loc.';
+            const targetLocal = novoLocal || 'SV';
+
+            matches.forEach(r => {
+              r.mountedMachine = '';
+              r.mountedOp = '';
+              if (novaLoc) r.locacao = novaLoc;
+              r.local = targetLocal;
+              r.updatedAt = stamp;
+            });
+
+            let changedPortalMach = false;
+            app.machines.forEach(m => {
+              if (fromMachIds.includes(m.id) || normMoldNum(m.molde) === normMoldNum(num)) {
+                m.molde = '';
+                m.lastUpdate = stamp;
+                changedPortalMach = true;
+                syncMachineStateCloud(m);
+              }
+            });
+            if (changedPortalMach) persistPortalMachines();
+
+            app.movs.unshift({
+              dataHora: stamp, molde: num, tipo,
+              de: fromTxt, para: `${targetShelf} (${targetLocal})`,
+              maquina: fromMachIds.join(', '), op: fromOp,
+              responsavel: resp, obs
+            });
+            saveMoldes(); saveMovs(); e.target.reset(); renderAll();
+            toast(`Molde #${num} devolvido para ${targetShelf}! Máquina liberada.`);
+            return;
+          }
+
+          // Outros tipos de movimentação (Mudança de Rack, Terceiros, Ferramentaria)
           const oldDesc = matches.length ? `${matches[0].locacao || 'Sem loc.'} (${matches[0].local || '—'})` : 'Não cadastrado';
+          const shouldClearMachine = tipo === 'Envio para Terceiro' || tipo === 'Retirada para Ferramentaria';
+          let freedMach = false;
           matches.forEach(r => {
+            if (shouldClearMachine && r.mountedMachine) {
+              const oldM = app.machines.find(x => x.id === r.mountedMachine);
+              if (oldM && normMoldNum(oldM.molde) === normMoldNum(num)) {
+                oldM.molde = '';
+                oldM.lastUpdate = stamp;
+                freedMach = true;
+                syncMachineStateCloud(oldM);
+              }
+              r.mountedMachine = '';
+              r.mountedOp = '';
+            }
             r.locacao = novaLoc;
             if (novoLocal) r.local = novoLocal;
-            r.updatedAt = nowStamp();
+            r.updatedAt = stamp;
           });
+          if (freedMach) persistPortalMachines();
+
           app.movs.unshift({
-            dataHora: nowStamp(), molde: num, tipo,
+            dataHora: stamp, molde: num, tipo,
             de: oldDesc, para: `${novaLoc || 'Sem loc.'}${novoLocal ? ' (' + novoLocal + ')' : ''}`,
             responsavel: resp, obs
           });
