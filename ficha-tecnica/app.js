@@ -2471,6 +2471,760 @@ function exportRunsCsv() {
   showToast('CSV do histórico de OPs exportado para Excel!', 'success');
 }
 
+// ============================================================================
+// IMPORTAÇÃO DE FICHA TÉCNICA POR VÍDEO / FOTOS DO PAINEL CLP (IA MULTIMODAL)
+// Processamento efêmero em memória — vídeo apagado imediatamente após extração
+// ============================================================================
+
+const VI_GEMINI_KEY_STORAGE = 'plasmoto_ftd_gemini_key_v1';
+
+const viState = {
+  frames: [], // { dataUrl, base64, mimeType, label }
+  ephemeralVideoFile: null,
+  ephemeralVideoUrl: null,
+  extracted: null,
+  busy: false
+};
+
+function openVideoImportModal(presetMachineId) {
+  const modal = document.getElementById('videoImportModal');
+  if (!modal) return;
+  const sel = document.getElementById('viMachineSelect');
+  if (sel) {
+    sel.innerHTML = PLASMOTO_MACHINES.map(
+      (m) => `<option value="${m.id}">${m.id} — ${escapeHtml(m.shortName)} (${escapeHtml(getProfile(m.family).controllerLabel)})</option>`
+    ).join('');
+    const targetMid = presetMachineId || currentSheet?.machineId || portalContext?.selectedMachineId || 'M01';
+    sel.value = PLASMOTO_MACHINES.some((m) => m.id === targetMid) ? targetMid : 'M01';
+  }
+
+  const pieceInp = document.getElementById('viPieceCode');
+  const nameInp = document.getElementById('viPieceName');
+  const moldInp = document.getElementById('viMoldCode');
+  if (pieceInp && !pieceInp.value.trim() && currentSheet?.pieceCode) pieceInp.value = currentSheet.pieceCode;
+  if (nameInp && !nameInp.value.trim() && currentSheet?.pieceName) nameInp.value = currentSheet.pieceName;
+  if (moldInp && !moldInp.value.trim() && currentSheet?.moldCode) moldInp.value = currentSheet.moldCode;
+
+  const savedKey = getViGeminiKey();
+  const keyInp = document.getElementById('viGeminiKeyInput');
+  if (keyInp) keyInp.value = savedKey;
+
+  onVideoImportMachineChange();
+  modal.classList.remove('hidden');
+  if (window.lucide) lucide.createIcons();
+}
+
+function closeVideoImportModal() {
+  const modal = document.getElementById('videoImportModal');
+  if (modal) modal.classList.add('hidden');
+  purgeVideoImportMemory(false);
+}
+
+function getViGeminiKey() {
+  try {
+    return (localStorage.getItem(VI_GEMINI_KEY_STORAGE) || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+function toggleViApiConfig() {
+  const box = document.getElementById('viApiConfigBox');
+  if (box) box.classList.toggle('hidden');
+}
+
+function toggleViManualBridge() {
+  const box = document.getElementById('viManualBridgeBox');
+  if (box) box.classList.toggle('hidden');
+}
+
+function saveViGeminiKey() {
+  const inp = document.getElementById('viGeminiKeyInput');
+  const val = (inp?.value || '').trim();
+  if (!val) {
+    showToast('Cole uma chave válida da Gemini API.', 'warn');
+    return;
+  }
+  try {
+    localStorage.setItem(VI_GEMINI_KEY_STORAGE, val);
+  } catch {}
+  const box = document.getElementById('viApiConfigBox');
+  if (box) box.classList.add('hidden');
+  showToast('Chave Gemini API salva apenas neste aparelho!', 'success');
+}
+
+function clearViGeminiKey() {
+  try {
+    localStorage.removeItem(VI_GEMINI_KEY_STORAGE);
+  } catch {}
+  const inp = document.getElementById('viGeminiKeyInput');
+  if (inp) inp.value = '';
+  showToast('Chave Gemini API removida deste aparelho.', 'info');
+}
+
+function onVideoImportMachineChange() {
+  const sel = document.getElementById('viMachineSelect');
+  const m = getMachine(sel?.value || 'M01');
+  const prof = getProfile(m.family);
+  const badge = document.getElementById('viControllerHint');
+  if (badge) {
+    badge.textContent = `${prof.controllerLabel} • ${m.barrelZones} zonas`;
+  }
+}
+
+function updateViMemoryBadge(text, cls) {
+  const el = document.getElementById('viMemoryBadge');
+  if (!el) return;
+  el.textContent = text;
+  el.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold ${cls || 'bg-slate-200 text-slate-700'}`;
+}
+
+function purgeVideoImportMemory(notify = false) {
+  if (viState.ephemeralVideoUrl) {
+    try {
+      URL.revokeObjectURL(viState.ephemeralVideoUrl);
+    } catch {}
+    viState.ephemeralVideoUrl = null;
+  }
+  viState.ephemeralVideoFile = null;
+  viState.frames = [];
+
+  const vInp = document.getElementById('viVideoInput');
+  const pInp = document.getElementById('viPhotosInput');
+  if (vInp) vInp.value = '';
+  if (pInp) pInp.value = '';
+
+  const wrap = document.getElementById('viFramesWrap');
+  const grid = document.getElementById('viFramesGrid');
+  if (wrap) wrap.classList.add('hidden');
+  if (grid) grid.innerHTML = '';
+
+  updateViMemoryBadge('Memória limpa (0 KB)', 'bg-emerald-100 text-emerald-800');
+  if (notify) showToast('Vídeo e quadros apagados da memória!', 'info');
+}
+
+function renderViFramesGrid() {
+  const wrap = document.getElementById('viFramesWrap');
+  const grid = document.getElementById('viFramesGrid');
+  const cnt = document.getElementById('viFramesCount');
+  if (!wrap || !grid) return;
+
+  if (!viState.frames.length) {
+    wrap.classList.add('hidden');
+    grid.innerHTML = '';
+    return;
+  }
+  wrap.classList.remove('hidden');
+  if (cnt) {
+    const vidTag = viState.ephemeralVideoFile
+      ? ` + vídeo c/ áudio (${(viState.ephemeralVideoFile.size / (1024 * 1024)).toFixed(1)} MB em memória temporária)`
+      : '';
+    cnt.textContent = `${viState.frames.length} quadro(s) pronto(s)${vidTag} — toque no ✕ para descartar quadros borrados`;
+  }
+  grid.innerHTML = viState.frames
+    .map(
+      (f, idx) => `
+      <div class="relative rounded-xl overflow-hidden border border-slate-300 bg-slate-900 aspect-video group">
+        <img src="${f.dataUrl}" alt="${escapeHtml(f.label)}" class="w-full h-full object-cover" />
+        <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-slate-950/80 text-white text-[9px] font-bold">${escapeHtml(f.label)}</span>
+        <button type="button" onclick="removeViFrame(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center cursor-pointer" title="Remover quadro">✕</button>
+      </div>
+    `
+    )
+    .join('');
+}
+
+function removeViFrame(idx) {
+  viState.frames.splice(idx, 1);
+  renderViFramesGrid();
+  if (!viState.frames.length && !viState.ephemeralVideoFile) {
+    updateViMemoryBadge('Nenhum arquivo carregado', 'bg-slate-200 text-slate-700');
+  }
+}
+
+async function handleVideoImportFile(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const prog = document.getElementById('viExtractProgress');
+  const progTxt = document.getElementById('viExtractProgressText');
+  if (prog) prog.classList.remove('hidden');
+  if (progTxt) progTxt.textContent = `Capturando quadros nítidos de "${file.name}"...`;
+
+  try {
+    purgeVideoImportMemory(false);
+    const sizeMb = file.size / (1024 * 1024);
+    const objUrl = URL.createObjectURL(file);
+    viState.ephemeralVideoUrl = objUrl;
+    // Se o vídeo for compacto (<= 14 MB), guarda referência efêmera para a IA ouvir também o áudio falado
+    if (sizeMb <= 14) {
+      viState.ephemeralVideoFile = file;
+    }
+
+    const frames = await extractKeyframesFromVideoUrl(objUrl, 12);
+    viState.frames = frames;
+
+    // Libera imediatamente o objectURL do elemento de vídeo
+    URL.revokeObjectURL(objUrl);
+    viState.ephemeralVideoUrl = null;
+
+    renderViFramesGrid();
+    updateViMemoryBadge(
+      `${frames.length} quadros em memória temporária (${sizeMb.toFixed(1)} MB) — será apagado após leitura`,
+      'bg-violet-100 text-violet-900'
+    );
+    showToast(`${frames.length} quadros extraídos do vídeo! Pronto para analisar.`, 'success');
+  } catch (err) {
+    showToast('Não foi possível ler os quadros deste vídeo no navegador. Tente MP4 ou envie fotos das telas.', 'error');
+  } finally {
+    if (prog) prog.classList.add('hidden');
+  }
+}
+
+function extractKeyframesFromVideoUrl(videoUrl, maxFrames = 12) {
+  return new Promise((resolve, reject) => {
+    const video = document.createElement('video');
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    video.src = videoUrl;
+
+    const cleanup = () => {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    };
+
+    video.onerror = () => {
+      cleanup();
+      reject(new Error('Falha ao carregar vídeo'));
+    };
+
+    video.onloadedmetadata = async () => {
+      try {
+        const dur = Number(video.duration) || 0;
+        const w = video.videoWidth || 1280;
+        const h = video.videoHeight || 720;
+        const scale = Math.min(1, 1280 / Math.max(w, h));
+        const cw = Math.max(320, Math.round(w * scale));
+        const ch = Math.max(180, Math.round(h * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext('2d');
+
+        const count = dur > 0 ? Math.min(maxFrames, Math.max(3, Math.round(dur / 1.8))) : 1;
+        const startT = dur > 1.2 ? 0.5 : 0;
+        const endT = dur > 1.2 ? Math.max(startT, dur - 0.35) : 0;
+        const step = count > 1 ? (endT - startT) / (count - 1) : 0;
+
+        const out = [];
+        for (let i = 0; i < count; i++) {
+          const t = Math.min(dur || 0, startT + step * i);
+          await new Promise((resSeek) => {
+            const onSeeked = () => {
+              video.removeEventListener('seeked', onSeeked);
+              resSeek();
+            };
+            video.addEventListener('seeked', onSeeked);
+            try {
+              video.currentTime = t;
+            } catch {
+              resSeek();
+            }
+          });
+          ctx.drawImage(video, 0, 0, cw, ch);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+          out.push({
+            dataUrl,
+            base64: dataUrl.split(',')[1],
+            mimeType: 'image/jpeg',
+            label: `${t.toFixed(1)}s`
+          });
+        }
+        cleanup();
+        resolve(out);
+      } catch (e) {
+        cleanup();
+        reject(e);
+      }
+    };
+  });
+}
+
+async function handlePhotosImportFiles(event) {
+  const files = Array.from(event.target.files || []);
+  if (!files.length) return;
+  const prog = document.getElementById('viExtractProgress');
+  const progTxt = document.getElementById('viExtractProgressText');
+  if (prog) prog.classList.remove('hidden');
+  if (progTxt) progTxt.textContent = `Otimizando ${files.length} foto(s) em memória temporária...`;
+
+  try {
+    for (let i = 0; i < files.length && viState.frames.length < 15; i++) {
+      const f = files[i];
+      const resized = await resizeImageFileToJpeg(f, 1280);
+      viState.frames.push({
+        dataUrl: resized.dataUrl,
+        base64: resized.base64,
+        mimeType: 'image/jpeg',
+        label: `Foto ${viState.frames.length + 1}`
+      });
+    }
+    renderViFramesGrid();
+    updateViMemoryBadge(
+      `${viState.frames.length} foto(s) em memória temporária — será apagado após leitura`,
+      'bg-blue-100 text-blue-900'
+    );
+    showToast(`${files.length} foto(s) carregada(s)!`, 'success');
+  } catch {
+    showToast('Erro ao carregar uma das fotos.', 'error');
+  } finally {
+    if (prog) prog.classList.add('hidden');
+  }
+}
+
+function resizeImageFileToJpeg(file, maxSide = 1280) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const cw = Math.round(img.width * scale);
+        const ch = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        canvas.getContext('2d').drawImage(img, 0, 0, cw, ch);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        resolve({ dataUrl, base64: dataUrl.split(',')[1] });
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+    reader.readAsDataURL(file);
+  });
+}
+
+function buildViExtractionPrompt() {
+  const mid = document.getElementById('viMachineSelect')?.value || 'M01';
+  const m = getMachine(mid);
+  const prof = getProfile(m.family);
+  const pieceCode = (document.getElementById('viPieceCode')?.value || '').trim().toUpperCase();
+  const pieceName = (document.getElementById('viPieceName')?.value || '').trim();
+  const moldCode = (document.getElementById('viMoldCode')?.value || '').trim().toUpperCase();
+
+  return `Você é um engenheiro especialista em injeção termoplástica e painéis CLP ${prof.controllerLabel} (Plasmoto).
+Analise cuidadosamente as imagens/vídeo (e o áudio, se houver) do painel da injetora ${m.id} (${m.model}, ${m.tonnage}T, ${m.barrelZones} zonas de cilindro, unidades: pressão=${prof.pressureUnit}, velocidade=${prof.speedUnit}, posição=${prof.positionUnit}, rotação=${prof.rpmUnit}).
+Contexto informado pelo operador: Máquina=${m.id}, Peça=${pieceCode || 'identificar no vídeo/áudio'}, Produto=${pieceName || 'identificar'}, Molde=${moldCode || 'identificar'}.
+
+REGRAS ESTRITAS:
+1. Retorne SOMENTE um objeto JSON válido (sem markdown).
+2. Preencha apenas valores realmente visíveis ou falados; use null quando um parâmetro não aparecer nas telas.
+3. Liste em "uncertainFields" qualquer campo com reflexo, borrão ou dúvida de leitura.
+4. Liste em "extraPanelParams" quaisquer parâmetros importantes visíveis no painel real desta máquina que não se encaixam nos campos padrão abaixo (isso ajuda a adaptar o modelo da ficha à realidade de cada máquina).
+
+SCHEMA JSON ESPERADO:
+{
+  "identification": {
+    "machineId": "${m.id}",
+    "pieceCode": "string ou null",
+    "pieceName": "string ou null",
+    "moldCode": "string ou null",
+    "cavities": "number ou null",
+    "materialCode": "string ou null",
+    "targetCycleSec": "number ou null"
+  },
+  "temperatures": {
+    "nozzle": "number ou null",
+    "zones": ["array de ${m.barrelZones} números em °C (Zona 1..${m.barrelZones})"],
+    "throat": "number ou null",
+    "moldFixedC": "number ou null",
+    "moldMovingC": "number ou null",
+    "hotRunnerC": "number ou null",
+    "oilTempC": "number ou null"
+  },
+  "injection": {
+    "stages": [{"stage": 1, "pressure": 0, "speed": 0, "position": 0}],
+    "vpSwitchMode": "string ou null",
+    "vpSwitchValue": "number ou null",
+    "cushionTargetMm": "number ou null",
+    "maxInjectionTimeS": "number ou null",
+    "holdingDelayS": "number ou null",
+    "holdingStages": [{"stage": 1, "pressure": 0, "speed": 0, "time": 0}]
+  },
+  "charging": {
+    "stages": [{"stage": 1, "pressure": 0, "speed": 0, "position": 0, "backPressure": 0}],
+    "suckBackBeforeMm": "number ou null",
+    "suckBackBeforeSpeed": "number ou null",
+    "suckBackAfterMm": "number ou null",
+    "suckBackAfterSpeed": "number ou null",
+    "chargeDelayS": "number ou null",
+    "totalShotMm": "number ou null"
+  },
+  "clamp": {
+    "clampingForceT": "number ou null",
+    "moldHeightMm": "number ou null",
+    "lowPressureBar": "number ou null",
+    "lowPressureTimeS": "number ou null",
+    "closeStages": [{"label": "string", "pressure": 0, "speed": 0, "position": 0}],
+    "openStages": [{"label": "string", "pressure": 0, "speed": 0, "position": 0}]
+  },
+  "ejector": {
+    "mode": "string ou null",
+    "pulses": "number ou null",
+    "delayS": "number ou null",
+    "fwdPressure": "number ou null",
+    "fwdSpeed": "number ou null",
+    "fwdPosMm": "number ou null",
+    "bwdPressure": "number ou null",
+    "bwdSpeed": "number ou null",
+    "bwdPosMm": "number ou null"
+  },
+  "timers": {
+    "injectionTimeS": "number ou null",
+    "holdingTimeS": "number ou null",
+    "coolingTimeS": "number ou null",
+    "chargingTimeS": "number ou null",
+    "openCloseTimeS": "number ou null"
+  },
+  "detectedScreens": ["ex: Temperaturas, Injeção, Dosagem"],
+  "uncertainFields": ["ex: Zona 3 com reflexo (parece 235 ou 238)"],
+  "extraPanelParams": ["ex: Modo economia aquecimento = 180°C"]
+}`;
+}
+
+async function copyViExtractionPrompt() {
+  const txt = buildViExtractionPrompt();
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast('Prompt estruturado desta máquina copiado! Envie junto com o vídeo para a IA.', 'success');
+  } catch {
+    const ta = document.getElementById('viManualJsonInput');
+    if (ta) ta.value = txt;
+    showToast('Prompt inserido na caixa abaixo para copiar.', 'info');
+  }
+}
+
+function parseManualViJson() {
+  const raw = (document.getElementById('viManualJsonInput')?.value || '').trim();
+  if (!raw) {
+    showToast('Cole o JSON retornado pela IA primeiro.', 'warn');
+    return;
+  }
+  try {
+    const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+    const parsed = JSON.parse(cleaned);
+    viState.extracted = parsed;
+    purgeVideoImportMemory(false);
+    renderViReviewPanel(parsed);
+    showToast('Parâmetros lidos com sucesso! Confira abaixo e clique em Aplicar.', 'success');
+  } catch {
+    showToast('JSON inválido. Verifique se copiou o bloco completo de { até }.', 'error');
+  }
+}
+
+async function runVideoAiExtraction() {
+  if (viState.busy) return;
+  if (!viState.frames.length && !viState.ephemeralVideoFile) {
+    showToast('Selecione primeiro um vídeo ou fotos do painel CLP.', 'warn');
+    return;
+  }
+  const apiKey = getViGeminiKey();
+  if (!apiKey) {
+    const cfg = document.getElementById('viApiConfigBox');
+    if (cfg) cfg.classList.remove('hidden');
+    showToast('Configure sua chave gratuita da Gemini API acima (ou use o Modo Sem Chave JSON).', 'warn');
+    return;
+  }
+
+  const btn = document.getElementById('btnRunAiExtract');
+  const prog = document.getElementById('viExtractProgress');
+  const progTxt = document.getElementById('viExtractProgressText');
+  viState.busy = true;
+  if (btn) btn.disabled = true;
+  if (prog) prog.classList.remove('hidden');
+  if (progTxt) progTxt.textContent = 'IA analisando as telas do painel CLP e extraindo parâmetros...';
+
+  try {
+    const parts = [{ text: buildViExtractionPrompt() }];
+    // Se tiver vídeo compacto (<= 14MB), envia o vídeo completo (inclui áudio falado!), senão envia os quadros nítidos
+    if (viState.ephemeralVideoFile && viState.ephemeralVideoFile.size <= 14 * 1024 * 1024) {
+      const b64Video = await fileToBase64(viState.ephemeralVideoFile);
+      parts.push({
+        inline_data: {
+          mime_type: viState.ephemeralVideoFile.type || 'video/mp4',
+          data: b64Video
+        }
+      });
+    } else {
+      viState.frames.forEach((f) => {
+        parts.push({
+          inline_data: {
+            mime_type: f.mimeType || 'image/jpeg',
+            data: f.base64
+          }
+        });
+      });
+    }
+
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: 'application/json'
+          }
+        })
+      }
+    );
+
+    if (!resp.ok) {
+      const errTxt = await resp.text().catch(() => '');
+      throw new Error(`HTTP ${resp.status}: ${errTxt.slice(0, 140)}`);
+    }
+
+    const json = await resp.json();
+    const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+    const extracted = JSON.parse(cleaned);
+
+    viState.extracted = extracted;
+    // APAGA O VÍDEO E OS QUADROS IMEDIATAMENTE APÓS EXTRAÇÃO!
+    purgeVideoImportMemory(false);
+    renderViReviewPanel(extracted);
+    showToast('Parâmetros extraídos e vídeo deletado da memória com sucesso!', 'success');
+  } catch (err) {
+    showToast(`Falha na extração via API (${err.message || 'verifique chave/conexão'}).`, 'error');
+  } finally {
+    viState.busy = false;
+    if (btn) btn.disabled = false;
+    if (prog) prog.classList.add('hidden');
+  }
+}
+
+function renderViReviewPanel(data) {
+  const panel = document.getElementById('viReviewPanel');
+  const sumEl = document.getElementById('viReviewSummary');
+  const uncEl = document.getElementById('viUncertainBox');
+  const extEl = document.getElementById('viExtraParamsBox');
+  const applyBtn = document.getElementById('btnApplyViExtracted');
+  if (!panel || !sumEl) return;
+
+  panel.classList.remove('hidden');
+  if (applyBtn) applyBtn.classList.remove('hidden');
+
+  const idInfo = data.identification || {};
+  const t = data.temperatures || {};
+  const inj = data.injection || {};
+  const chg = data.charging || {};
+  const cl = data.clamp || {};
+  const tm = data.timers || {};
+
+  const zonesTxt = Array.isArray(t.zones) && t.zones.length ? t.zones.filter((v) => v != null).join(' / ') + ' °C' : '—';
+  const injCount = Array.isArray(inj.stages) ? inj.stages.filter((s) => s && (s.pressure || s.speed || s.position)).length : 0;
+  const holdCount = Array.isArray(inj.holdingStages) ? inj.holdingStages.filter((s) => s && (s.pressure || s.time)).length : 0;
+  const chgCount = Array.isArray(chg.stages) ? chg.stages.filter((s) => s && (s.speed || s.position)).length : 0;
+
+  sumEl.innerHTML = `
+    <div class="p-2.5 rounded-xl bg-white border border-emerald-200">
+      <p class="font-black text-slate-800">Identificação</p>
+      <p class="text-slate-600 mt-0.5">Máq.: <strong>${escapeHtml(idInfo.machineId || document.getElementById('viMachineSelect')?.value || '—')}</strong> • Peça: <strong>${escapeHtml(idInfo.pieceCode || document.getElementById('viPieceCode')?.value || '—')}</strong>${idInfo.moldCode ? ' • Molde #' + escapeHtml(idInfo.moldCode) : ''}</p>
+    </div>
+    <div class="p-2.5 rounded-xl bg-white border border-emerald-200">
+      <p class="font-black text-slate-800">Temperaturas</p>
+      <p class="text-slate-600 mt-0.5">Bico: <strong>${t.nozzle != null ? t.nozzle + '°C' : '—'}</strong> • Zonas: <strong>${escapeHtml(zonesTxt)}</strong></p>
+    </div>
+    <div class="p-2.5 rounded-xl bg-white border border-emerald-200">
+      <p class="font-black text-slate-800">Injeção &amp; Recalque</p>
+      <p class="text-slate-600 mt-0.5">${injCount} estágio(s) injeção • ${holdCount} estágio(s) recalque • V/P: <strong>${inj.vpSwitchValue != null ? inj.vpSwitchValue : '—'}</strong></p>
+    </div>
+    <div class="p-2.5 rounded-xl bg-white border border-emerald-200">
+      <p class="font-black text-slate-800">Dosagem, Molde &amp; Ciclo</p>
+      <p class="text-slate-600 mt-0.5">${chgCount} estágio(s) carga • Força: <strong>${cl.clampingForceT != null ? cl.clampingForceT + 'T' : '—'}</strong> • Resfr.: <strong>${tm.coolingTimeS != null ? tm.coolingTimeS + 's' : '—'}</strong></p>
+    </div>
+  `;
+
+  const unc = Array.isArray(data.uncertainFields) ? data.uncertainFields.filter(Boolean) : [];
+  if (unc.length && uncEl) {
+    uncEl.classList.remove('hidden');
+    uncEl.innerHTML = `⚠️ <strong>Conferir manualmente (reflexo/dúvida na leitura):</strong><br>• ${unc.map(escapeHtml).join('<br>• ')}`;
+  } else if (uncEl) {
+    uncEl.classList.add('hidden');
+  }
+
+  const extras = Array.isArray(data.extraPanelParams) ? data.extraPanelParams.filter(Boolean) : [];
+  if (extras.length && extEl) {
+    extEl.classList.remove('hidden');
+    extEl.innerHTML = `🧩 <strong>Parâmetros extras detectados no painel real desta máquina (salvos nas notas):</strong><br>• ${extras.map(escapeHtml).join('<br>• ')}`;
+  } else if (extEl) {
+    extEl.classList.add('hidden');
+  }
+  if (window.lucide) lucide.createIcons();
+}
+
+function applyExtractedVideoSheet() {
+  const data = viState.extracted;
+  if (!data) return;
+
+  const numOrKeep = (val, fallback) => {
+    const n = Number(val);
+    return val !== null && val !== undefined && val !== '' && !isNaN(n) ? n : fallback;
+  };
+
+  const idInfo = data.identification || {};
+  const chosenMid = (document.getElementById('viMachineSelect')?.value || idInfo.machineId || 'M01').toUpperCase();
+  const base = createEmptySheetTemplate(chosenMid);
+
+  base.pieceCode = (document.getElementById('viPieceCode')?.value || idInfo.pieceCode || base.pieceCode || '').trim().toUpperCase();
+  base.pieceName = (document.getElementById('viPieceName')?.value || idInfo.pieceName || '').trim();
+  base.moldCode = (document.getElementById('viMoldCode')?.value || idInfo.moldCode || '').trim().toUpperCase();
+  base.cavities = numOrKeep(idInfo.cavities, base.cavities);
+  if (idInfo.materialCode) base.materialCode = String(idInfo.materialCode).trim();
+  base.targetCycleSec = numOrKeep(idInfo.targetCycleSec, base.targetCycleSec);
+  base.status = 'Em Teste';
+  base.author = portalContext?.session?.operatorName || 'Importação Vídeo IA';
+
+  // Temperatures
+  const t = data.temperatures || {};
+  base.params.temperatures.nozzle = numOrKeep(t.nozzle, base.params.temperatures.nozzle);
+  if (Array.isArray(t.zones)) {
+    base.params.temperatures.zones = base.params.temperatures.zones.map((def, i) => numOrKeep(t.zones[i], def));
+  }
+  base.params.temperatures.throat = numOrKeep(t.throat, base.params.temperatures.throat);
+  base.params.temperatures.moldFixedC = numOrKeep(t.moldFixedC, base.params.temperatures.moldFixedC);
+  base.params.temperatures.moldMovingC = numOrKeep(t.moldMovingC, base.params.temperatures.moldMovingC);
+  base.params.temperatures.hotRunnerC = numOrKeep(t.hotRunnerC, base.params.temperatures.hotRunnerC);
+  base.params.temperatures.oilTempC = numOrKeep(t.oilTempC, base.params.temperatures.oilTempC);
+
+  // Injection & Holding
+  const inj = data.injection || {};
+  if (Array.isArray(inj.stages) && inj.stages.length) {
+    base.params.injection.stages.forEach((st, i) => {
+      const src = inj.stages[i];
+      if (!src) return;
+      st.pressure = numOrKeep(src.pressure, st.pressure);
+      st.speed = numOrKeep(src.speed, st.speed);
+      st.position = numOrKeep(src.position, st.position);
+    });
+  }
+  if (inj.vpSwitchMode) base.params.injection.vpSwitchMode = String(inj.vpSwitchMode);
+  base.params.injection.vpSwitchValue = numOrKeep(inj.vpSwitchValue, base.params.injection.vpSwitchValue);
+  base.params.injection.cushionTargetMm = numOrKeep(inj.cushionTargetMm, base.params.injection.cushionTargetMm);
+  base.params.injection.maxInjectionTimeS = numOrKeep(inj.maxInjectionTimeS, base.params.injection.maxInjectionTimeS);
+  base.params.injection.holdingDelayS = numOrKeep(inj.holdingDelayS, base.params.injection.holdingDelayS);
+  if (Array.isArray(inj.holdingStages) && inj.holdingStages.length) {
+    base.params.injection.holdingStages.forEach((st, i) => {
+      const src = inj.holdingStages[i];
+      if (!src) return;
+      st.pressure = numOrKeep(src.pressure, st.pressure);
+      st.speed = numOrKeep(src.speed, st.speed);
+      st.time = numOrKeep(src.time, st.time);
+    });
+  }
+
+  // Charging / Dosing
+  const chg = data.charging || {};
+  if (Array.isArray(chg.stages) && chg.stages.length) {
+    base.params.charging.stages.forEach((st, i) => {
+      const src = chg.stages[i];
+      if (!src) return;
+      st.pressure = numOrKeep(src.pressure, st.pressure);
+      st.speed = numOrKeep(src.speed, st.speed);
+      st.position = numOrKeep(src.position, st.position);
+      st.backPressure = numOrKeep(src.backPressure, st.backPressure);
+    });
+  }
+  base.params.charging.suckBackBeforeMm = numOrKeep(chg.suckBackBeforeMm, base.params.charging.suckBackBeforeMm);
+  base.params.charging.suckBackBeforeSpeed = numOrKeep(chg.suckBackBeforeSpeed, base.params.charging.suckBackBeforeSpeed);
+  base.params.charging.suckBackAfterMm = numOrKeep(chg.suckBackAfterMm, base.params.charging.suckBackAfterMm);
+  base.params.charging.suckBackAfterSpeed = numOrKeep(chg.suckBackAfterSpeed, base.params.charging.suckBackAfterSpeed);
+  base.params.charging.chargeDelayS = numOrKeep(chg.chargeDelayS, base.params.charging.chargeDelayS);
+  base.params.charging.totalShotMm = numOrKeep(chg.totalShotMm, base.params.charging.totalShotMm);
+
+  // Clamp
+  const cl = data.clamp || {};
+  base.params.clamp.clampingForceT = numOrKeep(cl.clampingForceT, base.params.clamp.clampingForceT);
+  base.params.clamp.moldHeightMm = numOrKeep(cl.moldHeightMm, base.params.clamp.moldHeightMm);
+  base.params.clamp.lowPressureBar = numOrKeep(cl.lowPressureBar, base.params.clamp.lowPressureBar);
+  base.params.clamp.lowPressureTimeS = numOrKeep(cl.lowPressureTimeS, base.params.clamp.lowPressureTimeS);
+  if (Array.isArray(cl.closeStages)) {
+    base.params.clamp.closeStages.forEach((st, i) => {
+      const src = cl.closeStages[i];
+      if (!src) return;
+      st.pressure = numOrKeep(src.pressure, st.pressure);
+      st.speed = numOrKeep(src.speed, st.speed);
+      st.position = numOrKeep(src.position, st.position);
+    });
+  }
+  if (Array.isArray(cl.openStages)) {
+    base.params.clamp.openStages.forEach((st, i) => {
+      const src = cl.openStages[i];
+      if (!src) return;
+      st.pressure = numOrKeep(src.pressure, st.pressure);
+      st.speed = numOrKeep(src.speed, st.speed);
+      st.position = numOrKeep(src.position, st.position);
+    });
+  }
+
+  // Ejector
+  const ej = data.ejector || {};
+  if (ej.mode) base.params.ejector.mode = String(ej.mode);
+  base.params.ejector.pulses = numOrKeep(ej.pulses, base.params.ejector.pulses);
+  base.params.ejector.delayS = numOrKeep(ej.delayS, base.params.ejector.delayS);
+  base.params.ejector.fwdPressure = numOrKeep(ej.fwdPressure, base.params.ejector.fwdPressure);
+  base.params.ejector.fwdSpeed = numOrKeep(ej.fwdSpeed, base.params.ejector.fwdSpeed);
+  base.params.ejector.fwdPosMm = numOrKeep(ej.fwdPosMm, base.params.ejector.fwdPosMm);
+  base.params.ejector.bwdPressure = numOrKeep(ej.bwdPressure, base.params.ejector.bwdPressure);
+  base.params.ejector.bwdSpeed = numOrKeep(ej.bwdSpeed, base.params.ejector.bwdSpeed);
+  base.params.ejector.bwdPosMm = numOrKeep(ej.bwdPosMm, base.params.ejector.bwdPosMm);
+
+  // Timers
+  const tm = data.timers || {};
+  base.params.timers.injectionTimeS = numOrKeep(tm.injectionTimeS, base.params.timers.injectionTimeS);
+  base.params.timers.holdingTimeS = numOrKeep(tm.holdingTimeS, base.params.timers.holdingTimeS);
+  base.params.timers.coolingTimeS = numOrKeep(tm.coolingTimeS, base.params.timers.coolingTimeS);
+  base.params.timers.chargingTimeS = numOrKeep(tm.chargingTimeS, base.params.timers.chargingTimeS);
+  base.params.timers.openCloseTimeS = numOrKeep(tm.openCloseTimeS, base.params.timers.openCloseTimeS);
+
+  // Notes with detected screens, uncertain items & extra machine-specific params
+  const noteLines = [`[Importado via Vídeo CLP IA em ${new Date().toLocaleDateString('pt-BR')}]`];
+  if (Array.isArray(data.detectedScreens) && data.detectedScreens.length) {
+    noteLines.push(`Telas lidas: ${data.detectedScreens.join(', ')}`);
+  }
+  if (Array.isArray(data.uncertainFields) && data.uncertainFields.length) {
+    noteLines.push(`Conferir: ${data.uncertainFields.join(' | ')}`);
+  }
+  if (Array.isArray(data.extraPanelParams) && data.extraPanelParams.length) {
+    noteLines.push(`Parâmetros extras do painel: ${data.extraPanelParams.join(' | ')}`);
+  }
+  base.params.environment.notes = noteLines.join('\n');
+
+  currentSheet = base;
+  activeHmiTab = 'injecao';
+  viState.extracted = null;
+  closeVideoImportModal();
+  switchView('editor');
+  syncEditorFromCurrentSheet();
+  showToast(`Ficha de ${base.machineId} (${base.pieceCode || 'Nova Peça'}) autopreenchida! Revise e clique em Salvar Ficha.`, 'success');
+}
+
 document.addEventListener('DOMContentLoaded', initApp);
 window.addEventListener('resize', () => {
   if (activeView === 'editor') applyEditorPaneVisibility();

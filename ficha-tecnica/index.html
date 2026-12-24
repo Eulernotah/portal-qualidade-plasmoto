@@ -70,6 +70,10 @@
             <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-emerald-300"></i>
             <span>Início</span>
           </a>
+          <button onclick="openVideoImportModal()" title="Gravar ou enviar vídeo do painel CLP para auto-preencher a ficha técnica com IA" class="px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+            <i data-lucide="video" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+            <span>Vídeo IA</span>
+          </button>
           <button id="btnCloudSync" onclick="syncFromCloud(false)" title="Sincronizar receitas e OPs com a Planilha Google" class="px-2.5 py-2 sm:py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-bold flex items-center gap-1.5 transition">
             <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
             <span id="cloudSyncLabel" class="hidden sm:inline">Nuvem</span>
@@ -174,6 +178,26 @@
         </div>
       </div>
 
+      <!-- BANNER: IMPORTAR FICHA POR VÍDEO DO PAINEL CLP (IA) -->
+      <div class="rounded-2xl p-4 bg-gradient-to-r from-violet-950 via-slate-900 to-fuchsia-950 text-white border border-violet-500/40 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-violet-500/25 border border-violet-400/40 flex items-center justify-center shrink-0">
+            <i data-lucide="video" class="w-5 h-5 text-violet-200"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-fuchsia-500/30 text-fuchsia-200 border border-fuchsia-400/40">Novo • IA Multimodal</span>
+              <h2 class="text-sm font-extrabold text-white">Preencher Ficha Técnica por Vídeo do Painel CLP</h2>
+            </div>
+            <p class="text-[11px] text-slate-300 mt-0.5">Filme o setup da injetora (parando 1–2s em cada tela), informe a máquina/peça e a IA extrai os parâmetros e apaga o vídeo automaticamente para não pesar.</p>
+          </div>
+        </div>
+        <button onclick="openVideoImportModal()" class="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white text-xs font-black flex items-center gap-2 shadow-lg shrink-0 transition cursor-pointer">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Enviar Vídeo / Fotos do CLP</span>
+        </button>
+      </div>
+
       <!-- 11 Machines Grid -->
       <div id="machinesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
     </section>
@@ -200,6 +224,10 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+          <button onclick="openVideoImportModal(currentSheet?.machineId)" class="flex-1 sm:flex-none justify-center px-3 py-2.5 sm:py-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+            <i data-lucide="video" class="w-4 h-4"></i>
+            <span>Preencher por Vídeo (IA)</span>
+          </button>
           <button id="btnToggleSplit" onclick="toggleSplitPreview()" class="hidden xl:flex px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold items-center gap-1.5 transition">
             <i data-lucide="columns-2" class="w-4 h-4"></i>
             <span id="btnToggleSplitLabel">Tela Dividida: ON</span>
@@ -687,6 +715,167 @@
       </button>
     </div>
   </nav>
+
+  <!-- VIDEO / FOTOS CLP IMPORT MODAL (IA MULTIMODAL + DESCARTE AUTOMÁTICO) -->
+  <div id="videoImportModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs overflow-y-auto p-2 sm:p-5 no-print">
+    <div class="max-w-3xl mx-auto my-2 sm:my-6 bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden text-slate-900">
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-slate-900 via-violet-950 to-slate-900 text-white px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-violet-500/25 border border-violet-400/40 flex items-center justify-center shrink-0">
+            <i data-lucide="video" class="w-5 h-5 text-violet-200"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-black truncate">Importar Ficha Técnica por Vídeo do CLP (IA)</h3>
+            <p class="text-[11px] text-slate-300 truncate">Extrai parâmetros KEBA / Chen Hsong e descarta o vídeo imediatamente após ler</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeVideoImportModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0 cursor-pointer" aria-label="Fechar">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 sm:p-6 space-y-4 max-h-[78dvh] overflow-y-auto text-xs">
+        <!-- Dica de Gravação + Garantia de Descarte -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-xl bg-violet-50 border border-violet-200 text-violet-950 space-y-1">
+            <p class="font-extrabold flex items-center gap-1.5"><i data-lucide="camera" class="w-3.5 h-3.5 text-violet-600"></i> Como filmar para precisão máxima</p>
+            <p class="text-[11px] leading-snug text-violet-900">Pare <strong>1–2 segundos</strong> em cada tela do painel (Temperaturas, Injeção, Recalque, Dosagem, Molde, Extrator, Tempos), evite reflexo e fale máquina + produto no início.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-1">
+            <p class="font-extrabold flex items-center gap-1.5"><i data-lucide="trash-2" class="w-3.5 h-3.5 text-emerald-600"></i> Zero acúmulo (Exclusão automática)</p>
+            <p class="text-[11px] leading-snug text-emerald-900">O vídeo é processado apenas em memória temporária e <strong>deletado automaticamente</strong> assim que os parâmetros são extraídos — nunca fica salvo no portal.</p>
+          </div>
+        </div>
+
+        <!-- Passo 1: Identificação Máquina + Produto -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-black uppercase tracking-wider text-slate-700">1. Identificação do Setup</span>
+            <span id="viControllerHint" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-800">Painel KEBA</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="viMachineSelect" class="block text-[11px] font-bold text-slate-700 mb-1">Injetora *</label>
+              <select id="viMachineSelect" onchange="onVideoImportMachineChange()" class="w-full px-3 py-2.5 sm:py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-900"></select>
+            </div>
+            <div>
+              <label for="viPieceCode" class="block text-[11px] font-bold text-slate-700 mb-1">Código da Peça / Produto *</label>
+              <input id="viPieceCode" type="text" placeholder="Ex: C1237A ou 7009" class="w-full px-3 py-2.5 sm:py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold uppercase" />
+            </div>
+            <div>
+              <label for="viPieceName" class="block text-[11px] font-bold text-slate-700 mb-1">Nome / Descrição do Produto</label>
+              <input id="viPieceName" type="text" placeholder="Ex: Lente Farol Titan 150" class="w-full px-3 py-2.5 sm:py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold" />
+            </div>
+            <div>
+              <label for="viMoldCode" class="block text-[11px] font-bold text-slate-700 mb-1">Nº do Molde (opcional)</label>
+              <input id="viMoldCode" type="text" placeholder="Ex: 271" class="w-full px-3 py-2.5 sm:py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold uppercase" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Passo 2: Enviar Vídeo ou Fotos -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-black uppercase tracking-wider text-slate-700">2. Vídeo do Painel CLP (ou Fotos das Telas)</span>
+            <span id="viMemoryBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">Nenhum arquivo carregado</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="flex flex-col items-center justify-center gap-1.5 p-4 rounded-2xl border-2 border-dashed border-violet-300 bg-white hover:bg-violet-50/50 cursor-pointer transition text-center">
+              <i data-lucide="film" class="w-6 h-6 text-violet-600"></i>
+              <span class="text-xs font-black text-violet-900">Gravar ou Selecionar Vídeo (.mp4/.mov)</span>
+              <span class="text-[10px] text-slate-500">Extrai quadros automaticamente e envia áudio/telas</span>
+              <input id="viVideoInput" type="file" accept="video/*" onchange="handleVideoImportFile(event)" class="hidden" />
+            </label>
+            <label class="flex flex-col items-center justify-center gap-1.5 p-4 rounded-2xl border-2 border-dashed border-blue-300 bg-white hover:bg-blue-50/50 cursor-pointer transition text-center">
+              <i data-lucide="images" class="w-6 h-6 text-blue-600"></i>
+              <span class="text-xs font-black text-blue-900">Ou Enviar Fotos das Telas do CLP</span>
+              <span class="text-[10px] text-slate-500">Selecione várias fotos de uma vez da galeria</span>
+              <input id="viPhotosInput" type="file" accept="image/*" multiple onchange="handlePhotosImportFiles(event)" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Progresso / Miniaturas dos Quadros Capturados -->
+          <div id="viExtractProgress" class="hidden p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-bold flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-blue-600 animate-ping"></span>
+            <span id="viExtractProgressText">Extraindo quadros nítidos do vídeo...</span>
+          </div>
+
+          <div id="viFramesWrap" class="hidden space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span id="viFramesCount" class="text-[11px] font-extrabold text-slate-700">0 quadros prontos para leitura</span>
+              <button type="button" onclick="purgeVideoImportMemory(true)" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold cursor-pointer">Limpar / Apagar da memória</button>
+            </div>
+            <div id="viFramesGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Passo 3: Motor de Extração IA (Gemini API ou Ponte Antigravity JSON) -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-black uppercase tracking-wider text-slate-700">3. Extrair Parâmetros com IA</span>
+            <button type="button" onclick="toggleViApiConfig()" class="text-[11px] font-extrabold text-violet-700 hover:underline cursor-pointer">⚙ Configurar Chave Gemini API</button>
+          </div>
+
+          <!-- Config Chave Gemini API (salva apenas no navegador local) -->
+          <div id="viApiConfigBox" class="hidden p-3 rounded-xl bg-white border border-violet-200 space-y-2">
+            <p class="text-[11px] text-slate-600 leading-snug">
+              A chave da <strong>Gemini API</strong> fica salva <strong>somente neste aparelho</strong> (nunca vai para o GitHub). Você pode gerar uma chave gratuita em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-violet-700 font-bold underline">Google AI Studio</a>.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="viGeminiKeyInput" type="password" placeholder="Cole sua chave AIza..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+              <button type="button" onclick="saveViGeminiKey()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold cursor-pointer">Salvar Chave</button>
+              <button type="button" onclick="clearViGeminiKey()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Remover</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <button id="btnRunAiExtract" type="button" onclick="runVideoAiExtraction()" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white text-xs sm:text-sm font-black shadow-md flex items-center justify-center gap-2 cursor-pointer transition">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>Analisar Vídeo / Fotos e Extrair Ficha</span>
+            </button>
+            <button type="button" onclick="toggleViManualBridge()" class="py-3 sm:py-2.5 px-3.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+              <i data-lucide="code-2" class="w-4 h-4 text-indigo-600"></i>
+              <span>Modo Sem Chave (JSON)</span>
+            </button>
+          </div>
+
+          <!-- Modo Ponte Sem Chave (Copiar Prompt + Colar JSON extraído pelo Antigravity) -->
+          <div id="viManualBridgeBox" class="hidden p-3 rounded-xl bg-white border border-indigo-200 space-y-2">
+            <p class="text-[11px] text-slate-600">Se preferir enviar o vídeo direto para o <strong>Antigravity</strong> sem configurar chave de API: copie o prompt estruturado abaixo, receba o JSON e cole aqui para autopreencher a ficha.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="copyViExtractionPrompt()" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-extrabold cursor-pointer">📋 Copiar Prompt desta Máquina</button>
+            </div>
+            <textarea id="viManualJsonInput" rows="4" placeholder='Cole aqui o JSON extraído pela IA...' class="w-full px-3 py-2 rounded-xl border border-slate-300 text-[11px] font-mono"></textarea>
+            <button type="button" onclick="parseManualViJson()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">Carregar Prévia do JSON</button>
+          </div>
+        </div>
+
+        <!-- Passo 4: Conferência Rápida antes de Aplicar na Ficha -->
+        <div id="viReviewPanel" class="hidden p-4 rounded-2xl bg-emerald-50/70 border-2 border-emerald-300 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-black text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i> Parâmetros Extraídos — Conferência Rápida</span>
+            <span id="viPurgeConfirmBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white">🧹 Vídeo apagado da memória</span>
+          </div>
+          <div id="viUncertainBox" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-900"></div>
+          <div id="viExtraParamsBox" class="hidden p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-950"></div>
+          <div id="viReviewSummary" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]"></div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-4 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-[11px] font-semibold text-slate-500">Você poderá revisar e editar cada campo no Editor antes de salvar.</span>
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <button type="button" onclick="closeVideoImportModal()" class="px-4 py-2.5 sm:py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">Fechar</button>
+          <button id="btnApplyViExtracted" type="button" onclick="applyExtractedVideoSheet()" class="hidden px-5 py-2.5 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-md cursor-pointer">
+            ✅ Aplicar na Ficha Técnica
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- PRINT A4 MODAL -->
   <div id="printSheetModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 overflow-y-auto p-4 sm:p-8">

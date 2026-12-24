@@ -1,9 +1,11 @@
-const CACHE_NAME = 'plasmoto-sgq-pwa-v3';
+const CACHE_NAME = 'plasmoto-sgq-pwa-v4';
 const CORE_ASSETS = [
   './portal-qualidade-plasmoto.html',
   './gestao-moldes-plasmoto.html',
   './central-qualidade-plasmoto.html',
   './ficha-tecnica/index.html',
+  './ficha-tecnica/app.js',
+  './ficha-tecnica/machines-data.js',
   './index.html',
   './manifest.json',
   './icon-192.png',
