@@ -1,0 +1,119 @@
+/* ==========================================================================
+   Plasmoto SGQ 3.0 Integrado — views-sistema.js
+   Nuvem (Modo Teste Seguro vs Gravação Produção), Status dos 4 Backends,
+   PINs Oficiais (Qualidade, Liderança, Trocador, Regulador) e Backup JSON
+   ========================================================================== */
+(function () {
+  'use strict';
+  const V = { id: 'sistema', label: 'Sistema', crumb: 'Administração', title: 'Sistema, Nuvem & Backup', icon: 'database' };
+
+  function stBadge(st) {
+    if (st === 'ok') return '<span class="badge b-ok"><span class="dot"></span>Conectado</span>';
+    if (st === 'syncing') return '<span class="badge b-info">Sincronizando…</span>';
+    if (st === 'offline') return '<span class="badge b-warn">Offline / Local</span>';
+    return '<span class="badge b-slate">Aguardando</span>';
+  }
+
+  V.render = function () {
+    const s = Store.state, cfg = s.config, writeOn = Cloud.canWrite(), cs = Cloud.status;
+    return '' +
+      '<div class="page-head"><div><h1>Sistema, Nuvem &amp; Backup</h1><p class="lead">Controle o modo de teste seguro, sincronize os 4 backends oficiais (Google Sheets + Supabase), gerencie PINs e faça backups JSON.</p></div>' +
+        '<div class="page-actions"><button class="btn" type="button" data-sys="sync-now">' + U.icon('refresh') + 'Sincronizar Tudo Agora</button><button class="btn btn-primary" type="button" data-sys="export">' + U.icon('download') + 'Baixar Backup JSON</button></div></div>' +
+      '<div class="card card-pad mb-16" style="border-color:' + (writeOn ? 'var(--ok)' : 'var(--warn)') + '">' +
+        '<div class="row between wrap gap-12">' +
+          '<div class="grow"><div class="row gap-8 mb-4"><span class="badge ' + (writeOn ? 'b-ok' : 'b-warn') + '">' + (writeOn ? 'PRODUÇÃO — GRAVAÇÃO NA NUVEM ATIVA' : 'MODO TESTE SEGURO — SOMENTE LEITURA NA NUVEM') + '</span></div>' +
+            '<strong>' + (writeOn ? 'Alterações são enviadas em tempo real para o Google Sheets e Supabase da Plasmoto.' : 'Você vê os dados reais ao vivo da fábrica, mas qualquer teste feito aqui fica salvo APENAS neste navegador.') + '</strong>' +
+            '<p class="small muted mt-4">Ative a gravação na nuvem somente quando decidir usar esta versão em produção.</p></div>' +
+          '<button class="btn ' + (writeOn ? 'btn-warn' : 'btn-ok') + '" type="button" data-sys="toggle-write">' + U.icon(writeOn ? 'lock' : 'cloud') + (writeOn ? 'Voltar para Modo Teste Seguro' : 'Ativar Gravação na Nuvem') + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="grid cols-2 mb-16">' +
+        '<div class="card"><div class="card-h"><div><h3 class="card-title">' + U.icon('cloud') + 'Conexão com os 4 Backends Oficiais</h3><p class="card-sub">Os mesmos endpoints do portal online já integrados.</p></div></div>' +
+          '<div class="card-b"><div class="list">' +
+            '<div class="list-row"><div class="list-main"><div class="list-title">Portal SGQ + Ferramentaria (Apps Script)</div><div class="list-sub">Estado_Maquinas, Laudos, RNC, OS e Movimentações</div></div>' + stBadge(cs.portal) + '</div>' +
+            '<div class="list-row"><div class="list-main"><div class="list-title">Ficha Técnica Digital (Apps Script)</div><div class="list-sub">Fichas_Tecnicas e Fichas_OPs</div></div>' + stBadge(cs.fichas) + '</div>' +
+            '<div class="list-row"><div class="list-main"><div class="list-title">Central da Qualidade (Supabase)</div><div class="list-sub">OEE, Ishikawa, Pareto, 5 Porquês, 5W2H, CEP, FMEA, GUT</div></div>' + stBadge(cs.central) + '</div>' +
+            '<div class="list-row"><div class="list-main"><div class="list-title">Controle de Borras — Novo Ciclo (Supabase + Forms)</div><div class="list-sub">borras_apontamentos (' + (s.borrasCloud || []).length + ' registros lidos)</div></div>' + stBadge(cs.borras) + '</div>' +
+          '</div>' +
+          (s.lastBackupInfo ? '<div class="alert ok mt-12 small">' + U.icon('check-circle') + '<div><strong>Último Backup Trimestral (Drive):</strong> ' + U.esc(s.lastBackupInfo.nome) + ' (' + U.esc(s.lastBackupInfo.data) + ')</div></div>' : '') +
+        '</div></div>' +
+        '<div class="card"><div class="card-h"><div><h3 class="card-title">' + U.icon('database') + 'Backup &amp; Restauração Local</h3></div></div><div class="card-b"><div class="stack gap-10">' +
+          '<button class="btn w-100" type="button" data-sys="export">' + U.icon('download') + 'Exportar Backup Completo (.json)</button>' +
+          '<input type="file" id="sysImportFile" accept=".json,application/json" hidden />' +
+          '<button class="btn w-100" type="button" data-sys="import">' + U.icon('upload') + 'Importar / Restaurar Backup (.json)</button>' +
+          '<button class="btn btn-danger w-100" type="button" data-sys="reset">' + U.icon('rotate') + 'Resetar Dados Locais (Padrão + Ler Nuvem)</button>' +
+        '</div></div></div>' +
+      '</div>' +
+      '<div class="card mb-16"><div class="card-h"><div><h3 class="card-title">' + U.icon('sliders') + 'Parâmetros &amp; Códigos PIN de Acesso</h3><p class="card-sub">Qualidade &amp; Liderança têm acesso irrestrito e visualizam todos os códigos abaixo.</p></div>' +
+        '<div class="row gap-8"><button class="btn btn-sm" type="button" data-sys="view-pins">' + U.icon('eye') + 'Abrir Cola de PINs</button><button class="btn btn-sm btn-primary" type="button" data-sys="save-config">' + U.icon('save') + 'Salvar</button></div></div>' +
+        '<div class="card-b"><div class="form-grid cols-3f">' +
+          '<div class="field"><label>Limite de refugo (%)</label><input class="input mono" id="sysRefugo" type="number" step="0.1" value="' + U.esc(cfg.refugoLimitPct) + '" /></div>' +
+          '<div class="field"><label>Turno planejado (min)</label><input class="input mono" id="sysTurno" type="number" value="' + U.esc(cfg.shiftMinutes) + '" /></div>' +
+          '<div class="field"><label>Empresa</label><input class="input" id="sysShop" value="' + U.esc(cfg.shop) + '" /></div>' +
+          '<div class="field"><label>PIN Qualidade &amp; Liderança (Irrestrito)</label><input class="input mono" id="sysPinQ" value="' + U.esc(cfg.pinQuality || '9999') + '" /></div>' +
+          '<div class="field"><label>PIN Regulador &amp; Trocador de Molde</label><input class="input mono" id="sysPinR" value="' + U.esc(cfg.pinRegulador || '5555') + '" /></div>' +
+          '<div class="field"><label>PIN Ferramentaria</label><input class="input mono" id="sysPinF" value="' + U.esc(cfg.pinFerramentaria || '1212') + '" /></div>' +
+          '<div class="field"><label>PIN Controle de Borras</label><input class="input mono" id="sysPinB" value="' + U.esc(cfg.pinBorras || '1313') + '" /></div>' +
+          '<div class="field"><label>PIN Passagem de Turno</label><input class="input mono" id="sysPinP" value="' + U.esc(cfg.pinPassagem || '1414') + '" /></div>' +
+        '</div>' +
+        '<hr class="divider" />' +
+        '<div class="lbl mb-8">Códigos PIN dos Operadores por Máquina (M01–M11)</div>' +
+        '<div class="form-grid cols-3f">' + s.machines.map(function (m) {
+          return '<div class="field"><label>' + U.esc(m.id + ' — ' + m.shortName.split(' (')[0]) + '</label><input class="input mono" data-mpin="' + m.id + '" value="' + U.esc(m.pin || '') + '" /></div>';
+        }).join('') + '</div></div></div>';
+  };
+
+  V.mount = function (root) {
+    const fileInp = root.querySelector('#sysImportFile');
+    if (fileInp) fileInp.addEventListener('change', function () {
+      const f = fileInp.files && fileInp.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = function () { try { Store.importJSON(String(r.result || '')); U.toast('Backup restaurado!', 'ok'); } catch (e) { U.toast(e.message, 'err'); } };
+      r.readAsText(f, 'utf-8'); fileInp.value = '';
+    });
+    root.addEventListener('click', function (e) {
+      const b = e.target.closest('[data-sys]'); if (!b) return;
+      const act = b.getAttribute('data-sys');
+      if (act === 'sync-now') Cloud.syncAll(false);
+      else if (act === 'export') { U.download('plasmoto-sgq3-backup-' + U.todayISO() + '.json', Store.exportJSON(), 'application/json'); U.toast('Backup JSON gerado.', 'ok'); }
+      else if (act === 'import') { if (fileInp) fileInp.click(); }
+      else if (act === 'toggle-write') {
+        const next = !Store.state.config.cloudWriteEnabled;
+        if (next) {
+          U.confirm({ title: 'Ativar gravação real na nuvem?', text: 'A partir de agora, apontamentos, laudos, RNCs, moldes, fichas e borras feitos aqui serão gravados no Google Sheets e Supabase oficiais da Plasmoto.', ok: 'Ativar Produção' }).then(function (ok) {
+            if (!ok) return;
+            Store.state.config.cloudWriteEnabled = true; Store.commit(); Cloud.updateUI(); U.toast('Gravação na nuvem ativada!', 'ok');
+          });
+        } else {
+          Store.state.config.cloudWriteEnabled = false; Store.commit(); Cloud.updateUI(); U.toast('Modo Teste Seguro reativado (grava apenas local).', 'info');
+        }
+      } else if (act === 'view-pins') {
+        App.openPinsDirectoryModal();
+      } else if (act === 'save-config') {
+        const cfg = Store.state.config;
+        cfg.refugoLimitPct = U.num(root.querySelector('#sysRefugo').value);
+        cfg.shiftMinutes = Math.round(U.num(root.querySelector('#sysTurno').value));
+        cfg.shop = root.querySelector('#sysShop').value.trim() || cfg.shop;
+        cfg.pinQuality = root.querySelector('#sysPinQ').value.trim() || '9999';
+        cfg.pinLideranca = cfg.pinQuality;
+        cfg.pinRegulador = root.querySelector('#sysPinR').value.trim() || '5555';
+        cfg.pinTrocador = cfg.pinRegulador;
+        cfg.pinFerramentaria = root.querySelector('#sysPinF').value.trim() || '1212';
+        cfg.pinBorras = root.querySelector('#sysPinB').value.trim() || '1313';
+        cfg.pinPassagem = root.querySelector('#sysPinP').value.trim() || '1414';
+        U.$$('[data-mpin]', root).forEach(function (inp) {
+          const m = Store.machine(inp.getAttribute('data-mpin'));
+          if (m && inp.value.trim()) m.pin = inp.value.trim();
+        });
+        Store.commit(); U.toast('Configurações e códigos PIN salvos!', 'ok');
+      } else if (act === 'reset') {
+        U.confirm({ title: 'Resetar cache local?', text: 'Os dados locais serão limpos e recarregados da nuvem.', ok: 'Resetar', danger: true }).then(function (ok) {
+          if (!ok) return;
+          Store.reset(); Cloud.syncAll(false);
+        });
+      }
+    });
+  };
+
+  App.register(V);
+})();

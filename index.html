@@ -31,42 +31,61 @@
       </div>
       <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Projeto Indústria 4.0 • Plasmoto</span>
       <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">Ecossistema Portal Qualidade Plasmoto</h1>
-      <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">Escolha abaixo qual módulo deseja abrir — ideal para os tablets das 11 injetoras, diretoria, qualidade e ferramentaria.</p>
+      <p class="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto">Escolha qual versão do portal deseja utilizar — as duas versões compartilham os mesmos dados ao vivo na nuvem e permitem alternar entre si a qualquer momento.</p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-left">
-      <a href="./portal-qualidade-plasmoto.html" class="group rounded-3xl p-6 bg-slate-900/85 hover:bg-slate-800/90 border border-slate-700/80 hover:border-blue-400 transition shadow-xl flex flex-col justify-between gap-4">
-        <div class="space-y-2">
-          <span class="inline-block px-2.5 py-1 rounded-xl bg-blue-600/25 text-blue-300 text-[11px] font-extrabold">PRINCIPAL</span>
-          <h2 class="text-lg font-black text-white group-hover:text-sky-300 transition">Portal Qualidade SGQ 2.0</h2>
-          <p class="text-xs text-slate-300 leading-relaxed">Visão Geral das 11 injetoras, Modo TV, Tablets da Fábrica (Trocador, Regulador, Qualidade e Operador), POPs, RNC, Laudos e Aba Moldes.</p>
+    <!-- DUAS VERSÕES DO PORTAL LADO A LADO -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+      <a href="./sgq3/index.html#/geral" class="group rounded-3xl p-6 bg-gradient-to-br from-indigo-950/90 via-slate-900/90 to-blue-950/85 hover:from-indigo-900/90 hover:to-blue-900/85 border-2 border-indigo-400/70 hover:border-indigo-300 transition shadow-2xl flex flex-col justify-between gap-4">
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="inline-block px-2.5 py-1 rounded-xl bg-indigo-500/30 text-indigo-200 text-[11px] font-extrabold border border-indigo-400/40">✨ NOVO • TUDO UNIFICADO</span>
+            <span class="inline-block px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold">TABLET • CELULAR • APP PWA</span>
+          </div>
+          <h2 class="text-xl font-black text-white group-hover:text-indigo-200 transition">Portal Qualidade SGQ 3.0 (Novo)</h2>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">Nova interface unificada com todas as funções em um só lugar: Visão Geral, Fábrica (modo focado p/ Operadores em tablet), Moldes &amp; OS, Fichas Técnicas + Vídeo IA, Central da Qualidade, Borras, Passagem de Turno, POPs, PINs por função e tema Claro/Escuro.</p>
         </div>
-        <span class="text-xs font-extrabold text-sky-400">Abrir Portal →</span>
+        <span class="text-xs sm:text-sm font-extrabold text-indigo-300 group-hover:text-white transition">Abrir Novo SGQ 3.0 →</span>
       </a>
 
-      <a href="./ficha-tecnica/index.html" class="group rounded-3xl p-6 bg-slate-900/85 hover:bg-slate-800/90 border border-slate-700/80 hover:border-indigo-400 transition shadow-xl flex flex-col justify-between gap-4">
-        <div class="space-y-2">
+      <a href="./portal-qualidade-plasmoto.html" class="group rounded-3xl p-6 bg-slate-900/85 hover:bg-slate-800/90 border border-slate-700/80 hover:border-blue-400 transition shadow-xl flex flex-col justify-between gap-4">
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="inline-block px-2.5 py-1 rounded-xl bg-blue-600/25 text-blue-300 text-[11px] font-extrabold">VERSÃO CLÁSSICA</span>
+            <span class="inline-block px-2.5 py-1 rounded-xl bg-slate-700/70 text-slate-300 text-[10px] font-extrabold">MESMA NUVEM AO VIVO</span>
+          </div>
+          <h2 class="text-xl font-black text-white group-hover:text-sky-300 transition">Portal Qualidade SGQ 2.0 (Clássico)</h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Versão clássica já em uso na fábrica: Visão Geral das 11 injetoras, Modo TV, Tablets da Fábrica (Trocador, Regulador, Qualidade e Operador), POPs, RNC, Laudos e Aba Moldes — com botão no topo para ir ao SGQ 3.0.</p>
+        </div>
+        <span class="text-xs sm:text-sm font-extrabold text-sky-400">Abrir Versão Clássica →</span>
+      </a>
+    </div>
+
+    <!-- MÓDULOS INDIVIDUAIS DA VERSÃO CLÁSSICA -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+      <a href="./ficha-tecnica/index.html" class="group rounded-3xl p-5 bg-slate-900/80 hover:bg-slate-800/90 border border-slate-700/80 hover:border-indigo-400 transition shadow-xl flex flex-col justify-between gap-3">
+        <div class="space-y-1.5">
           <span class="inline-block px-2.5 py-1 rounded-xl bg-indigo-600/25 text-indigo-300 text-[11px] font-extrabold">REGULAGEM • M01–M11 • VÍDEO IA</span>
-          <h2 class="text-lg font-black text-white group-hover:text-indigo-300 transition">Ficha Técnica Digital</h2>
-          <p class="text-xs text-slate-300 leading-relaxed">Parâmetros KEBA e Chen Hsong, Importação por Vídeo do CLP (IA), Prévia A4, Diário de OP, Histórico De → Para e Gargalos.</p>
+          <h2 class="text-base font-black text-white group-hover:text-indigo-300 transition">Ficha Técnica Digital</h2>
+          <p class="text-xs text-slate-300 leading-relaxed">Parâmetros KEBA e Chen Hsong, Importação por Vídeo do CLP (IA), Prévia A4, Diário de OP e Histórico De → Para.</p>
         </div>
         <span class="text-xs font-extrabold text-indigo-400">Abrir Ficha Técnica →</span>
       </a>
 
-      <a href="./gestao-moldes-plasmoto.html" class="group rounded-3xl p-6 bg-slate-900/85 hover:bg-slate-800/90 border border-slate-700/80 hover:border-emerald-400 transition shadow-xl flex flex-col justify-between gap-4">
-        <div class="space-y-2">
+      <a href="./gestao-moldes-plasmoto.html" class="group rounded-3xl p-5 bg-slate-900/80 hover:bg-slate-800/90 border border-slate-700/80 hover:border-emerald-400 transition shadow-xl flex flex-col justify-between gap-3">
+        <div class="space-y-1.5">
           <span class="inline-block px-2.5 py-1 rounded-xl bg-emerald-600/25 text-emerald-300 text-[11px] font-extrabold">FERRAMENTARIA</span>
-          <h2 class="text-lg font-black text-white group-hover:text-emerald-300 transition">Gestão de Moldes &amp; OS</h2>
-          <p class="text-xs text-slate-300 leading-relaxed">Catálogo sincronizado, Mapa de Prateleiras A–E, Etiquetas imprimíveis, Ordens de Serviço de manutenção e controle de terceiros.</p>
+          <h2 class="text-base font-black text-white group-hover:text-emerald-300 transition">Gestão de Moldes &amp; OS</h2>
+          <p class="text-xs text-slate-300 leading-relaxed">Catálogo sincronizado, Mapa de Prateleiras A–E, Etiquetas imprimíveis, Ordens de Serviço e controle de terceiros.</p>
         </div>
         <span class="text-xs font-extrabold text-emerald-400">Abrir Ferramentaria →</span>
       </a>
 
-      <a href="./central-qualidade-plasmoto.html" class="group rounded-3xl p-6 bg-slate-900/85 hover:bg-slate-800/90 border border-slate-700/80 hover:border-orange-400 transition shadow-xl flex flex-col justify-between gap-4">
-        <div class="space-y-2">
+      <a href="./central-qualidade-plasmoto.html" class="group rounded-3xl p-5 bg-slate-900/80 hover:bg-slate-800/90 border border-slate-700/80 hover:border-orange-400 transition shadow-xl flex flex-col justify-between gap-3">
+        <div class="space-y-1.5">
           <span class="inline-block px-2.5 py-1 rounded-xl bg-orange-500/25 text-orange-300 text-[11px] font-extrabold">FERRAMENTAS SGQ</span>
-          <h2 class="text-lg font-black text-white group-hover:text-orange-300 transition">Central da Qualidade</h2>
-          <p class="text-xs text-slate-300 leading-relaxed">OEE de Injetoras, Ishikawa (6Ms), Pareto 80/20, 5 Porquês &amp; 5W2H, CEP (Cp/Cpk), FMEA (NPR), Matriz GUT e Calculadoras de Fábrica.</p>
+          <h2 class="text-base font-black text-white group-hover:text-orange-300 transition">Central da Qualidade</h2>
+          <p class="text-xs text-slate-300 leading-relaxed">OEE de Injetoras, Ishikawa (6Ms), Pareto 80/20, 5 Porquês &amp; 5W2H, CEP (Cp/Cpk), FMEA (NPR), Matriz GUT e Calculadoras.</p>
         </div>
         <span class="text-xs font-extrabold text-orange-400">Abrir Ferramentas →</span>
       </a>

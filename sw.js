@@ -1,4 +1,4 @@
-const CACHE_NAME = 'plasmoto-sgq-pwa-v4';
+const CACHE_NAME = 'plasmoto-sgq-pwa-v5';
 const CORE_ASSETS = [
   './portal-qualidade-plasmoto.html',
   './gestao-moldes-plasmoto.html',
@@ -32,8 +32,9 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // Never intercept Google Apps Script or external API writes/syncs
+  // Never intercept Google Apps Script, external APIs, or the independent SGQ 3.0 subfolder
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.includes('/sgq3/')) return;
 
   event.respondWith(
     fetch(req)

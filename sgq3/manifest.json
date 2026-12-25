@@ -1,0 +1,18 @@
+{
+  "id": "./index.html",
+  "name": "Plasmoto SGQ 3.0 — Portal da Qualidade",
+  "short_name": "Plasmoto SGQ",
+  "start_url": "./index.html#/geral",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "lang": "pt-BR",
+  "description": "Portal integrado de qualidade, produção em pé de máquina, moldes, fichas técnicas com Vídeo IA, borras e passagem de turno da Plasmoto.",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,382 @@
+/* ==========================================================================
+   Plasmoto SGQ 3.0 Integrado — store.js
+   Estado unificado + Sessão & Permissões por Perfil (Qualidade/Liderança,
+   Regulador, Trocador, Operador, Visitante) + Regras de Negócio
+   ========================================================================== */
+window.Store = (function () {
+  'use strict';
+  const KEY = 'plasmoto_sgq_v3_prod';
+  const SESSION_KEY = 'plasmoto_sgq_v3_prod_session';
+  const DATA = window.PLASMOTO_DATA;
+  let state = null;
+  let session = null;
+  const listeners = [];
+
+  const SEED_REFUGO_LOG = {
+    M01: [['Rebarba (excesso nas bordas)', 10]],
+    M02: [['Injeção incompleta (peça curta)', 24], ['Rebarba (excesso nas bordas)', 15]],
+    M03: [['Mancha de queima / ponto preto', 12]],
+    M06: [['Empenamento (peça torta)', 2]],
+    M08: [['Fragilidade / trinca ou quebra', 87]],
+    M09: [['Rebarba (excesso nas bordas)', 86]]
+  };
+
+  function buildSeed() {
+    const D = DATA;
+    const machines = U.clone(D.machines).map(function (m) {
+      const finalizada = m.status === 'Produção Finalizada';
+      const log = (SEED_REFUGO_LOG[m.id] || []).map(function (pair) {
+        return { id: U.uid('rl'), hora: '15:40', tipo: pair[0], qtd: pair[1], responsavel: 'Qualidade / SGQ' };
+      });
+      return Object.assign({}, m, {
+        workflowStage: m.workflowStage || (finalizada ? 'AGUARDANDO_LAUDO' : 'LIBERADA'),
+        bloqueadaSgq: false,
+        refugoLog: log,
+        opHistory: Array.isArray(m.opHistory) ? m.opHistory : [],
+        timer: { running: false, elapsedMs: 0, startedAt: null },
+        obs: '',
+        loadedAt: Date.now()
+      });
+    });
+
+    const molds = U.clone(D.molds);
+    molds.forEach(function (x) { x.mountedMachine = ''; x.mountedOp = ''; });
+    const byNum = {};
+    molds.forEach(function (x) { const k = String(x.molde || '').trim(); if (k && !byNum[k]) byNum[k] = x; });
+    machines.forEach(function (m) {
+      const k = String(m.molde || '').trim().replace(/^M-/, '');
+      m.molde = k;
+      if (k && byNum[k] && !byNum[k].mountedMachine) {
+        byNum[k].mountedMachine = m.id;
+        byNum[k].mountedOp = m.op;
+      }
+    });
+
+    const now = Date.now();
+    const os1Mold = byNum['115'];
+    const os2Mold = byNum['436'];
+    const movMold = byNum['277'];
+    const moldOs = [
+      {
+        id: 'OS-2026-001', moldId: os1Mold ? os1Mold.id : '', molde: '115', tipo: 'Preventiva', lockMold: true,
+        descricao: 'Revisão preventiva das saídas de gases, limpeza e lubrificação dos pinos extratores.',
+        oficina: 'Ferramentaria interna', responsavel: 'Ferramentaria', abertura: U.addDaysISO(-6),
+        prazo: U.addDaysISO(2), status: 'Em andamento', custo: 0
+      },
+      {
+        id: 'OS-2026-002', moldId: os2Mold ? os2Mold.id : '', molde: '436', tipo: 'Corretiva', lockMold: true,
+        descricao: 'Recuperação de linha de fechamento com solda e usinagem; polimento da cavidade.',
+        oficina: 'Terceiro — Retífica parceira', responsavel: 'Ferramentaria', abertura: U.addDaysISO(-2),
+        prazo: U.addDaysISO(5), status: 'Aberta', custo: 480
+      }
+    ];
+    const moldMovements = [
+      {
+        id: 'MOV-001', moldId: movMold ? movMold.id : '', molde: '277', tipo: 'Montagem', origem: 'A-33', destino: 'M06',
+        machineId: 'M06', op: '44603', responsavel: 'Trocador de Molde', data: U.addDaysISO(-3) + ' 07:40',
+        obs: 'Montagem para início da OP 44603 (Protetor Escapamento N-MAX).'
+      },
+      {
+        id: 'MOV-002', moldId: os1Mold ? os1Mold.id : '', molde: '115', tipo: 'Transferência', origem: 'CHÃO', destino: 'Ferramentaria',
+        machineId: '', op: '', responsavel: 'Ferramentaria', data: U.addDaysISO(-6) + ' 09:15',
+        obs: 'Enviado para manutenção preventiva (OS-2026-001).'
+      }
+    ];
+
+    const quality = U.clone(D.qualitySeed);
+    const laudos = U.clone(D.laudos).map(function (l) { return Object.assign({ createdAt: now }, l); });
+
+    return {
+      version: 3,
+      savedAt: now,
+      theme: 'dark',
+      ctxMachineId: 'all',
+      config: U.clone(D.config),
+      machines: machines,
+      molds: molds,
+      moldOs: moldOs,
+      moldMovements: moldMovements,
+      sheets: U.clone(D.sheets),
+      runs: U.clone(D.runs),
+      rncs: U.clone(D.rncs),
+      events: U.clone(D.events),
+      laudos: laudos,
+      quality: quality,
+      borras: [],
+      borrasCloud: [],
+      borraDraft: { polimero: 'PP (Polipropileno Industrial)', cor: 'Preto', tipo: 'Borra', local: 'Moinho' },
+      customCatalog: {},
+      lastBackupInfo: null
+    };
+  }
+
+  function migrate(s) {
+    const seed = buildSeed();
+    if (!s || typeof s !== 'object' || !Array.isArray(s.machines)) return seed;
+    const merged = Object.assign(seed, s, {
+      version: 3,
+      config: Object.assign({}, seed.config, s.config || {}),
+      quality: Object.assign({}, seed.quality, s.quality || {})
+    });
+    if (!merged.config.pinQuality) merged.config.pinQuality = '9999';
+    if (!merged.config.pinLideranca || merged.config.pinLideranca === '8888') merged.config.pinLideranca = merged.config.pinQuality || '9999';
+    if (!merged.config.pinRegulador) merged.config.pinRegulador = '5555';
+    if (!merged.config.pinTrocador) merged.config.pinTrocador = merged.config.pinRegulador || '5555';
+    if (!merged.config.pinFerramentaria) merged.config.pinFerramentaria = '1212';
+    if (!merged.config.pinBorras) merged.config.pinBorras = '1313';
+    if (!merged.config.pinPassagem) merged.config.pinPassagem = '1414';
+    if (!Array.isArray(merged.quality.actions5w2h)) {
+      merged.quality.actions5w2h = Array.isArray(merged.quality.actions) ? merged.quality.actions : seed.quality.actions5w2h;
+    }
+    if (!Array.isArray(merged.quality.tally)) merged.quality.tally = seed.quality.tally;
+    if (!Array.isArray(merged.borrasCloud)) merged.borrasCloud = [];
+    merged.machines.forEach(function (m) {
+      if (!Array.isArray(m.paradasTurno)) m.paradasTurno = [];
+      if (!Array.isArray(m.refugoLog)) m.refugoLog = [];
+      if (!Array.isArray(m.opHistory)) m.opHistory = [];
+      if (!m.timer || typeof m.timer !== 'object') m.timer = { running: false, elapsedMs: 0, startedAt: null };
+      if (m.bloqueadaSgq === undefined) m.bloqueadaSgq = false;
+      if (!m.workflowStage) m.workflowStage = m.status === 'Produção Finalizada' ? 'AGUARDANDO_LAUDO' : 'LIBERADA';
+    });
+    return merged;
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) return migrate(JSON.parse(raw));
+    } catch (e) {}
+    return buildSeed();
+  }
+  function loadSession() {
+    try {
+      // Remove sessão persistida antiga do localStorage para sempre iniciar sem PIN ao abrir o portal
+      localStorage.removeItem(SESSION_KEY);
+      const raw = sessionStorage.getItem(SESSION_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return null;
+  }
+
+  function persist(silent) {
+    state.savedAt = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { if (!silent) U.toast('Armazenamento local cheio ou bloqueado.', 'err'); }
+  }
+  function persistSession() {
+    try {
+      if (session) sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      else sessionStorage.removeItem(SESSION_KEY);
+    } catch (e) {}
+  }
+
+  const Store = {
+    KEY: KEY,
+    init: function () {
+      state = load();
+      session = loadSession();
+      persist(true);
+      return state;
+    },
+    get state() { return state; },
+    get session() { return session; },
+    setSession: function (sess) {
+      session = sess || null;
+      persistSession();
+      listeners.forEach(function (fn) { try { fn(state); } catch (e) { console.error(e); } });
+    },
+    logout: function () {
+      session = null;
+      persistSession();
+      listeners.forEach(function (fn) { try { fn(state); } catch (e) { console.error(e); } });
+    },
+
+    /* ---------- Permissões por Perfil ----------
+       Visitante (sem PIN): inicia sempre na Visão Geral (resumo público), vê menu inicial com todas as funções + POPs
+       Operador (1001–1011): tela focada da sua máquina (sidebar oculta) + botão Voltar (Resumo) e Deslogar
+       Trocador de Molde (5555): Resumo + Fábrica (Setup 1/3) + Moldes (pode abrir OS para Ferramentaria!) + POPs
+       Regulador (5555): Resumo + Fábrica (Regulagem 2/3) + Fichas Técnicas + IA + Moldes (pode abrir OS) + POPs
+       Ferramentaria (1212): Resumo + Moldes & Ferramentaria (acesso total: cadastro, etiquetas, mapa, OS, movs) + Fábrica + POPs
+       Borras (1313): Resumo + Controle de Borras & Novo Ciclo + POPs
+       Passagem de Turno (1414): Resumo + Passagem de Turno + Links + POPs
+       Qualidade & Liderança (9999): Acesso IRRESTRITO a TODAS as abas, funções e painel com todos os códigos PIN!
+    */
+    role: function () { return session && session.role ? session.role : 'VISITANTE'; },
+    isFullAccess: function () { const r = Store.role(); return r === 'QUALIDADE' || r === 'LIDERANCA'; },
+    isOperatorKiosk: function () { return Store.role() === 'OPERADOR'; },
+    canAccess: function (viewId, sub) {
+      const r = Store.role();
+      if (r === 'QUALIDADE' || r === 'LIDERANCA') return true;
+      if (viewId === 'geral') return true;
+      if (viewId === 'fabrica') return r === 'VISITANTE' || r === 'OPERADOR' || r === 'TROCADOR' || r === 'REGULADOR' || r === 'FERRAMENTARIA';
+      if (viewId === 'moldes') return r === 'FERRAMENTARIA' || r === 'TROCADOR' || r === 'REGULADOR';
+      if (viewId === 'ficha') return r === 'REGULADOR';
+      if (viewId === 'utilitarios') {
+        const sKey = sub || 'borras';
+        if (sKey === 'pops') return true;
+        if (sKey === 'borras') return r === 'BORRAS';
+        if (sKey === 'passagem') return r === 'PASSAGEM_TURNO';
+        if (sKey === 'links') return r === 'PASSAGEM_TURNO' || r === 'BORRAS';
+        return false;
+      }
+      return false; // rnc, laudos, qualidade, sistema -> exclusivo Qualidade e Liderança (9999)
+    },
+    canEditMolds: function () {
+      const r = Store.role();
+      return r === 'QUALIDADE' || r === 'LIDERANCA' || r === 'FERRAMENTARIA' || r === 'REGULADOR';
+    },
+    canManageMoldOs: function () {
+      const r = Store.role();
+      return r === 'QUALIDADE' || r === 'LIDERANCA' || r === 'FERRAMENTARIA';
+    },
+    canOpenMoldOs: function () {
+      const r = Store.role();
+      return r === 'QUALIDADE' || r === 'LIDERANCA' || r === 'FERRAMENTARIA' || r === 'TROCADOR' || r === 'REGULADOR';
+    },
+
+    save: function () { persist(false); },
+    commit: function () {
+      persist(false);
+      listeners.forEach(function (fn) { try { fn(state); } catch (e) { console.error(e); } });
+    },
+    subscribe: function (fn) { listeners.push(fn); },
+    reset: function () {
+      state = buildSeed();
+      persist(false);
+      listeners.forEach(function (fn) { fn(state); });
+    },
+    exportJSON: function () { return JSON.stringify(state, null, 2); },
+    importJSON: function (text) {
+      let obj;
+      try { obj = JSON.parse(text); } catch (e) { throw new Error('Arquivo JSON inválido.'); }
+      if (!obj || typeof obj !== 'object' || !Array.isArray(obj.machines) || !Array.isArray(obj.rncs)) {
+        throw new Error('O arquivo não parece ser um backup do Plasmoto SGQ 3.0.');
+      }
+      state = migrate(obj);
+      persist(false);
+      listeners.forEach(function (fn) { fn(state); });
+      return true;
+    },
+
+    /* ---------- Consultas & Regras ---------- */
+    machine: function (id) { return state.machines.find(function (m) { return m.id === id; }); },
+    mold: function (id) { return state.molds.find(function (m) { return m.id === id; }); },
+    sheet: function (id) { return state.sheets.find(function (s) { return s.id === id; }); },
+    sheetByMachine: function (machineId) {
+      const m = Store.machine(machineId);
+      if (m && m.peca) {
+        const exact = state.sheets.find(function (s) { return s.machineId === machineId && String(s.pieceCode || '').toUpperCase() === String(m.peca || '').toUpperCase(); });
+        if (exact) return exact;
+      }
+      return state.sheets.find(function (s) { return s.machineId === machineId; });
+    },
+    partInfo: function (code) {
+      const raw = String(code || '').trim().toUpperCase();
+      if (!raw) return null;
+      const noZero = raw.replace(/^0+/, '') || raw;
+      const pad5 = /^\d+$/.test(noZero) && noZero.length < 5 ? noZero.padStart(5, '0') : raw;
+      const cands = [raw, noZero, pad5];
+      for (let i = 0; i < cands.length; i++) {
+        if (state.customCatalog && state.customCatalog[cands[i]]) return state.customCatalog[cands[i]];
+        if (DATA.bom && DATA.bom[cands[i]]) return DATA.bom[cands[i]];
+      }
+      return null;
+    },
+    scopedMachines: function () {
+      return state.ctxMachineId && state.ctxMachineId !== 'all'
+        ? state.machines.filter(function (m) { return m.id === state.ctxMachineId; })
+        : state.machines;
+    },
+    scrapBase: function (m) {
+      const meta = Number(m.meta) || 0, prod = Number(m.prod) || 0, ref = Number(m.refugo) || 0;
+      return meta > 0 ? Math.max(meta, prod + ref) : (prod + ref);
+    },
+    scrapPct: function (m) {
+      const base = Store.scrapBase(m);
+      return base > 0 ? ((Number(m.refugo) || 0) / base) * 100 : 0;
+    },
+    isScrapAlert: function (m) {
+      return (Number(m.refugo) || 0) > 0 && Store.scrapPct(m) > (Number(state.config.refugoLimitPct) || 2.5);
+    },
+    downtime: function (m) {
+      return (m.paradasTurno || []).reduce(function (s, p) { return s + (Number(p.minutos) || 0); }, 0);
+    },
+    availability: function (m) {
+      const base = Number(state.config.shiftMinutes) || 600;
+      return U.clamp(((base - Store.downtime(m)) / base) * 100, 0, 100);
+    },
+    progress: function (m) {
+      const meta = Number(m.meta) || 0;
+      return meta > 0 ? ((Number(m.prod) || 0) / meta) * 100 : 0;
+    },
+    openRncs: function (machineId) {
+      return state.rncs.filter(function (r) { return r.maquinaId === machineId && r.status !== 'Encerrada'; });
+    },
+    awaitingLaudo: function (m) {
+      return m.workflowStage === 'AGUARDANDO_LAUDO' || (m.status === 'Produção Finalizada' && m.workflowStage !== 'LIBERADA' && m.workflowStage !== 'AGUARDANDO_SETUP');
+    },
+    addOpHistory: function (m, tipo, acao, resp) {
+      if (!m) return;
+      if (!Array.isArray(m.opHistory)) m.opHistory = [];
+      m.opHistory.unshift({
+        op: String(m.op || ''),
+        dataHora: U.isoBR(U.todayISO()).slice(0, 5) + ' ' + U.nowHM(),
+        tipo: tipo,
+        acao: acao,
+        responsavel: resp || (session ? session.label : 'SGQ')
+      });
+      if (m.opHistory.length > 50) m.opHistory.length = 50;
+    },
+    addEvent: function (evt) {
+      state.events.unshift(Object.assign({ id: U.uid('ev'), hora: U.nowHM(), ts: Date.now(), responsavel: session ? session.label : 'Portal SGQ' }, evt));
+      if (state.events.length > 150) state.events.length = 150;
+    },
+    nextId: function (prefix, list, padLen) {
+      let max = 0;
+      (list || []).forEach(function (x) {
+        const s = String(x && x.id || '');
+        if (s.indexOf(prefix) === 0) {
+          const n = parseInt(s.slice(prefix.length), 10);
+          if (isFinite(n)) max = Math.max(max, n);
+        }
+      });
+      return prefix + String(max + 1).padStart(padLen || 3, '0');
+    },
+    syncMoldMountsFromMachines: function () {
+      const byNum = {};
+      state.molds.forEach(function (x) {
+        x.mountedMachine = ''; x.mountedOp = '';
+        const k = String(x.molde || '').trim();
+        if (k && !byNum[k]) byNum[k] = x;
+      });
+      state.machines.forEach(function (m) {
+        if (m.workflowStage === 'AGUARDANDO_SETUP') return;
+        const k = String(m.molde || '').trim().replace(/^M-/, '');
+        if (k && byNum[k] && !byNum[k].mountedMachine) {
+          byNum[k].mountedMachine = m.id;
+          byNum[k].mountedOp = m.op || '';
+        }
+      });
+    },
+    moldStatus: function (mold) {
+      const os = state.moldOs.find(function (o) { return (o.moldId === mold.id || String(o.molde) === String(mold.molde)) && o.status !== 'Concluída' && o.status !== 'Cancelada'; });
+      if (os) return { key: 'manutencao', label: os.lockMold ? 'Bloqueado (OS)' : 'Em manutenção', tone: 'amber', badgeClass: 'b-warn', chipTone: 'warn', os: os };
+      if (mold.mountedMachine) {
+        return { key: 'maquina', label: 'Em máquina • ' + mold.mountedMachine, tone: 'blue', badgeClass: 'b-brand', chipTone: 'info' };
+      }
+      if (String(mold.local || '').toUpperCase() === 'INATIVO') return { key: 'inativo', label: 'Inativo', tone: 'slate', badgeClass: 'b-slate', chipTone: 'slate' };
+      return { key: 'disponivel', label: 'Disponível', tone: 'green', badgeClass: 'b-ok', chipTone: 'ok' };
+    },
+    moldLocGroup: function (loc) {
+      const s = String(loc || '').trim().toUpperCase();
+      if (!s) return 'sem';
+      if (/^[A-E]-/.test(s)) return s.charAt(0);
+      if (s === 'CHÃO' || s === 'CHAO') return 'chao';
+      if (s === 'EXTERNO') return 'externo';
+      return 'outro';
+    }
+  };
+
+  window.addEventListener('beforeunload', function () { if (state) { try { persist(true); } catch (e) {} } });
+  return Store;
+})();
