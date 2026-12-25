@@ -36,14 +36,25 @@ window.Cloud = (function () {
     const topBtn = document.getElementById('btnTopCloud');
     const topDot = document.getElementById('topCloudDot');
     const topTxt = document.getElementById('topCloudText');
+    const offBtn = document.getElementById('btnOfflineQueue');
+    const offTxt = document.getElementById('offlineQueueText');
     const sideDot = document.getElementById('sideCloudDot');
     const sideTitle = document.getElementById('sideCloudTitle');
     const sideSub = document.getElementById('sideSavedAt');
     const footNote = document.getElementById('footerCloudNote');
+    const qLen = getQueue().length;
+    const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
 
+    if (offBtn) {
+      offBtn.classList.toggle('hidden', qLen === 0 && !isOffline);
+      if (offTxt) offTxt.textContent = qLen > 0 ? (qLen + ' em cache') : 'Sem Wi-Fi';
+    }
     if (topBtn) {
       topBtn.classList.toggle('mode-test', !writeOn);
       topBtn.classList.toggle('mode-live', writeOn);
+      topBtn.title = writeOn
+        ? (anyOk ? ('Nuvem Ativa — última leitura às ' + hora + ' (clique para sincronizar)') : 'Nuvem Ativa — clique para sincronizar')
+        : 'Modo Teste Seguro — clique para sincronizar';
     }
     const dotCls = status.syncing ? 'pulse-dot info' : (writeOn ? 'pulse-dot' : 'pulse-dot warn');
     if (topDot) topDot.className = dotCls;
@@ -76,7 +87,7 @@ window.Cloud = (function () {
   async function postAppsScript(url, payload, fromQueue) {
     if (!canWrite() || !url) return false;
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      if (!fromQueue) { const q = getQueue(); q.push({ url: url, payload: payload }); saveQueue(q); }
+      if (!fromQueue) { const q = getQueue(); q.push({ url: url, payload: payload }); saveQueue(q); updateUI(); }
       return false;
     }
     try {
@@ -87,21 +98,25 @@ window.Cloud = (function () {
       });
       return true;
     } catch (e) {
-      if (!fromQueue) { const q = getQueue(); q.push({ url: url, payload: payload }); saveQueue(q); }
+      if (!fromQueue) { const q = getQueue(); q.push({ url: url, payload: payload }); saveQueue(q); updateUI(); }
       return false;
     }
   }
 
   async function flushQueue() {
-    if (!canWrite()) return;
+    if (!canWrite()) return 0;
     const q = getQueue();
-    if (!q.length) return;
+    if (!q.length) { updateUI(); return 0; }
+    let sent = 0;
     const rem = [];
     for (let i = 0; i < q.length; i++) {
       const ok = await postAppsScript(q[i].url, q[i].payload, true);
       if (!ok) { rem.push.apply(rem, q.slice(i)); break; }
+      sent++;
     }
     saveQueue(rem);
+    updateUI();
+    return sent;
   }
 
   /* ---------- 1) PORTAL & MOLDES (Apps Script summary) ---------- */
@@ -211,6 +226,50 @@ window.Cloud = (function () {
       status.portal = 'ok';
       return true;
     } catch (e) {
+      // Fallback automático via Google Sheets gviz/tq (igual ao SGQ 2.0)
+      if (CFG.sheetId) {
+        try {
+          const gUrl = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(CFG.sheetId) + '/gviz/tq?tqx=out:json&sheet=Estado_Maquinas&_t=' + Date.now();
+          const gResp = await fetch(gUrl, { cache: 'no-store' });
+          if (gResp.ok) {
+            const txt = await gResp.text();
+            const start = txt.indexOf('{'), end = txt.lastIndexOf('}');
+            if (start >= 0 && end > start) {
+              const gJson = JSON.parse(txt.slice(start, end + 1));
+              const cols = ((gJson.table && gJson.table.cols) || []).map(function (c) { return String(c.label || '').trim().toLowerCase(); });
+              const rows = (gJson.table && gJson.table.rows) || [];
+              let applied = 0;
+              rows.forEach(function (r) {
+                const vals = (r.c || []).map(function (cell) { return cell && cell.v !== null && cell.v !== undefined ? cell.v : ''; });
+                const get = function (names) {
+                  for (let i = 0; i < names.length; i++) {
+                    const idx = cols.indexOf(names[i]);
+                    if (idx >= 0 && vals[idx] !== '') return vals[idx];
+                  }
+                  return undefined;
+                };
+                const mid = String(get(['id', 'maquina', 'maquinaid', 'máquina']) || '').trim().toUpperCase();
+                const m = Store.state.machines.find(function (x) { return x.id === mid; });
+                if (!m) return;
+                const op = get(['op', 'ordem']); if (op !== undefined) m.op = String(op);
+                const peca = get(['peca', 'peça', 'codigo']); if (peca !== undefined) m.peca = String(peca);
+                const meta = get(['meta']); if (meta !== undefined && isFinite(Number(meta))) m.meta = Number(meta);
+                const prod = get(['prod', 'produzido']); if (prod !== undefined && isFinite(Number(prod))) m.prod = Number(prod);
+                const ref = get(['refugo']); if (ref !== undefined && isFinite(Number(ref))) m.refugo = Number(ref);
+                const st = get(['status']); if (st !== undefined) m.status = String(st);
+                const wg = get(['workflowstage', 'etapa']); if (wg !== undefined) m.workflowStage = String(wg);
+                const molde = get(['molde']); if (molde !== undefined) m.molde = String(molde).replace(/^M-/, '');
+                applied++;
+              });
+              if (applied > 0) {
+                Store.syncMoldMountsFromMachines();
+                status.portal = 'ok';
+                return true;
+              }
+            }
+          }
+        } catch (eGviz) {}
+      }
       status.portal = 'offline';
       return false;
     }
@@ -445,8 +504,22 @@ window.Cloud = (function () {
     Store.commit();
   }
 
+  if (typeof window !== 'undefined') {
+    window.addEventListener('online', function () {
+      updateUI();
+      flushQueue().then(function (sent) {
+        if (sent > 0) U.toast(sent + ' envio(s) pendente(s) sincronizado(s) com a nuvem!', 'ok');
+      });
+    });
+    window.addEventListener('offline', function () {
+      updateUI();
+      U.toast('Sem conexão Wi-Fi — seus apontamentos serão salvos em cache e enviados ao reconectar.', 'warn');
+    });
+  }
+
   return {
-    status: status, canWrite: canWrite, updateUI: updateUI,
+    status: status, canWrite: canWrite, updateUI: updateUI, flushQueue: flushQueue,
+    queueCount: function () { return getQueue().length; },
     syncAll: syncAll, pullPortal: pullPortal, pullFichas: pullFichas, pullCentral: pullCentral, pullBorras: pullBorras,
     pushMachine: pushMachine, pushLaudo: pushLaudo, pushRnc: pushRnc,
     pushMoldesOs: pushMoldesOs, pushMoldesMovs: pushMoldesMovs,

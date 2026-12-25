@@ -250,6 +250,7 @@
     updateSessionAndChrome(p.viewId);
     updateMachineUi();
     updateInstallUi();
+    syncWakeLock();
     closeSidebar();
     window.scrollTo(0, opts.keepScroll ? scrollY : 0);
     if (tv.open) renderTvData();
@@ -331,10 +332,45 @@
           '<div class="tv-bar' + (pct >= 100 ? ' ok' : '') + '"><i style="width:' + U.clamp(pct, 0, 100).toFixed(1) + '%"></i></div></div>';
       }).join('') + '</div>';
   }
+  /* ---------- SCREEN WAKE LOCK (TELA ACESA NO TABLET OPERADOR E MODO TV) ---------- */
+  let wakeLockSentinel = null;
+  async function syncWakeLock() {
+    if (!('wakeLock' in navigator) || !navigator.wakeLock) return;
+    const shouldHold = tv.open || Store.isOperatorKiosk();
+    if (shouldHold && document.visibilityState === 'visible') {
+      if (!wakeLockSentinel) {
+        try {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', function () { wakeLockSentinel = null; });
+        } catch (e) {}
+      }
+    } else if (!shouldHold && wakeLockSentinel) {
+      try { await wakeLockSentinel.release(); } catch (e) {}
+      wakeLockSentinel = null;
+    }
+  }
+  document.addEventListener('visibilitychange', function () { syncWakeLock(); });
+
+  /* ---------- AUTO-SYNC SILENCIOSO (45s SEM INTERROMPER DIGITAÇÃO/MODAIS) ---------- */
+  let autoSyncTimer = null;
+  function startAutoSync() {
+    if (autoSyncTimer) clearInterval(autoSyncTimer);
+    const sec = Math.max(20, Number(Store.state && Store.state.config && Store.state.config.autoSyncSec) || 45);
+    autoSyncTimer = setInterval(function () {
+      if (document.visibilityState !== 'visible') return;
+      if (tv.open) return; // Modo TV tem seu próprio ciclo de 30s
+      if (document.querySelector('#modalRoot .modal')) return;
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      Cloud.syncAll(true);
+    }, sec * 1000);
+  }
+
   function openTv() {
     const root = document.getElementById('tvRoot'); if (!root) return;
     root.innerHTML = '<div class="tv"><div class="tv-head"><div class="tv-brand"><img src="assets/logo.jpg" alt="Plasmoto" /><div><h2>Plasmoto SGQ 3.0 — Gestão à Vista</h2><p>Acompanhamento em tempo real das 11 injetoras</p></div></div><div class="tv-clock"><strong id="tvClock">--:--:--</strong><span id="tvDate"></span></div></div><div id="tvData" style="display:flex;flex-direction:column;gap:18px;flex:1"></div><button class="btn tv-exit" type="button" data-tv-close style="background:#101a2f;border-color:rgba(148,163,184,.35);color:#eaf1ff">' + U.icon('x') + 'Sair do Modo TV</button></div>';
     tv.open = true; document.body.style.overflow = 'hidden';
+    syncWakeLock();
     const tick = function () { const n = new Date(), c = document.getElementById('tvClock'); if (c) c.textContent = U.pad(n.getHours()) + ':' + U.pad(n.getMinutes()) + ':' + U.pad(n.getSeconds()); };
     tick(); renderTvData();
     tv.tClock = setInterval(tick, 1000); tv.tData = setInterval(function () { Cloud.syncAll(true); }, 30000);
@@ -345,6 +381,7 @@
     tv.open = false; clearInterval(tv.tClock); clearInterval(tv.tData);
     if (tv.keyH) document.removeEventListener('keydown', tv.keyH);
     document.getElementById('tvRoot').innerHTML = ''; document.body.style.overflow = '';
+    syncWakeLock();
   }
   App.openTv = openTv;
 
@@ -441,11 +478,19 @@
       if (Store.isFullAccess()) App.go('#/sistema');
       else Cloud.syncAll(false);
     });
+    const btnOff = document.getElementById('btnOfflineQueue');
+    if (btnOff) btnOff.addEventListener('click', function () {
+      Cloud.flushQueue().then(function (sent) {
+        if (sent > 0) U.toast(sent + ' envio(s) pendente(s) reenviado(s)!', 'ok');
+        else Cloud.syncAll(false);
+      });
+    });
     const btnPins = document.getElementById('btnPinsDir');
     if (btnPins) btnPins.addEventListener('click', function () { App.openPinsDirectoryModal(); });
     const btnInstall = document.getElementById('btnInstallApp');
     if (btnInstall) btnInstall.addEventListener('click', function () { closeSidebar(); App.triggerInstallApp(); });
     initPwa();
+    startAutoSync();
     const btnOpBack = document.getElementById('btnOpBack');
     if (btnOpBack) btnOpBack.addEventListener('click', function () {
       const p = parseHash(), sess = Store.session;

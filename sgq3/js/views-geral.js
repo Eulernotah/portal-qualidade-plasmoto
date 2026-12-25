@@ -213,6 +213,7 @@
         '<div class="page-actions">' +
           '<a class="btn" href="../portal-qualidade-plasmoto.html">' + U.icon('rotate') + 'Versão Clássica (2.0)</a>' +
           '<button class="btn" type="button" data-act="open-pins">' + U.icon('lock') + 'Ver Todos os PINs</button>' +
+          '<button class="btn" type="button" data-act="print-summary">' + U.icon('printer') + 'Resumo A4</button>' +
           '<button class="btn" type="button" data-act="sync">' + U.icon('refresh') + 'Sincronizar Nuvem</button>' +
           '<button class="btn" type="button" data-act="goto-fabrica">' + U.icon('factory') + 'Abrir Fábrica</button>' +
           '<button class="btn btn-primary" type="button" data-act="tv">' + U.icon('tv') + 'Modo TV</button>' +
@@ -261,6 +262,39 @@
       }).join('') + '</div>';
   };
 
+  function printShiftSummaryA4() {
+    const d = dashboardData(), s = d.s, cfg = s.config;
+    const rows = s.machines.map(function (m) {
+      const st = U.machineStatus(m), pct = Store.progress(m), sp = Store.scrapPct(m), dn = Store.downtime(m);
+      return '<tr><td><b>' + m.id + '</b> — ' + U.esc(m.shortName) + '</td><td>' + U.esc(m.op || '—') + '</td><td>' + U.esc(m.peca || '—') + '</td>' +
+        '<td>' + U.fmt(m.prod, 0) + ' / ' + U.fmt(m.meta, 0) + ' (' + U.fmt(pct, 0) + '%)</td>' +
+        '<td>' + U.fmt(m.refugo, 0) + ' (' + U.fmt(sp, 2) + '%)</td><td>' + U.fmtMin(dn) + '</td><td>' + U.esc(st.label) + '</td></tr>';
+    }).join('');
+    const rncRows = d.openRncs.length
+      ? d.openRncs.map(function (r) { return '<tr><td><b>' + U.esc(r.id) + '</b></td><td>' + U.esc(r.maquinaId || '—') + '</td><td>' + U.esc(r.gravidade || '—') + '</td><td>' + U.esc(r.descricao || '') + '</td><td>' + U.esc(r.status || 'Aberta') + '</td></tr>'; }).join('')
+      : '<tr><td colspan="5">Nenhuma RNC em aberto no momento.</td></tr>';
+    const html = '<div class="a4">' +
+      '<div class="a4-head"><img src="assets/logo.jpg" alt="Plasmoto" /><div class="a4-company"><strong>' + U.esc(cfg.shop) + '</strong>Relatório Executivo do Turno • SGQ 3.0<br/>Emitido em ' + U.isoBR(U.todayISO()) + ' às ' + U.nowHM() + '</div></div>' +
+      '<h1>Resumo Executivo da Produção &amp; Qualidade</h1>' +
+      '<div class="a4-sub">Responsável: ' + U.esc(Store.session ? Store.session.label : 'Qualidade / Liderança') + '</div>' +
+      '<div class="a4-kv">' +
+        '<div><span>Produção / Meta</span><b>' + U.fmt(d.prod, 0) + ' / ' + U.fmt(d.meta, 0) + ' pçs (' + U.fmt(d.progress, 1) + '%)</b></div>' +
+        '<div><span>Refugo Acumulado</span><b>' + U.fmt(d.ref, 0) + ' pçs (' + U.fmt(d.refPct, 2) + '%)</b></div>' +
+        '<div><span>Paradas / Disponib.</span><b>' + U.fmtMin(d.down) + ' (' + U.fmt(d.avail, 1) + '%)</b></div>' +
+        '<div><span>Em Produção</span><b>' + d.emProd + ' de ' + s.machines.length + ' injetoras</b></div>' +
+        '<div><span>Aguardando Laudo</span><b>' + d.awaiting.length + ' OP(s)</b></div>' +
+        '<div><span>RNCs Abertas</span><b>' + d.openRncs.length + ' registro(s)</b></div>' +
+      '</div>' +
+      '<h2>1. Situação das 11 Injetoras (M01–M11)</h2>' +
+      '<table><thead><tr><th>Máquina</th><th>OP</th><th>Peça</th><th>Produção / Meta</th><th>Refugo</th><th>Paradas</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<h2>2. RNCs em Aberto (' + d.openRncs.length + ')</h2>' +
+      '<table><thead><tr><th>ID</th><th>Máq.</th><th>Gravidade</th><th>Descrição</th><th>Status</th></tr></thead><tbody>' + rncRows + '</tbody></table>' +
+      '<div class="a4-sign"><div>Qualidade / SGQ</div><div>Liderança de Produção</div><div>Diretoria / Gerência</div></div>' +
+      '<div class="a4-foot"><span>Plasmoto SGQ 3.0 Integrado</span><span>' + U.isoBR(U.todayISO()) + ' ' + U.nowHM() + '</span></div>' +
+    '</div>';
+    U.printHTML('Resumo do Turno — Plasmoto SGQ', html);
+  }
+
   V.mount = function (root) {
     const tbody = root.querySelector('#dashMachines');
     if (tbody) {
@@ -284,6 +318,7 @@
       const act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
       if (act === 'laudo') App.openLaudoModal(id);
       else if (act === 'open-pins') App.openPinsDirectoryModal();
+      else if (act === 'print-summary') printShiftSummaryA4();
       else if (act === 'goto-machine') App.go('#/fabrica/' + id);
       else if (act === 'goto-rnc') App.go('#/rnc');
       else if (act === 'goto-os') App.go('#/moldes/os');

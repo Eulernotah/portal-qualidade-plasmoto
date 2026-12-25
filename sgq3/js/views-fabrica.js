@@ -13,6 +13,7 @@
   let filter = 'todas';
   let search = '';
   let swInterval = null;
+  let quickLockUntil = 0;
 
   const STOP_REASONS = ['Setup / troca de molde', 'Regulagem de processo', 'Limpeza de máquina', 'Falta de matéria-prima / estufa', 'Manutenção corretiva', 'Troca de cor / purga', 'Ajuste de moinho', 'Refeição / intervalo', 'Outros'];
   const MOINHO_OPTS = ['Desligado (aguarda tomada)', 'Ligado', 'Ligado (moendo refugo)', 'Em pé de máquina (ABS)', 'Centro de moagem', 'Limpeza / troca de facas', 'Manutenção'];
@@ -206,6 +207,22 @@
       : '';
 
     /* ----- Bloco de Produção (Operador / Qualidade) ----- */
+    const moldRef = s.molds.find(function (x) {
+      if (m.molde && String(x.molde).trim() === String(m.molde).trim()) return true;
+      if (m.peca && String(x.codigo || '').trim().toUpperCase() === String(m.peca).trim().toUpperCase()) return true;
+      return false;
+    });
+    const pcaCxa = moldRef && Number(moldRef.pcaCxa) > 0 ? Math.round(Number(moldRef.pcaCxa)) : 0;
+    const quickChips =
+      '<div class="row wrap gap-6 mt-12">' +
+        '<span class="tiny muted strong upper" style="margin-right:2px">Soma rápida:</span>' +
+        (pcaCxa > 0 ? '<button type="button" class="btn btn-xs btn-ok" data-qadd="' + pcaCxa + '">' + U.icon('package', 'sm') + '+1 Caixa (' + pcaCxa + ' pçs)</button>' : '') +
+        '<button type="button" class="btn btn-xs" data-qadd="10">+10</button>' +
+        '<button type="button" class="btn btn-xs" data-qadd="50">+50</button>' +
+        '<button type="button" class="btn btn-xs" data-qadd="100">+100</button>' +
+        '<button type="button" class="btn btn-xs btn-ghost" data-qadd="0">Zerar</button>' +
+      '</div>';
+
     const prodCard =
       '<div class="card"><div class="card-h"><div><h3 class="card-title">' + U.icon('target') + 'Produção da OP ' + U.esc(m.op || '—') + '</h3><p class="card-sub">' + U.esc(m.peca || '—') + ' — ' + U.esc(m.descricao || 'Sem descrição') + '</p></div>' +
         '<span class="badge lg ' + st.badgeClass + '"><span class="dot"></span>' + U.esc(st.label) + '</span></div>' +
@@ -219,11 +236,12 @@
           '</div>' +
           (!isOp ? '' : (!canProduce
             ? '<div class="alert info mt-16">' + U.icon('lock') + '<div><strong>Apontamentos de produção bloqueados nesta etapa (' + U.esc(st.label) + ').</strong> Conclua o fluxo de liberação para apontar peças.</div></div>'
-            : '<form id="quickForm" class="quick-form mt-16" autocomplete="off">' +
+            : quickChips +
+              '<form id="quickForm" class="quick-form mt-12" autocomplete="off">' +
                 '<div class="field narrow"><label for="qBoas">+ Peças boas</label><input class="input mono" id="qBoas" type="number" min="0" step="1" inputmode="numeric" placeholder="0" /></div>' +
                 '<div class="field narrow"><label for="qRef">+ Refugo</label><input class="input mono" id="qRef" type="number" min="0" step="1" inputmode="numeric" placeholder="0" /></div>' +
                 '<div class="field"><label for="qTipo">Motivo do refugo</label><select class="select" id="qTipo">' + REFUGO_TIPOS.map(function (t) { return '<option value="' + U.esc(t) + '"' + (/Rebarba/.test(t) ? ' selected' : '') + '>' + U.esc(t) + '</option>'; }).join('') + '</select></div>' +
-                '<button class="btn btn-primary" type="submit">' + U.icon('plus') + 'Lançar apontamento</button>' +
+                '<button class="btn btn-primary" type="submit" id="btnQuickSubmit">' + U.icon('plus') + 'Lançar apontamento</button>' +
               '</form>' +
               '<div class="row between wrap mt-12"><span class="hint">Operador atual: <strong>' + U.esc(m.lastOperator || sess.operatorName) + '</strong></span><button class="btn btn-sm btn-warn" type="button" data-act="finalizar">' + U.icon('flag') + 'Finalizar OP (Enviar p/ Laudo)</button></div>')) +
         '</div></div>';
@@ -491,10 +509,14 @@
     const quick = root.querySelector('#quickForm');
     if (quick) quick.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (Date.now() < quickLockUntil) { U.toast('Aguarde um instante antes de lançar novamente.', 'info'); return; }
       const boas = Math.round(U.num(root.querySelector('#qBoas').value));
       const ref = Math.round(U.num(root.querySelector('#qRef').value));
       const tipo = root.querySelector('#qTipo').value;
       if (boas <= 0 && ref <= 0) { U.toast('Informe peças boas e/ou refugo.', 'warn'); return; }
+      quickLockUntil = Date.now() + 1500;
+      const btnSub = root.querySelector('#btnQuickSubmit');
+      if (btnSub) { btnSub.disabled = true; btnSub.textContent = 'Registrado ✓'; }
       m.prod = (Number(m.prod) || 0) + boas;
       m.refugo = (Number(m.refugo) || 0) + ref;
       m.lastOperator = Store.session.operatorName || m.lastOperator;
@@ -508,6 +530,16 @@
     });
 
     root.addEventListener('click', function (e) {
+      const qa = e.target.closest('[data-qadd]');
+      if (qa) {
+        const inp = root.querySelector('#qBoas');
+        if (inp) {
+          const add = Number(qa.getAttribute('data-qadd')) || 0;
+          inp.value = add === 0 ? '' : String((Math.round(U.num(inp.value)) || 0) + add);
+          inp.focus();
+        }
+        return;
+      }
       const pv = e.target.closest('[data-play-vid]'); if (pv) { App.openVideoModal(pv.getAttribute('data-play-vid')); return; }
       const ds = e.target.closest('[data-del-stop]');
       if (ds) {

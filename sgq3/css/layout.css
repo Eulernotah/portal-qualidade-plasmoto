@@ -140,9 +140,10 @@ html[data-theme="light"] .theme-pill .ico { color: var(--brand); }
   .cols-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cmd-btn span, .cmd-btn kbd { display: none; }
   .cmd-btn { padding: 0; width: 34px; justify-content: center; }
-  .machine-picker select { max-width: 118px; }
-  .cloud-pill { padding: 0 8px; font-size: 11px; }
-  .session-pill { padding: 0 9px; font-size: 11.5px; max-width: 168px; overflow: hidden; text-overflow: ellipsis; }
+  .machine-picker select { max-width: 136px; }
+  #btnTopCloud #topCloudText { display: none; }
+  #btnTopCloud { padding: 0 9px; }
+  .session-pill { padding: 0 10px; font-size: 12px; max-width: 210px; overflow: hidden; text-overflow: ellipsis; }
 }
 @media (max-width: 1180px) {
   .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

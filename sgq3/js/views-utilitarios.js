@@ -158,9 +158,9 @@
       '<div class="grid cols-3 mb-16">' + Object.keys(cat).map(function (k) {
         const p = cat[k], has = p.slides && p.slides.length && !p.pending;
         return '<article class="card pop-card">' +
-          (has ? '<div class="pop-cover"><img src="' + U.esc(p.slides[0].img) + '" alt="" loading="lazy" /><span class="badge b-ok">Ativo</span><span class="pop-count">' + p.slides.length + ' slides</span></div>'
-            : '<div class="pop-cover" style="display:grid;place-items:center;min-height:140px">' + U.icon('clock') + '<span class="badge b-warn" style="position:absolute;top:9px;left:9px">Em preparação</span></div>') +
-          '<div class="pop-body"><h3>' + U.esc(p.label) + '</h3><p>' + U.esc(p.statusText) + '</p><button class="btn btn-sm btn-primary w-100 mt-auto" type="button" data-pop-open="' + U.esc(k) + '">' + U.icon('eye') + (has ? 'Abrir Slides' : 'Ver status') + '</button></div></article>';
+          (has ? '<div class="pop-cover"><img src="' + U.esc(p.slides[0].img) + '" alt="" loading="lazy" /><span class="pop-count">' + p.slides.length + ' slides</span></div>'
+            : '<div class="pop-cover" style="display:grid;place-items:center;min-height:140px">' + U.icon('clock') + '</div>') +
+          '<div class="pop-body"><div class="row between gap-6"><h3>' + U.esc(p.label) + '</h3><span class="badge ' + (has ? 'b-ok' : 'b-warn') + '">' + (has ? 'Ativo' : 'Em preparação') + '</span></div><p>' + U.esc(p.statusText) + '</p><button class="btn btn-sm btn-primary w-100 mt-auto" type="button" data-pop-open="' + U.esc(k) + '">' + U.icon('eye') + (has ? 'Abrir Slides' : 'Ver status') + '</button></div></article>';
       }).join('') + '</div>' +
       '<div class="section-title">' + U.icon('video') + 'Vídeos POP (Player Embutido)</div>' +
       '<div class="grid cols-2">' + Object.keys(vids).map(function (k) {
