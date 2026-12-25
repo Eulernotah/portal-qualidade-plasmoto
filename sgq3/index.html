@@ -104,6 +104,8 @@
     <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></symbol>
     <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
     <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8Z"/><circle cx="7" cy="7" r="1.5"/></symbol>
+    <symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-minimize" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></symbol>
   </svg>
 
   <div id="app" class="app">
@@ -160,6 +162,10 @@
             <button class="btn btn-sm" id="btnOpBack" type="button">
               <svg class="ico sm"><use href="#i-arrow-left"/></svg>
               <span id="btnOpBackLabel">Voltar</span>
+            </button>
+            <button class="btn btn-sm" id="btnOpFullscreen" type="button" title="Alternar modo tela cheia no tablet">
+              <svg class="ico sm"><use href="#i-maximize"/></svg>
+              <span>Tela Cheia</span>
             </button>
             <button class="btn btn-sm btn-danger" id="btnOpLogout" type="button">
               <svg class="ico sm"><use href="#i-logout"/></svg>

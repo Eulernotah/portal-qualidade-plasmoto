@@ -316,6 +316,7 @@ window.Cloud = (function () {
         if (remote.pareto) q.pareto = remote.pareto;
         if (remote.fiveWhys) q.fiveWhys = remote.fiveWhys;
         if (Array.isArray(remote.actions5w2h)) q.actions5w2h = remote.actions5w2h;
+        if (Array.isArray(remote.passagensTurno)) q.passagensTurno = remote.passagensTurno;
         if (remote.cep) q.cep = remote.cep;
         if (Array.isArray(remote.tally)) q.tally = remote.tally;
         if (Array.isArray(remote.fmea)) q.fmea = remote.fmea;

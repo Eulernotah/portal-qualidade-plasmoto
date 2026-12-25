@@ -250,6 +250,7 @@
     updateSessionAndChrome(p.viewId);
     updateMachineUi();
     updateInstallUi();
+    updateFullscreenUi();
     syncWakeLock();
     closeSidebar();
     window.scrollTo(0, opts.keepScroll ? scrollY : 0);
@@ -332,6 +333,60 @@
           '<div class="tv-bar' + (pct >= 100 ? ' ok' : '') + '"><i style="width:' + U.clamp(pct, 0, 100).toFixed(1) + '%"></i></div></div>';
       }).join('') + '</div>';
   }
+  /* ---------- TELA CHEIA (MODO POSTO DE TRABALHO EM TABLET) ---------- */
+  let opPseudoFs = false;
+  let opHadNativeFs = false;
+  function isFullscreenNow() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement) || opPseudoFs;
+  }
+  function updateFullscreenUi() {
+    const fs = isFullscreenNow();
+    const label = fs ? 'Sair Tela Cheia' : 'Tela Cheia';
+    const ico = fs ? 'minimize' : 'maximize';
+    document.body.classList.toggle('op-fs-active', fs && Store.isOperatorKiosk());
+    const btnTop = document.getElementById('btnOpFullscreen');
+    if (btnTop) {
+      btnTop.innerHTML = U.icon(ico, 'sm') + '<span>' + label + '</span>';
+      btnTop.classList.toggle('btn-primary', fs);
+    }
+    U.$$('[data-act="op-fullscreen"]').forEach(function (b) {
+      b.innerHTML = U.icon(ico, 'sm') + '<span>' + label + '</span>';
+      b.classList.toggle('btn-primary', fs);
+    });
+  }
+  App.isFullscreen = isFullscreenNow;
+  App.toggleFullscreen = function () {
+    const doc = document, rootEl = document.documentElement;
+    const nativeFs = Boolean(doc.fullscreenElement || doc.webkitFullscreenElement);
+    if (nativeFs || opPseudoFs) {
+      opPseudoFs = false;
+      opHadNativeFs = false;
+      const ex = doc.exitFullscreen || doc.webkitExitFullscreen;
+      if (nativeFs && ex) { try { Promise.resolve(ex.call(doc)).catch(function () {}); } catch (e) {} }
+      updateFullscreenUi();
+      return;
+    }
+    // Ativa imediatamente o modo expandido (oculta topbar/rodapé) e solicita Fullscreen nativo em paralelo
+    opPseudoFs = true;
+    updateFullscreenUi();
+    const req = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen;
+    if (req) {
+      try {
+        Promise.resolve(req.call(rootEl))
+          .then(function () { if (document.fullscreenElement || document.webkitFullscreenElement) opHadNativeFs = true; updateFullscreenUi(); })
+          .catch(function () { updateFullscreenUi(); });
+      } catch (e) {}
+    }
+  };
+  const onFsChange = function () {
+    const nativeFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    if (nativeFs) opHadNativeFs = true;
+    else if (opHadNativeFs) { opHadNativeFs = false; opPseudoFs = false; }
+    updateFullscreenUi();
+  };
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+
   /* ---------- SCREEN WAKE LOCK (TELA ACESA NO TABLET OPERADOR E MODO TV) ---------- */
   let wakeLockSentinel = null;
   async function syncWakeLock() {
@@ -497,8 +552,11 @@
       if (p.viewId === 'geral' && sess && sess.machineId) App.go('#/fabrica/' + sess.machineId);
       else App.go('#/geral');
     });
+    const btnOpFs = document.getElementById('btnOpFullscreen');
+    if (btnOpFs) btnOpFs.addEventListener('click', function () { App.toggleFullscreen(); });
     const btnOpLogout = document.getElementById('btnOpLogout');
     if (btnOpLogout) btnOpLogout.addEventListener('click', function () {
+      if (isFullscreenNow()) App.toggleFullscreen();
       Store.logout();
       U.toast('Você foi deslogado. Retornando à Visão Geral.', 'info');
       App.go('#/geral');

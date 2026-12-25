@@ -129,6 +129,7 @@ window.Store = (function () {
       merged.quality.actions5w2h = Array.isArray(merged.quality.actions) ? merged.quality.actions : seed.quality.actions5w2h;
     }
     if (!Array.isArray(merged.quality.tally)) merged.quality.tally = seed.quality.tally;
+    if (!Array.isArray(merged.quality.passagensTurno)) merged.quality.passagensTurno = [];
     if (!Array.isArray(merged.borrasCloud)) merged.borrasCloud = [];
     merged.machines.forEach(function (m) {
       if (!Array.isArray(m.paradasTurno)) m.paradasTurno = [];

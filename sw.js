@@ -1,4 +1,4 @@
-const CACHE_NAME = 'plasmoto-sgq-pwa-v5';
+const CACHE_NAME = 'plasmoto-sgq-pwa-v6';
 const CORE_ASSETS = [
   './portal-qualidade-plasmoto.html',
   './gestao-moldes-plasmoto.html',

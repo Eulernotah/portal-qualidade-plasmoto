@@ -329,7 +329,10 @@
               '<button class="btn btn-sm" type="button" data-act="op-back">' + U.icon('arrow-left', 'sm') + 'Voltar (Resumo)</button>' +
               '<span class="badge lg b-brand">' + U.icon('user', 'sm') + 'Posto ativo: ' + U.esc(sess.label) + '</span>' +
             '</div>' +
-            '<button class="btn btn-sm btn-danger" type="button" data-act="op-logout">' + U.icon('logout', 'sm') + 'Deslogar</button>' +
+            '<div class="row gap-8 wrap">' +
+              '<button class="btn btn-sm' + (App.isFullscreen && App.isFullscreen() ? ' btn-primary' : '') + '" type="button" data-act="op-fullscreen">' + U.icon(App.isFullscreen && App.isFullscreen() ? 'minimize' : 'maximize', 'sm') + '<span>' + (App.isFullscreen && App.isFullscreen() ? 'Sair Tela Cheia' : 'Tela Cheia') + '</span></button>' +
+              '<button class="btn btn-sm btn-danger" type="button" data-act="op-logout">' + U.icon('logout', 'sm') + 'Deslogar</button>' +
+            '</div>' +
           '</div>'
         : '<a class="back-link" href="#/fabrica">' + U.icon('arrow-left', 'sm') + 'Voltar para lista de máquinas</a>') +
       '<div class="mach-hero">' +
@@ -551,7 +554,8 @@
       const b = e.target.closest('[data-act]'); if (!b) return;
       const act = b.getAttribute('data-act');
       if (act === 'op-back') App.go('#/geral');
-      else if (act === 'op-logout') { Store.logout(); U.toast('Você foi deslogado. Retornando à Visão Geral.', 'info'); App.go('#/geral'); }
+      else if (act === 'op-fullscreen') App.toggleFullscreen();
+      else if (act === 'op-logout') { if (App.isFullscreen && App.isFullscreen()) App.toggleFullscreen(); Store.logout(); U.toast('Você foi deslogado. Retornando à Visão Geral.', 'info'); App.go('#/geral'); }
       else if (act === 'open-os-mold') { if (typeof App.openMoldOsModal === 'function') App.openMoldOsModal(m.molde || ''); else App.go('#/moldes/os'); }
       else if (act === 'rnc') App.openRncModal({ machineId: m.id });
       else if (act === 'sheet') { const sh = Store.sheetByMachine(m.id); App.go(sh ? '#/ficha/' + sh.id : '#/ficha'); }

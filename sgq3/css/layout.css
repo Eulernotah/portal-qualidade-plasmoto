@@ -9,6 +9,9 @@
 .app.operator-kiosk .side-overlay,
 .app.operator-kiosk .bottom-nav,
 .app.operator-kiosk .menu-btn { display: none !important; }
+body.op-fs-active .topbar,
+body.op-fs-active .app-footer { display: none !important; }
+body.op-fs-active .view-root { padding-top: 10px; padding-bottom: 14px; max-width: 100%; }
 
 .sidebar {
   position: sticky; top: 0; height: 100vh; z-index: 40;

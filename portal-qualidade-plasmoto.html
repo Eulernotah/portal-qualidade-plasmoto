@@ -1317,6 +1317,10 @@
               <label for="wsMachineSelect" class="text-xs font-bold text-slate-600">Máquina:</label>
               <select id="wsMachineSelect" class="text-xs font-bold border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 text-slate-900 focus:border-blue-500 outline-none"></select>
             </div>
+            <button id="btnWsFullscreen" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition cursor-pointer" title="Alternar modo tela cheia no posto de trabalho">
+              <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+              <span id="btnWsFullscreenLabel">Tela Cheia</span>
+            </button>
             <button id="btnWsOpenRnc" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition cursor-pointer">
               <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
               <span>Abrir RNC</span>
@@ -8801,7 +8805,58 @@
           renderFabrica();
         });
 
+        // Workspace Fullscreen Toggle (Posto de Trabalho em Tablet)
+        let wsPseudoFs = false;
+        let wsHadNativeFs = false;
+        const syncWsFullscreenUI = () => {
+          const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement) || wsPseudoFs;
+          const btn = document.getElementById('btnWsFullscreen');
+          const lbl = document.getElementById('btnWsFullscreenLabel');
+          const hdr = document.querySelector('header.glass-header');
+          if (hdr) hdr.style.display = isFs ? 'none' : '';
+          if (lbl) lbl.textContent = isFs ? 'Sair Tela Cheia' : 'Tela Cheia';
+          if (btn) {
+            btn.className = isFs
+              ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-600 text-xs font-bold transition cursor-pointer shadow-sm'
+              : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition cursor-pointer';
+          }
+        };
+        const toggleWsFullscreen = () => {
+          const doc = document, rootEl = document.documentElement;
+          const nativeFs = Boolean(doc.fullscreenElement || doc.webkitFullscreenElement);
+          if (nativeFs || wsPseudoFs) {
+            wsPseudoFs = false;
+            wsHadNativeFs = false;
+            const ex = doc.exitFullscreen || doc.webkitExitFullscreen;
+            if (nativeFs && ex) { try { Promise.resolve(ex.call(doc)).catch(() => {}); } catch (e) {} }
+            syncWsFullscreenUI();
+            return;
+          }
+          // Ativa modo expandido imediatamente e solicita Fullscreen nativo em paralelo
+          wsPseudoFs = true;
+          syncWsFullscreenUI();
+          const req = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen;
+          if (req) {
+            try {
+              Promise.resolve(req.call(rootEl))
+                .then(() => { if (document.fullscreenElement || document.webkitFullscreenElement) wsHadNativeFs = true; syncWsFullscreenUI(); })
+                .catch(() => { syncWsFullscreenUI(); });
+            } catch (e) {}
+          }
+        };
+        const btnWsFs = document.getElementById('btnWsFullscreen');
+        if (btnWsFs) btnWsFs.addEventListener('click', toggleWsFullscreen);
+        const onWsFsChange = () => {
+          const nativeFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+          if (nativeFs) wsHadNativeFs = true;
+          else if (wsHadNativeFs) { wsHadNativeFs = false; wsPseudoFs = false; }
+          syncWsFullscreenUI();
+        };
+        document.addEventListener('fullscreenchange', onWsFsChange);
+        document.addEventListener('webkitfullscreenchange', onWsFsChange);
+
         document.getElementById('btnWsLogout').addEventListener('click', () => {
+          if (document.fullscreenElement || document.webkitFullscreenElement || wsPseudoFs) toggleWsFullscreen();
           const prevSess = state.session;
           if (prevSess) {
             const targetId = prevSess.machineId || state.selectedMachineId;
