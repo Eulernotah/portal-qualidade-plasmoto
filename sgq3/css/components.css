@@ -212,6 +212,16 @@
 .tv-pill.warn { background: rgba(251, 191, 36, .18); color: #fbbf24; } .tv-pill.danger { background: rgba(251, 113, 133, .2); color: #fb7185; } .tv-pill.info { background: rgba(56, 189, 248, .18); color: #38bdf8; } .tv-pill.slate { background: rgba(148, 163, 184, .18); color: #b6c3d8; }
 .tv-mach .tv-op { font-size: clamp(11px, 1.4vh, 14px); color: #dbe6fb; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tv-mach .tv-desc { font-size: clamp(10.5px, 1.25vh, 12.5px); color: #93a7c9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tv-alerts { display: flex; flex-direction: column; gap: 3px; }
+.tv-alert-strip { padding: clamp(3px, 0.45vh, 6px) 8px; border-radius: 7px; font-size: clamp(9.5px, 1.1vh, 11.5px); font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-alert-strip.warn { background: #fef3c7; color: #78350f; }
+.tv-alert-strip.danger { background: #ffe4e6; color: #9f1239; }
+.tv-alert-strip.info { background: #e0f2fe; color: #075985; }
+.tv-alert-strip.violet { background: #ede9fe; color: #4c1d95; }
+.tv-op-line { font-size: clamp(9.5px, 1.08vh, 11.5px); color: #93a7c9; display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-op-line .dot-on { width: 7px; height: 7px; border-radius: 50%; background: #34d399; flex: none; }
+.tv-op-line .dot-off { width: 7px; height: 7px; border-radius: 50%; background: #64748b; flex: none; }
+.tv-op-line b { color: #e2e8f0; font-weight: 700; }
 .tv-mini-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(4px, 0.5vw, 8px); }
 .tv-mini { background: rgba(10, 18, 34, .78); border: 1px solid rgba(148, 163, 184, .14); border-radius: 9px; padding: clamp(4px, 0.6vh, 7px) 6px; text-align: center; }
 .tv-mini span { display: block; font-size: clamp(8.5px, 0.95vh, 10px); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #8fa6cc; }

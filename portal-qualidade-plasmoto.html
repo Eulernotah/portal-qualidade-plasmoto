@@ -665,6 +665,60 @@
     html.tv-mode .machine-card .tv-hide-actions {
       display: none !important;
     }
+
+    /* ===== MODO TV VISUAL SGQ 3.0 UNIFICADO (4x3 FULL-SCREEN) ===== */
+    #tv3Root { display: none; }
+    html.tv-mode #tv3Root { display: block !important; }
+    .tv3 { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; gap: clamp(8px, 1.2vh, 14px); padding: clamp(10px, 1.4vh, 18px) clamp(12px, 1.6vw, 24px); height: 100vh; height: 100dvh; overflow: hidden; color: #eaf1ff; background: radial-gradient(1200px 600px at 85% -10%, rgba(79, 107, 247, .28), transparent 60%), radial-gradient(900px 500px at 0% 110%, rgba(34, 197, 94, .16), transparent 55%), #050912; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tv3-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex: 0 0 auto; }
+    .tv3-head-right { display: flex; align-items: center; gap: 14px; }
+    .tv3-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .tv3-brand img { width: clamp(40px, 4.8vh, 52px); height: clamp(40px, 4.8vh, 52px); border-radius: 50%; background: #fff; object-fit: cover; flex: none; }
+    .tv3-brand h2 { font-size: clamp(16px, 2.2vh, 24px); font-weight: 800; letter-spacing: -.02em; white-space: nowrap; margin: 0; color: #f8fafc; }
+    .tv3-brand p { margin: 1px 0 0; color: #93a7c9; font-size: clamp(11px, 1.3vh, 13px); white-space: nowrap; }
+    .tv3-clock strong { display: block; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: clamp(22px, 3.4vh, 36px); font-weight: 800; letter-spacing: -.03em; line-height: 1; color: #f8fafc; }
+    .tv3-exit { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 10px; background: #101a2f; border: 1px solid rgba(148, 163, 184, .35); color: #eaf1ff; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .tv3-exit:hover { background: #1b2a47; }
+    .tv3-grid { display: grid; gap: clamp(8px, 1vh, 14px); grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); flex: 1 1 auto; min-height: 0; height: 100%; }
+    .tv3-mach { background: rgba(15, 25, 46, .86); border: 1px solid rgba(148, 163, 184, .2); border-left: 4px solid var(--tone, #5b76ff); border-radius: 14px; padding: clamp(9px, 1.2vh, 14px) clamp(11px, 1vw, 16px); display: flex; flex-direction: column; justify-content: space-between; gap: clamp(4px, 0.7vh, 8px); min-height: 0; overflow: hidden; }
+    .tv3-mach.is-alert { border-color: rgba(251, 191, 36, .55); --tone: #fbbf24; }
+    .tv3-mach.is-danger { border-color: rgba(251, 113, 133, .65); --tone: #fb7185; }
+    .tv3-mach.is-ok { --tone: #34d399; }
+    .tv3-mach.is-info { --tone: #38bdf8; }
+    .tv3-mach-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tv3-mach-id { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+    .tv3-mach-id b { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: clamp(18px, 2.5vh, 28px); font-weight: 900; line-height: 1; color: #f8fafc; }
+    .tv3-mach-id span { font-size: clamp(10.5px, 1.3vh, 13px); color: #a9bbd9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tv3-pill { display: inline-flex; align-items: center; gap: 5px; font-size: clamp(10px, 1.15vh, 12px); font-weight: 750; padding: 3px 9px; border-radius: 999px; background: rgba(52, 211, 153, .16); color: #34d399; white-space: nowrap; flex: none; }
+    .tv3-pill.warn { background: rgba(251, 191, 36, .18); color: #fbbf24; } .tv3-pill.danger { background: rgba(251, 113, 133, .2); color: #fb7185; } .tv3-pill.info { background: rgba(56, 189, 248, .18); color: #38bdf8; } .tv3-pill.violet { background: rgba(177, 151, 252, .2); color: #c4b5fd; } .tv3-pill.slate { background: rgba(148, 163, 184, .18); color: #b6c3d8; }
+    .tv3-op { font-size: clamp(11px, 1.4vh, 14px); color: #dbe6fb; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tv3-desc { font-size: clamp(10.5px, 1.25vh, 12.5px); color: #93a7c9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tv3-alerts { display: flex; flex-direction: column; gap: 3px; }
+    .tv3-alert-strip { padding: clamp(3px, 0.45vh, 6px) 8px; border-radius: 7px; font-size: clamp(9.5px, 1.1vh, 11.5px); font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tv3-alert-strip.warn { background: #fef3c7; color: #78350f; }
+    .tv3-alert-strip.danger { background: #ffe4e6; color: #9f1239; }
+    .tv3-alert-strip.info { background: #e0f2fe; color: #075985; }
+    .tv3-alert-strip.violet { background: #ede9fe; color: #4c1d95; }
+    .tv3-mini-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(4px, 0.5vw, 8px); }
+    .tv3-mini { background: rgba(10, 18, 34, .78); border: 1px solid rgba(148, 163, 184, .14); border-radius: 9px; padding: clamp(4px, 0.6vh, 7px) 6px; text-align: center; }
+    .tv3-mini span { display: block; font-size: clamp(8.5px, 0.95vh, 10px); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #8fa6cc; }
+    .tv3-mini b { display: block; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: clamp(12px, 1.55vh, 16px); font-weight: 800; color: #f1f5fd; line-height: 1.2; }
+    .tv3-mini.bad b { color: #fb7185; } .tv3-mini.warn b { color: #fbbf24; }
+    .tv3-op-line { font-size: clamp(9.5px, 1.08vh, 11.5px); color: #93a7c9; display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tv3-op-line .dot-on { width: 7px; height: 7px; border-radius: 50%; background: #34d399; flex: none; }
+    .tv3-op-line .dot-off { width: 7px; height: 7px; border-radius: 50%; background: #64748b; flex: none; }
+    .tv3-op-line b { color: #e2e8f0; font-weight: 700; }
+    .tv3-nums { display: flex; justify-content: space-between; font-size: clamp(11px, 1.35vh, 14px); color: #93a7c9; font-variant-numeric: tabular-nums; }
+    .tv3-nums b { color: #eaf1ff; font-size: clamp(12.5px, 1.6vh, 16px); }
+    .tv3-bar { height: clamp(8px, 1.1vh, 12px); border-radius: 99px; background: rgba(148, 163, 184, .18); overflow: hidden; }
+    .tv3-bar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #5b76ff, #7c93ff); }
+    .tv3-bar.warn > i { background: linear-gradient(90deg, #f59e0b, #fbbf24); } .tv3-bar.ok > i { background: linear-gradient(90deg, #10b981, #34d399); }
+    .tv3-summary { background: linear-gradient(145deg, rgba(30, 58, 138, .48), rgba(15, 23, 42, .94)); border-color: rgba(100, 129, 255, .45); --tone: #6481ff; }
+    .tv3-sum-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(6px, 0.8vh, 10px); flex: 1; align-content: center; }
+    .tv3-sum-box { background: rgba(7, 12, 24, .55); border: 1px solid rgba(148, 163, 184, .16); border-radius: 10px; padding: clamp(6px, 0.8vh, 10px) 10px; }
+    .tv3-sum-box span { display: block; font-size: clamp(9px, 1vh, 10.5px); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #93a7c9; }
+    .tv3-sum-box b { display: block; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: clamp(16px, 2.2vh, 25px); font-weight: 900; color: #ffffff; line-height: 1.15; margin-top: 2px; }
+    .tv3-sum-box small { display: block; font-size: clamp(9.5px, 1.05vh, 11px); color: #93a7c9; }
     html.dark-theme #publicExecStrip,
     html.dark-theme #geralToolbarCard,
     html.dark-theme #feedSectionCard {
@@ -5256,6 +5310,9 @@
       }
 
       function renderGeral() {
+        if (document.documentElement.classList.contains('tv-mode') && typeof renderTv3Overlay === 'function') {
+          renderTv3Overlay();
+        }
         const totalProd = state.machines.reduce((s, m) => s + (Number(m.prod) || 0), 0);
         const totalMeta = state.machines.reduce((s, m) => s + (Number(m.meta) || 0), 0);
         const totalRefugo = state.machines.reduce((s, m) => s + (Number(m.refugo) || 0), 0);
@@ -6739,6 +6796,99 @@
         document.getElementById('rncQtd').focus();
       }
 
+      function renderTv3Overlay() {
+        let root = document.getElementById('tv3Root');
+        if (!root) {
+          root = document.createElement('div');
+          root.id = 'tv3Root';
+          document.body.appendChild(root);
+        }
+        const esc = (v) => String(v === null || v === undefined ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        const logoSrc = (document.getElementById('brandLogo') && document.getElementById('brandLogo').src) || '';
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const hm = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+        const prod = state.machines.reduce((a, m) => a + (Number(m.prod) || 0), 0);
+        const meta = state.machines.reduce((a, m) => a + (Number(m.meta) || 0), 0);
+        const ref = state.machines.reduce((a, m) => a + (Number(m.refugo) || 0), 0);
+        const totalDown = state.machines.reduce((a, m) => a + getMachineDowntimeMin(m), 0);
+        const avgAvail = state.machines.length ? state.machines.reduce((a, m) => a + getMachineAvailabilityPct(m), 0) / state.machines.length : 100;
+        const activeCount = state.machines.filter(m => {
+          const l = getDisplayStatusLabel(m);
+          return l === 'Conforme' || l === 'Em Produção' || l === 'Alerta Refugo' || l === 'RNC Aberta';
+        }).length;
+        const awaiting = state.machines.filter(m => m.workflowStage === 'AGUARDANDO_LAUDO' || m.status === 'Produção Finalizada').length;
+        const openR = state.rncs.filter(r => r.status !== 'Encerrada').length;
+
+        const cards = state.machines.map(m => {
+          const label = getDisplayStatusLabel(m);
+          const pct = (Number(m.meta) || 0) > 0 ? ((Number(m.prod) || 0) / Number(m.meta)) * 100 : 0;
+          const sp = getMachineScrapPct(m);
+          const dn = getMachineDowntimeMin(m);
+          const av = getMachineAvailabilityPct(m);
+          const rncs = getMachineOpenRncs(m.id);
+          const isAlert = isMachineScrapAlert(m);
+          const hasRnc = rncs.length > 0;
+          const wg = String(m.workflowStage || '').toUpperCase();
+          const toneCls = (m.bloqueadaSgq || hasRnc) ? ' is-danger' : isAlert ? ' is-alert' : (label === 'Conforme' ? ' is-ok' : (wg === 'AGUARDANDO_LAUDO' || wg === 'AGUARDANDO_QUALIDADE' ? ' is-info' : ''));
+          const pillCls = (m.bloqueadaSgq || hasRnc) ? ' danger' : (isAlert || wg === 'AGUARDANDO_SETUP') ? ' warn' : (wg === 'AGUARDANDO_REGULAGEM') ? ' violet' : (wg === 'AGUARDANDO_QUALIDADE' || wg === 'AGUARDANDO_LAUDO') ? ' info' : '';
+
+          const alertStrips = [];
+          if (m.bloqueadaSgq) alertStrips.push('<div class="tv3-alert-strip danger">Bloqueada SGQ • Aguardando Qualidade</div>');
+          if (isAlert) alertStrips.push(`<div class="tv3-alert-strip warn">Alerta Refugo: ${formatNum(m.refugo)} (${sp.toFixed(1)}%) • Qualidade atuar</div>`);
+          if (hasRnc) alertStrips.push(`<div class="tv3-alert-strip danger">RNC Aberta: ${esc(rncs.map(r => r.id).join(', '))}</div>`);
+          if (wg === 'AGUARDANDO_SETUP') alertStrips.push('<div class="tv3-alert-strip warn">Aguardando Trocador de Molde</div>');
+          else if (wg === 'AGUARDANDO_REGULAGEM') alertStrips.push('<div class="tv3-alert-strip violet">Aguardando Regulador</div>');
+          else if (wg === 'AGUARDANDO_QUALIDADE') alertStrips.push('<div class="tv3-alert-strip info">Aguardando 1ª Peça (Qualidade)</div>');
+          else if (wg === 'AGUARDANDO_LAUDO' || m.status === 'Produção Finalizada') alertStrips.push('<div class="tv3-alert-strip info">OP Finalizada • Emitir Laudo A4</div>');
+          const alertsHtml = alertStrips.length ? `<div class="tv3-alerts">${alertStrips.slice(0, 2).join('')}</div>` : '';
+
+          return `<div class="tv3-mach${toneCls}">
+            <div class="tv3-mach-top">
+              <div class="tv3-mach-id"><b>${esc(m.id)}</b><span>${esc(m.shortName || '')}</span></div>
+              <span class="tv3-pill${pillCls}">${esc(label)}</span>
+            </div>
+            <div>
+              <div class="tv3-op">OP ${esc(m.op || '—')} • ${esc(m.peca || '—')}${m.molde ? ' • Molde ' + esc(m.molde) : ''}</div>
+              <div class="tv3-desc">${esc(m.descricao || 'Sem produto ativo')}</div>
+            </div>
+            ${alertsHtml}
+            <div class="tv3-mini-row">
+              <div class="tv3-mini${dn > 0 ? ' warn' : ''}"><span>Paradas</span><b>${dn}m</b></div>
+              <div class="tv3-mini"><span>Disp.</span><b>${av.toFixed(0)}%</b></div>
+              <div class="tv3-mini${isAlert ? ' bad' : ''}"><span>Refugo</span><b>${formatNum(m.refugo)} (${sp.toFixed(1)}%)</b></div>
+            </div>
+            <div class="tv3-op-line">${m.lastOperator ? `<span class="dot-on"></span><span>Logado na máquina: <b>${esc(m.lastOperator)}</b></span>` : '<span class="dot-off"></span><span>Nenhum operador logado</span>'}</div>
+            <div>
+              <div class="tv3-nums"><span><b>${formatNum(m.prod)}</b> / ${formatNum(m.meta)} pçs</span><b>${pct.toFixed(0)}%</b></div>
+              <div class="tv3-bar${pct >= 100 ? ' ok' : isAlert ? ' warn' : ''}" style="margin-top:4px"><i style="width:${Math.max(0, Math.min(100, pct)).toFixed(1)}%"></i></div>
+            </div>
+          </div>`;
+        }).join('');
+
+        const summary = `<div class="tv3-mach tv3-summary">
+          <div class="tv3-mach-top"><div class="tv3-mach-id"><b>SGQ</b><span>Resumo Geral do Turno</span></div><span class="tv3-pill">${activeCount}/${state.machines.length} Ativas</span></div>
+          <div class="tv3-sum-grid">
+            <div class="tv3-sum-box"><span>Produção Total</span><b>${formatNum(prod)}</b><small>${meta ? ((prod / meta) * 100).toFixed(1) : '0.0'}% da meta (${formatNum(meta)})</small></div>
+            <div class="tv3-sum-box"><span>Disponibilidade</span><b>${avgAvail.toFixed(1)}%</b><small>${totalDown}m paradas</small></div>
+            <div class="tv3-sum-box"><span>Refugo Total</span><b style="color:${ref > 0 ? '#fbbf24' : '#34d399'}">${formatNum(ref)}</b><small>pçs acumuladas</small></div>
+            <div class="tv3-sum-box"><span>Atenção SGQ</span><b style="color:${openR > 0 ? '#fb7185' : '#38bdf8'}">${openR} RNC</b><small>${awaiting} aguard. laudo</small></div>
+          </div>
+        </div>`;
+
+        root.innerHTML = `<div class="tv3">
+          <div class="tv3-head">
+            <div class="tv3-brand"><img src="${logoSrc}" alt="Plasmoto" /><div><h2>Gestão à Vista • Plasmoto SGQ 2.0</h2><p>Acompanhamento em tempo real das 11 injetoras • Atualiza a cada 30s</p></div></div>
+            <div class="tv3-head-right"><div class="tv3-clock"><strong id="tv3Clock">${hm}</strong></div><button type="button" class="tv3-exit" id="btnTv3Exit">✕ Sair da TV</button></div>
+          </div>
+          <div class="tv3-grid">${cards}${summary}</div>
+        </div>`;
+        const exitBtn = document.getElementById('btnTv3Exit');
+        if (exitBtn) exitBtn.addEventListener('click', () => toggleTvMode(false));
+      }
+
+      let tv3ClockTimer = null;
       function toggleTvMode(forceState) {
         const next = typeof forceState === 'boolean' ? forceState : !document.documentElement.classList.contains('tv-mode');
         if (next) {
@@ -6753,6 +6903,14 @@
           if (tvLogo && mainLogo && mainLogo.src) tvLogo.src = mainLogo.src;
           document.documentElement.classList.add('tv-mode');
           renderGeral();
+          renderTv3Overlay();
+          if (tv3ClockTimer) clearInterval(tv3ClockTimer);
+          tv3ClockTimer = setInterval(() => {
+            const c = document.getElementById('tv3Clock');
+            if (!c) return;
+            const n = new Date();
+            c.textContent = `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`;
+          }, 1000);
           try {
             if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
               document.documentElement.requestFullscreen().catch(() => {});
@@ -6761,6 +6919,7 @@
           showToast('Modo TV ativado! Pressione ESC ou clique em "Sair da TV" para voltar.', 'info');
         } else {
           document.documentElement.classList.remove('tv-mode');
+          if (tv3ClockTimer) { clearInterval(tv3ClockTimer); tv3ClockTimer = null; }
           try {
             if (document.fullscreenElement && document.exitFullscreen) {
               document.exitFullscreen().catch(() => {});

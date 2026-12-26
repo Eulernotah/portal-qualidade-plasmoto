@@ -338,17 +338,47 @@
 
     const cards = s.machines.map(function (m) {
       const st = U.machineStatus(m), pct = Store.progress(m), sp = Store.scrapPct(m), dn = Store.downtime(m), av = Store.availability(m);
-      const isAlert = Store.isScrapAlert(m), hasRnc = Store.openRncs(m.id).length > 0;
+      const rncs = Store.openRncs(m.id);
+      const isAlert = Store.isScrapAlert(m), hasRnc = rncs.length > 0;
+      const wg = String(m.workflowStage || '').toUpperCase();
       const toneCls = (m.bloqueadaSgq || hasRnc) ? ' is-danger' : isAlert ? ' is-alert' : st.chipTone === 'ok' ? ' is-ok' : st.chipTone === 'info' ? ' is-info' : '';
       const pillCls = st.chipTone === 'warn' ? ' warn' : st.chipTone === 'danger' ? ' danger' : st.chipTone === 'info' ? ' info' : st.chipTone === 'slate' ? ' slate' : '';
+
+      const alertStrips = [];
+      if (m.bloqueadaSgq) {
+        alertStrips.push('<div class="tv-alert-strip danger">Bloqueada SGQ • Aguardando Qualidade</div>');
+      }
+      if (isAlert) {
+        alertStrips.push('<div class="tv-alert-strip warn">Alerta Refugo: ' + U.fmt(m.refugo, 0) + ' (' + U.fmt(sp, 1) + '%) • Qualidade atuar</div>');
+      }
+      if (hasRnc) {
+        alertStrips.push('<div class="tv-alert-strip danger">RNC Aberta: ' + U.esc(rncs.map(function (r) { return r.id; }).join(', ')) + '</div>');
+      }
+      if (wg === 'AGUARDANDO_SETUP') {
+        alertStrips.push('<div class="tv-alert-strip warn">Aguardando Trocador de Molde</div>');
+      } else if (wg === 'AGUARDANDO_REGULAGEM') {
+        alertStrips.push('<div class="tv-alert-strip violet">Aguardando Regulador</div>');
+      } else if (wg === 'AGUARDANDO_QUALIDADE') {
+        alertStrips.push('<div class="tv-alert-strip info">Aguardando 1ª Peça (Qualidade)</div>');
+      } else if (Store.awaitingLaudo(m)) {
+        alertStrips.push('<div class="tv-alert-strip info">OP Finalizada • Emitir Laudo A4</div>');
+      }
+      const alertsHtml = alertStrips.length ? '<div class="tv-alerts">' + alertStrips.slice(0, 2).join('') + '</div>' : '';
+
       return '<div class="tv-mach' + toneCls + '">' +
         '<div class="tv-mach-top"><div class="tv-mach-id"><b>' + m.id + '</b><span>' + U.esc(m.shortName) + '</span></div><span class="tv-pill' + pillCls + '">' + U.esc(st.label) + '</span></div>' +
         '<div><div class="tv-op">OP ' + U.esc(m.op || '—') + ' • ' + U.esc(m.peca || '—') + (m.molde ? ' • Molde ' + U.esc(m.molde) : '') + '</div>' +
         '<div class="tv-desc">' + U.esc(m.descricao || 'Sem produto ativo') + '</div></div>' +
+        alertsHtml +
         '<div class="tv-mini-row">' +
           '<div class="tv-mini' + (dn > 0 ? ' warn' : '') + '"><span>Paradas</span><b>' + U.fmtMin(dn) + '</b></div>' +
           '<div class="tv-mini"><span>Disp.</span><b>' + U.fmt(av, 0) + '%</b></div>' +
           '<div class="tv-mini' + (isAlert ? ' bad' : '') + '"><span>Refugo</span><b>' + U.fmt(m.refugo, 0) + ' (' + U.fmt(sp, 1) + '%)</b></div>' +
+        '</div>' +
+        '<div class="tv-op-line">' +
+          (m.lastOperator
+            ? '<span class="dot-on"></span><span>Logado na máquina: <b>' + U.esc(m.lastOperator) + '</b></span>'
+            : '<span class="dot-off"></span><span>Nenhum operador logado</span>') +
         '</div>' +
         '<div><div class="tv-nums"><span><b>' + U.fmt(m.prod, 0) + '</b> / ' + U.fmt(m.meta, 0) + ' pçs</span><b>' + U.fmt(pct, 0) + '%</b></div>' +
         '<div class="tv-bar' + (pct >= 100 ? ' ok' : isAlert ? ' warn' : '') + '" style="margin-top:4px"><i style="width:' + U.clamp(pct, 0, 100).toFixed(1) + '%"></i></div></div>' +
