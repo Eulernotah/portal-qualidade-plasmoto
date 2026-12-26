@@ -1308,7 +1308,7 @@
           </div>
           <div class="mt-2 flex items-baseline gap-2">
             <p id="kpiTaxaRefugo" class="text-2xl font-black tracking-tight text-slate-900 stopwatch-display">0,00%</p>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700">Alerta &gt; 2,5%</span>
+            <span id="kpiRefugoBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700">Alerta &gt; 2,5%</span>
           </div>
           <p id="kpiRefugoSub" class="mt-3 text-[11px] text-slate-500">0 pçs • Aviso Qualidade &gt; 2,5% da prod. estimada do dia</p>
         </div>
@@ -4022,6 +4022,9 @@
         const v = Number(state && state.refugoLimitPct);
         return (isFinite(v) && v > 0) ? v : SCRAP_ALERT_PCT_LIMIT;
       }
+      function formatScrapLimitBR() {
+        return getScrapAlertLimit().toFixed(1).replace('.', ',') + '%';
+      }
 
       function getMachineScrapBase(m) {
         const estDia = Number(m && m.prodEstimadaDia) || 0;
@@ -4329,8 +4332,8 @@
           }
           if (alertaRefugo) {
             alertas.push({
-              titulo: 'ALERTA QUALIDADE (REFUGO > 2,5%) - ' + maq,
-              mensagem: 'Aviso Qualidade: refugo acima de 2,5% da ' + baseLabel + ' (' + totalBase + ' pçs) — sem trava automática.' +
+              titulo: 'ALERTA QUALIDADE (REFUGO > ' + formatScrapLimitBR() + ') - ' + maq,
+              mensagem: 'Aviso Qualidade: refugo acima de ' + formatScrapLimitBR() + ' da ' + baseLabel + ' (' + totalBase + ' pçs) — sem trava automática.' +
                 '\nOP: ' + op + ' | Peça: ' + peca +
                 '\nProduzido OP: ' + prod + (meta > 0 ? '/' + meta : '') + (prodPeriodo > 0 ? ' (+' + prodPeriodo + ')' : '') +
                 '\nRefugo lançado: +' + qtdRef + ' pçs | Acumulado: ' + refAcum + ' pçs (' + taxaRefPct + '%)' +
@@ -5610,7 +5613,9 @@
         const elRef = document.getElementById('kpiTaxaRefugo');
         elRef.textContent = `${scrapGlobalPct.toFixed(2).replace('.', ',')}%`;
         elRef.className = `text-2xl font-black tracking-tight stopwatch-display ${(scrapGlobalPct > getScrapAlertLimit() && totalRefugo > 0) ? 'text-rose-600' : 'text-emerald-600'}`;
-        document.getElementById('kpiRefugoSub').textContent = `${formatNum(totalRefugo)} pçs • Aviso Qualidade > 2,5% da prod. estimada do dia`;
+        const _kpiRefBadge = document.getElementById('kpiRefugoBadge');
+        if (_kpiRefBadge) _kpiRefBadge.textContent = `Alerta > ${formatScrapLimitBR()}`;
+        document.getElementById('kpiRefugoSub').textContent = `${formatNum(totalRefugo)} pçs • Aviso Qualidade > ${formatScrapLimitBR()} da prod. estimada do dia`;
 
         document.getElementById('kpiRncsAbertas').textContent = String(openRncs.length);
         document.getElementById('kpiRncSub').textContent = openRncs.length > 0
@@ -5624,8 +5629,8 @@
         if (openRncs.length > 0 || highScrapMachines.length > 0) {
           banner.classList.remove('hidden');
           document.getElementById('geralAlertTitle').textContent = openRncs.length > 0
-            ? `${openRncs.length} RNC(s) Aberta(s) em Acompanhamento SGQ${highScrapMachines.length > 0 ? ` • ${highScrapMachines.length} Máquina(s) > 2,5% Refugo` : ''}`
-            : `${highScrapMachines.length} Máquina(s) com Aviso Qualidade (> 2,5% da prod. estimada do dia — Sem Trava)`;
+            ? `${openRncs.length} RNC(s) Aberta(s) em Acompanhamento SGQ${highScrapMachines.length > 0 ? ` • ${highScrapMachines.length} Máquina(s) > ${formatScrapLimitBR()} Refugo` : ''}`
+            : `${highScrapMachines.length} Máquina(s) com Aviso Qualidade (> ${formatScrapLimitBR()} da prod. estimada do dia — Sem Trava)`;
           const parts = [];
           if (openRncs.length > 0) parts.push(`RNCs ativas: ${openRncs.map(r => `${r.id} (${r.maquinaId || r.setor})`).join(', ')}`);
           document.getElementById('geralAlertSub').textContent = parts.join(' • ') || 'A qualidade foi sinalizada para atuar no processo sem interromper a produção.';
@@ -5962,7 +5967,7 @@
           colors = values.map(v => v >= 60 ? '#f59e0b' : '#3b82f6');
           suffix = ' min';
         } else if (mode === 'refugo') {
-          if (subEl) subEl.textContent = 'Percentual de refugo proporcional à OP (alerta > 2,5%)';
+          if (subEl) subEl.textContent = `Percentual de refugo proporcional à OP (alerta > ${formatScrapLimitBR()})`;
           values = state.machines.map(m => Number(getMachineScrapPct(m).toFixed(2)));
           colors = state.machines.map(m => isMachineScrapAlert(m) ? '#ef4444' : '#10b981');
           suffix = '%';
@@ -6364,8 +6369,8 @@
             if (admScrapHintEl) {
               const estBase = Number(m.prodEstimadaDia) || Number(m.meta) || 0;
               admScrapHintEl.textContent = estBase > 0
-                ? `Aviso Qualidade (> 2,5%): > ${Math.floor(estBase * 0.025)} pçs (base ${Number(m.prodEstimadaDia) > 0 ? 'prod. estimada do dia' : 'meta OP'})`
-                : 'Aviso Qualidade (> 2,5%): informe prod. estimada do dia ou Meta OP';
+                ? `Aviso Qualidade (> ${formatScrapLimitBR()}): > ${Math.floor(estBase * (getScrapAlertLimit() / 100))} pçs (base ${Number(m.prodEstimadaDia) > 0 ? 'prod. estimada do dia' : 'meta OP'})`
+                : `Aviso Qualidade (> ${formatScrapLimitBR()}): informe prod. estimada do dia ou Meta OP`;
             }
             const admStatusSel = document.getElementById('admStatus');
             if (admStatusSel) {
@@ -6413,7 +6418,7 @@
             admScrapBanner.classList.toggle('hidden', !showScrapAlert);
             if (admScrapReason && showScrapAlert) {
               const sb = getMachineScrapBase(m);
-              admScrapReason.textContent = `Refugo acumulado na OP ${m.op}: ${formatNum(m.refugo)} pçs (${getMachineScrapPct(m).toFixed(2)}% da ${sb.label}: ${formatNum(sb.base)} pçs — acima de 2,5%). Aviso à Qualidade sem trava automática.`;
+              admScrapReason.textContent = `Refugo acumulado na OP ${m.op}: ${formatNum(m.refugo)} pçs (${getMachineScrapPct(m).toFixed(2)}% da ${sb.label}: ${formatNum(sb.base)} pçs — acima de ${formatScrapLimitBR()}). Aviso à Qualidade sem trava automática.`;
             }
           }
           renderAdminWorkflowStepper(m);
@@ -6465,7 +6470,7 @@
           prodScrapBanner.classList.toggle('hidden', !showScrapAlert);
           if (prodScrapReason && showScrapAlert) {
             const sb = getMachineScrapBase(m);
-            prodScrapReason.textContent = `Refugo acumulado atingiu ${formatNum(m.refugo)} pçs (${getMachineScrapPct(m).toFixed(2)}% da ${sb.label}: ${formatNum(sb.base)} pçs — acima de 2,5%). Aviso enviado à Qualidade via ntfy; produção segue sem trava automática.`;
+            prodScrapReason.textContent = `Refugo acumulado atingiu ${formatNum(m.refugo)} pçs (${getMachineScrapPct(m).toFixed(2)}% da ${sb.label}: ${formatNum(sb.base)} pçs — acima de ${formatScrapLimitBR()}). Aviso enviado à Qualidade via ntfy; produção segue sem trava automática.`;
           }
         }
 
@@ -6973,7 +6978,7 @@
                 <div><strong>Matéria-Prima:</strong> ${laudo.mp}</div>
                 <div><strong>Peso Unitário / Benef.:</strong> ${laudo.pesoG}g • ${laudo.beneficiamento}</div>
                 <div><strong>Produzido / Meta:</strong> ${formatNum(laudo.prod)} / ${formatNum(laudo.meta)} pçs</div>
-                <div><strong>Refugo / Taxa:</strong> ${formatNum(laudo.refugo)} pçs (${laudo.scrapPct}% vs &lt; 2,5%)</div>
+                <div><strong>Refugo / Taxa:</strong> ${formatNum(laudo.refugo)} pçs (${laudo.scrapPct}% vs &lt; ${formatScrapLimitBR()})</div>
                 <div><strong>MP Boas / MP Refugo:</strong> ${mpBoasKg} kg / ${mpRefKg} kg</div>
                 <div><strong>Paradas Somadas:</strong> ${formatNum(laudo.paradasMin)} min</div>
               </div>
@@ -9543,7 +9548,7 @@
             addOpAction(m, 'ALERTA QUALIDADE (NOK)', `Inspeção ${vis === 'NOK' ? 'Visual' : 'Mecânica'} NOK em ${m.id} (OP ${m.op}) — Qualidade avisada sem trava automática.`, respName);
           }
           if (triggeredScrapAlert) {
-            const alertMsg = `Aviso Qualidade (> 2,5% da ${scrapBaseInfo.label}): ${formatNum(m.refugo)} pçs (${newScrapPct.toFixed(2)}% de ${formatNum(scrapBaseInfo.base)} pçs — sem trava automática).`;
+            const alertMsg = `Aviso Qualidade (> ${formatScrapLimitBR()} da ${scrapBaseInfo.label}): ${formatNum(m.refugo)} pçs (${newScrapPct.toFixed(2)}% de ${formatNum(scrapBaseInfo.base)} pçs — sem trava automática).`;
             addOpAction(m, 'ALERTA REFUGO', alertMsg, respName);
           }
 
@@ -9597,7 +9602,7 @@
           if (triggeredNokAlert) {
             showToast(`ALERTA QUALIDADE (NOK) em ${m.id} enviado no ntfy! Produção segue sem trava automática.`, 'warning');
           } else if (triggeredScrapAlert) {
-            showToast(`AVISO QUALIDADE (> 2,5%) em ${m.id}: ${formatNum(m.refugo)} pçs (${newScrapPct.toFixed(1)}%) — notificado no ntfy (sem trava).`, 'warning');
+            showToast(`AVISO QUALIDADE (> ${formatScrapLimitBR()}) em ${m.id}: ${formatNum(m.refugo)} pçs (${newScrapPct.toFixed(1)}%) — notificado no ntfy (sem trava).`, 'warning');
           } else if (isFinalizada) {
             showToast(`Produção Finalizada em ${m.id}! Aguardando a Qualidade emitir o Laudo Final para iniciar o próximo ciclo.`, 'info');
           } else if (isOnlyScrap) {
@@ -10538,8 +10543,8 @@
           const metaVal = Number(document.getElementById('admMeta')?.value || 0);
           const base = estVal > 0 ? estVal : metaVal;
           hintEl.textContent = base > 0
-            ? `Aviso Qualidade (> 2,5%): > ${Math.floor(base * 0.025)} pçs (base ${estVal > 0 ? 'prod. estimada do dia' : 'meta OP'})`
-            : 'Aviso Qualidade (> 2,5%): informe prod. estimada do dia ou Meta OP';
+            ? `Aviso Qualidade (> ${formatScrapLimitBR()}): > ${Math.floor(base * (getScrapAlertLimit() / 100))} pçs (base ${estVal > 0 ? 'prod. estimada do dia' : 'meta OP'})`
+            : `Aviso Qualidade (> ${formatScrapLimitBR()}): informe prod. estimada do dia ou Meta OP`;
         };
         document.getElementById('admProdEstimadaDia')?.addEventListener('input', updateAdminScrapLimitHint);
         document.getElementById('admMeta')?.addEventListener('input', updateAdminScrapLimitHint);
