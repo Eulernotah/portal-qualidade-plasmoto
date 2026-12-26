@@ -90,6 +90,19 @@
         }).join('') + '</div></div></div>';
   };
 
+  function syncParamsToV2(cfg) {
+    try {
+      const raw = localStorage.getItem('plasmoto_sgq_state_v10');
+      if (!raw) return;
+      const v2 = JSON.parse(raw);
+      if (!v2 || typeof v2 !== 'object') return;
+      v2.refugoLimitPct = Number(cfg.refugoLimitPct) || 2.5;
+      v2.shiftMinutes = Number(cfg.shiftMinutes) || 570;
+      v2.holidayWeek = Boolean(cfg.holidayWeek);
+      localStorage.setItem('plasmoto_sgq_state_v10', JSON.stringify(v2));
+    } catch (e) {}
+  }
+
   V.mount = function (root) {
     const fileInp = root.querySelector('#sysImportFile');
     if (fileInp) fileInp.addEventListener('change', function () {
@@ -107,6 +120,7 @@
         else if (mode === '570h') { cfg.shiftMinutes = 570; cfg.holidayWeek = true; }
         else { cfg.shiftMinutes = 570; cfg.holidayWeek = false; }
         Store.commit();
+        syncParamsToV2(cfg);
         U.toast('Turno atualizado para ' + cfg.shiftMinutes + ' min' + (cfg.holidayWeek ? ' (sexta c/ feriado na semana).' : '.'), 'ok');
         return;
       }
@@ -145,7 +159,7 @@
           const m = Store.machine(inp.getAttribute('data-mpin'));
           if (m && inp.value.trim()) m.pin = inp.value.trim();
         });
-        Store.commit(); U.toast('Configurações e códigos PIN salvos!', 'ok');
+        Store.commit(); syncParamsToV2(cfg); U.toast('Configurações e códigos PIN salvos!', 'ok');
       } else if (act === 'reset') {
         U.confirm({ title: 'Resetar cache local?', text: 'Os dados locais serão limpos e recarregados da nuvem.', ok: 'Resetar', danger: true }).then(function (ok) {
           if (!ok) return;

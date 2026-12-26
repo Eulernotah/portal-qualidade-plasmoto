@@ -2213,6 +2213,38 @@
             </div>
           </div>
 
+          <!-- PARÂMETROS SGQ (REFUGO, TURNOS & FERIADO — SINCRONIZADO COM SGQ 3.0) -->
+          <div class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-800">Parâmetros SGQ — Limite de Refugo &amp; Jornada dos Turnos</h4>
+                <p class="text-[11px] text-slate-600">Alterações aqui são aplicadas na hora e sincronizadas com o SGQ 3.0 neste aparelho.</p>
+              </div>
+              <button type="button" id="btnAdminSaveSgqParams" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer shrink-0">Salvar Parâmetros</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="admRefugoLimit" class="block text-xs font-bold text-slate-700 mb-1">Limite de refugo (%)</label>
+                <input id="admRefugoLimit" type="number" step="0.1" min="0.1" max="50" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-extrabold bg-white text-slate-900 outline-none" />
+              </div>
+              <div>
+                <label for="admShiftMinutes" class="block text-xs font-bold text-slate-700 mb-1">Turno planejado (min)</label>
+                <input id="admShiftMinutes" type="number" min="60" max="1440" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-extrabold bg-white text-slate-900 outline-none" />
+              </div>
+              <div class="flex flex-col justify-end gap-1.5">
+                <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                  <input id="admHolidayWeek" type="checkbox" class="w-4 h-4 rounded accent-indigo-600 cursor-pointer" />
+                  <span>Há feriado no meio desta semana</span>
+                </label>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" data-adm-shift="570" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold cursor-pointer">Seg–Qui (570m)</button>
+                  <button type="button" data-adm-shift="540" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold cursor-pointer">Sexta (540m)</button>
+                  <button type="button" data-adm-shift="570h" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold cursor-pointer">Feriado (570m)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- FLUXO OBRIGATÓRIO DE 3 ETAPAS (TROCA DE MOLDE -> REGULAGEM -> QUALIDADE) -->
           <div id="admWorkflowBar" class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-extrabold">
@@ -3500,6 +3532,7 @@
         activeTab: 'geral',
         shiftMinutes: 570,
         holidayWeek: false,
+        refugoLimitPct: 2.5,
         geralFilter: 'all',
         geralSearch: '',
         feedFilter: 'all',
@@ -3560,9 +3593,30 @@
             state.shiftMinutes = (sm === 600 || !sm) ? 570 : sm;
           }
           if (parsed.holidayWeek !== undefined) state.holidayWeek = Boolean(parsed.holidayWeek);
+          if (parsed.refugoLimitPct !== undefined && isFinite(Number(parsed.refugoLimitPct))) {
+            state.refugoLimitPct = Math.max(0.1, Number(parsed.refugoLimitPct));
+          }
             if (parsed.customCatalog) state.customCatalog = parsed.customCatalog;
             if (Array.isArray(parsed.laudosArchive)) state.laudosArchive = parsed.laudosArchive;
           }
+          // Espelha automaticamente parametros salvos no SGQ 3.0 neste mesmo navegador
+          try {
+            const v3Raw = localStorage.getItem('plasmoto_sgq_v3_prod');
+            if (v3Raw) {
+              const v3 = JSON.parse(v3Raw);
+              if (v3 && v3.config) {
+                if (v3.config.refugoLimitPct !== undefined && isFinite(Number(v3.config.refugoLimitPct))) {
+                  state.refugoLimitPct = Math.max(0.1, Number(v3.config.refugoLimitPct));
+                }
+                if (v3.config.shiftMinutes && Number(v3.config.shiftMinutes) > 0 && Number(v3.config.shiftMinutes) !== 600) {
+                  state.shiftMinutes = Number(v3.config.shiftMinutes);
+                }
+                if (v3.config.holidayWeek !== undefined) {
+                  state.holidayWeek = Boolean(v3.config.holidayWeek);
+                }
+              }
+            }
+          } catch (eSyncV3) {}
           const laudosBak = localStorage.getItem('plasmoto_sgq_laudos_backup_v1');
           if (laudosBak) {
             const parsedBak = JSON.parse(laudosBak);
@@ -3602,10 +3656,36 @@
             events: state.events.slice(0, 80),
             webappUrl: state.webappUrl,
             shiftMinutes: state.shiftMinutes,
+            holidayWeek: Boolean(state.holidayWeek),
+            refugoLimitPct: Number(state.refugoLimitPct) || 2.5,
             customCatalog: state.customCatalog,
             laudosArchive: state.laudosArchive
           }));
         } catch (e) { /* ignore */ }
+      }
+
+      function syncParamsToV3() {
+        try {
+          const raw = localStorage.getItem('plasmoto_sgq_v3_prod');
+          if (!raw) return;
+          const v3 = JSON.parse(raw);
+          if (!v3 || typeof v3 !== 'object') return;
+          v3.config = Object.assign({}, v3.config || {}, {
+            refugoLimitPct: Number(state.refugoLimitPct) || 2.5,
+            shiftMinutes: Number(state.shiftMinutes) || 570,
+            holidayWeek: Boolean(state.holidayWeek)
+          });
+          localStorage.setItem('plasmoto_sgq_v3_prod', JSON.stringify(v3));
+        } catch (e) {}
+      }
+
+      function refreshAdminSgqParamsUI() {
+        const elRef = document.getElementById('admRefugoLimit');
+        const elMin = document.getElementById('admShiftMinutes');
+        const elHol = document.getElementById('admHolidayWeek');
+        if (elRef) elRef.value = String(getScrapAlertLimit());
+        if (elMin) elMin.value = String(Number(state.shiftMinutes) || 570);
+        if (elHol) elHol.checked = Boolean(state.holidayWeek);
       }
 
       function saveSession(sess) {
@@ -3899,6 +3979,10 @@
       }
 
       const SCRAP_ALERT_PCT_LIMIT = 2.5;
+      function getScrapAlertLimit() {
+        const v = Number(state && state.refugoLimitPct);
+        return (isFinite(v) && v > 0) ? v : SCRAP_ALERT_PCT_LIMIT;
+      }
 
       function getMachineScrapBase(m) {
         const estDia = Number(m && m.prodEstimadaDia) || 0;
@@ -3920,7 +4004,7 @@
       function isMachineScrapAlert(m) {
         const ref = Number(m && m.refugo) || 0;
         if (ref <= 0) return false;
-        return getMachineScrapPct(m) > SCRAP_ALERT_PCT_LIMIT;
+        return getMachineScrapPct(m) > getScrapAlertLimit();
       }
 
       function getMachineAvailabilityPct(m) {
@@ -5486,7 +5570,7 @@
 
         const elRef = document.getElementById('kpiTaxaRefugo');
         elRef.textContent = `${scrapGlobalPct.toFixed(2).replace('.', ',')}%`;
-        elRef.className = `text-2xl font-black tracking-tight stopwatch-display ${(scrapGlobalPct > SCRAP_ALERT_PCT_LIMIT && totalRefugo > 0) ? 'text-rose-600' : 'text-emerald-600'}`;
+        elRef.className = `text-2xl font-black tracking-tight stopwatch-display ${(scrapGlobalPct > getScrapAlertLimit() && totalRefugo > 0) ? 'text-rose-600' : 'text-emerald-600'}`;
         document.getElementById('kpiRefugoSub').textContent = `${formatNum(totalRefugo)} pçs • Aviso Qualidade > 2,5% da prod. estimada do dia`;
 
         document.getElementById('kpiRncsAbertas').textContent = String(openRncs.length);
@@ -5797,7 +5881,7 @@
                   </div>
                   <div class="rounded-xl p-2.5 bg-white/5 border border-white/10">
                     <p class="text-[9px] font-bold uppercase text-slate-400">Refugo Global</p>
-                    <p class="mt-0.5 text-base font-black ${scrapGlobalPct > SCRAP_ALERT_PCT_LIMIT && totalRefugo > 0 ? 'text-rose-400' : 'text-emerald-400'} stopwatch-display">${scrapGlobalPct.toFixed(1)}%</p>
+                    <p class="mt-0.5 text-base font-black ${scrapGlobalPct > getScrapAlertLimit() && totalRefugo > 0 ? 'text-rose-400' : 'text-emerald-400'} stopwatch-display">${scrapGlobalPct.toFixed(1)}%</p>
                     <p class="text-[10px] text-slate-300">${formatNum(totalRefugo)} peças</p>
                   </div>
                   <div class="rounded-xl p-2.5 bg-white/5 border border-white/10">
@@ -8939,9 +9023,48 @@
             state.holidayWeek = false;
           }
           savePersistedState();
+          syncParamsToV3();
+          refreshAdminSgqParamsUI();
           renderAll();
           showToast(`Turno base atualizado para ${state.shiftMinutes} min${state.holidayWeek ? ' (sexta c/ feriado na semana)' : ''}.`, 'info');
         });
+
+        // Painel Parâmetros SGQ (Refugo, Turnos & Feriado) dentro da Aba Admin/Qualidade
+        refreshAdminSgqParamsUI();
+        document.querySelectorAll('[data-adm-shift]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mode = btn.getAttribute('data-adm-shift');
+            if (mode === '540') { state.shiftMinutes = 540; state.holidayWeek = false; }
+            else if (mode === '570h') { state.shiftMinutes = 570; state.holidayWeek = true; }
+            else { state.shiftMinutes = 570; state.holidayWeek = false; }
+            const sel = document.getElementById('shiftSelect');
+            if (sel) sel.value = state.holidayWeek ? '570_feriado' : String(state.shiftMinutes);
+            savePersistedState();
+            syncParamsToV3();
+            refreshAdminSgqParamsUI();
+            renderAll();
+            showToast(`Turno atualizado para ${state.shiftMinutes} min${state.holidayWeek ? ' (feriado na semana)' : ''} e sincronizado com o SGQ 3.0.`, 'info');
+          });
+        });
+        const btnSaveSgqParams = document.getElementById('btnAdminSaveSgqParams');
+        if (btnSaveSgqParams) {
+          btnSaveSgqParams.addEventListener('click', () => {
+            const rawRef = String((document.getElementById('admRefugoLimit') || {}).value || '').replace(',', '.');
+            const newRef = parseFloat(rawRef);
+            const newMin = Math.round(Number((document.getElementById('admShiftMinutes') || {}).value));
+            const newHol = Boolean((document.getElementById('admHolidayWeek') || {}).checked);
+            if (isFinite(newRef) && newRef > 0 && newRef <= 50) state.refugoLimitPct = newRef;
+            if (isFinite(newMin) && newMin >= 60 && newMin <= 1440) state.shiftMinutes = newMin;
+            state.holidayWeek = newHol;
+            const sel = document.getElementById('shiftSelect');
+            if (sel) sel.value = state.holidayWeek ? '570_feriado' : (state.shiftMinutes === 540 ? '540' : '570');
+            savePersistedState();
+            syncParamsToV3();
+            refreshAdminSgqParamsUI();
+            renderAll();
+            showToast(`Parâmetros salvos: Refugo ${getScrapAlertLimit().toFixed(1)}% • Turno ${state.shiftMinutes} min${state.holidayWeek ? ' (feriado)' : ''}. Sincronizado com o SGQ 3.0!`, 'success');
+          });
+        }
 
         // Geral Filters & Search
         document.querySelectorAll('.geral-filter-btn').forEach(btn => {
