@@ -179,9 +179,13 @@
       color: #93c5fd !important;
     }
     html.dark-theme .bg-amber-50,
-    html.dark-theme .bg-amber-100 {
-      background-color: rgba(120, 53, 15, 0.38) !important;
-      border-color: rgba(245, 158, 11, 0.5) !important;
+    html.dark-theme .bg-amber-50\/90,
+    html.dark-theme .bg-amber-50\/80,
+    html.dark-theme .bg-amber-50\/70,
+    html.dark-theme .bg-amber-100,
+    html.dark-theme .bg-amber-100\/80 {
+      background-color: rgba(120, 53, 15, 0.42) !important;
+      border-color: rgba(245, 158, 11, 0.55) !important;
     }
     html.dark-theme .text-amber-950,
     html.dark-theme .text-amber-900,
@@ -356,6 +360,41 @@
     html.dark-theme .border-blue-200,
     html.dark-theme .border-indigo-200 {
       border-color: rgba(96, 165, 250, 0.4) !important;
+    }
+    /* Correções específicas de contraste auditadas no navegador */
+    html.dark-theme .tab-pill.active span,
+    html.dark-theme .tab-pill.active .bg-emerald-100,
+    html.dark-theme .tab-pill.active .bg-blue-100,
+    html.dark-theme .tab-pill.active .bg-slate-200 {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+    html.dark-theme .ws-mode-btn.bg-blue-600 svg,
+    html.dark-theme .ws-mode-btn.bg-blue-600 span {
+      color: #ffffff !important;
+    }
+    html.dark-theme .text-blue-600 { color: #60a5fa !important; }
+    html.dark-theme .text-emerald-600 { color: #34d399 !important; }
+    html.dark-theme .text-indigo-600 { color: #818cf8 !important; }
+    html.dark-theme .text-amber-600 { color: #fbbf24 !important; }
+    html.dark-theme .text-violet-600 { color: #c084fc !important; }
+    html.dark-theme .text-orange-600 { color: #fb923c !important; }
+    html.dark-theme button.bg-slate-900 {
+      background-color: #1e293b !important;
+      border: 1px solid #475569 !important;
+      color: #f8fafc !important;
+    }
+    html.dark-theme button.bg-slate-900:hover {
+      background-color: #334155 !important;
+    }
+    html.dark-theme #utilitariosDropdownMenu {
+      background-color: #0f172a !important;
+      border: 1px solid #334155 !important;
+      box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.75) !important;
+    }
+    html.dark-theme #admWorkflowBar .text-slate-400 {
+      color: #cbd5e1 !important;
     }
     html.dark-theme #printArea {
       background-color: #ffffff !important;
