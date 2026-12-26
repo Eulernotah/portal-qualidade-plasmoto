@@ -788,9 +788,9 @@
             <span id="liveClock" class="font-semibold stopwatch-display text-slate-100">--:--:--</span>
             <span class="text-slate-500">|</span>
             <select id="shiftSelect" aria-label="Turno de referência" class="bg-transparent text-slate-200 font-medium text-xs focus:outline-none cursor-pointer">
-              <option value="600" class="text-slate-900">Seg–Qui (600m)</option>
-              <option value="540" class="text-slate-900">Sexta (540m)</option>
-              <option value="870" class="text-slate-900">Estendido (870m)</option>
+              <option value="570" class="text-slate-900">Seg–Qui (570m • 17:00/21:30)</option>
+              <option value="540" class="text-slate-900">Sexta normal (540m • 16:30/21:00)</option>
+              <option value="570_feriado" class="text-slate-900">Sexta c/ feriado (570m • 17:00/21:30)</option>
             </select>
           </div>
 
@@ -1008,7 +1008,7 @@
           <div class="mt-2 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
             <div id="kpiDispBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 100%"></div>
           </div>
-          <p id="kpiDispSub" class="mt-1.5 text-[11px] text-slate-500">Turno base: 600 min/máq.</p>
+          <p id="kpiDispSub" class="mt-1.5 text-[11px] text-slate-500">Turno base: 570 min/máq.</p>
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:shadow-md transition">
@@ -3256,7 +3256,8 @@
       // =========================================================================
       let state = {
         activeTab: 'geral',
-        shiftMinutes: 600,
+        shiftMinutes: 570,
+        holidayWeek: false,
         geralFilter: 'all',
         geralSearch: '',
         feedFilter: 'all',
@@ -3312,7 +3313,11 @@
             if (Array.isArray(parsed.rncs)) state.rncs = parsed.rncs;
             if (Array.isArray(parsed.events)) state.events = parsed.events;
             if (parsed.webappUrl) state.webappUrl = parsed.webappUrl;
-            if (parsed.shiftMinutes) state.shiftMinutes = Number(parsed.shiftMinutes) || 600;
+            if (parsed.shiftMinutes) {
+            const sm = Number(parsed.shiftMinutes);
+            state.shiftMinutes = (sm === 600 || !sm) ? 570 : sm;
+          }
+          if (parsed.holidayWeek !== undefined) state.holidayWeek = Boolean(parsed.holidayWeek);
             if (parsed.customCatalog) state.customCatalog = parsed.customCatalog;
             if (Array.isArray(parsed.laudosArchive)) state.laudosArchive = parsed.laudosArchive;
           }
@@ -3678,7 +3683,7 @@
 
       function getMachineAvailabilityPct(m) {
         const down = getMachineDowntimeMin(m);
-        const base = state.shiftMinutes || 600;
+        const base = state.shiftMinutes || 570;
         return Math.max(0, Math.min(100, ((base - down) / base) * 100));
       }
 
@@ -4915,7 +4920,7 @@
         return {
           type: 'plasmoto-live-data',
           dark: Boolean(state.darkTheme),
-          shiftMinutes: Number(state.shiftMinutes) || 600,
+          shiftMinutes: Number(state.shiftMinutes) || 570,
           syncedAt: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
           machines: (state.machines || []).map(m => ({
             id: m.id,
@@ -8097,7 +8102,7 @@
           return;
         }
         const compat = checkMoldMachineCompat(moldRec, machineObj);
-        const shiftHours = (Number(state.shiftMinutes) || 600) / 60;
+        const shiftHours = (Number(state.shiftMinutes) || 570) / 60;
         const estTurno = moldRec.prodHora > 0 ? Math.round(moldRec.prodHora * shiftHours) : 0;
 
         let wrapCls = 'bg-emerald-50/80 border-emerald-300 text-emerald-950';
@@ -8288,7 +8293,7 @@
           rec = findMoldRecord(moldeVal, pecaVal);
         }
         if (rec && rec.prodHora > 0 && inpEstDia && !inpEstDia.value.trim() && (sourceField === 'peca' || sourceField === 'molde')) {
-          const shiftHours = (Number(state.shiftMinutes) || 600) / 60;
+          const shiftHours = (Number(state.shiftMinutes) || 570) / 60;
           inpEstDia.value = String(Math.round(rec.prodHora * shiftHours));
           inpEstDia.dispatchEvent(new Event('input', { bubbles: true }));
         }
@@ -8576,12 +8581,19 @@
         });
         window.addEventListener('pagehide', stopPopVideoPlayback);
 
-        // Shift Selector
+        // Shift Selector (Matutino 07:30-17:00/16:30 | Vespertino 12:00-21:30/21:00)
         document.getElementById('shiftSelect').addEventListener('change', (e) => {
-          state.shiftMinutes = Number(e.target.value) || 600;
+          const v = String(e.target.value || '570');
+          if (v === '570_feriado') {
+            state.shiftMinutes = 570;
+            state.holidayWeek = true;
+          } else {
+            state.shiftMinutes = Number(v) || 570;
+            state.holidayWeek = false;
+          }
           savePersistedState();
           renderAll();
-          showToast(`Turno base atualizado para ${state.shiftMinutes} minutos.`, 'info');
+          showToast(`Turno base atualizado para ${state.shiftMinutes} min${state.holidayWeek ? ' (sexta c/ feriado na semana)' : ''}.`, 'info');
         });
 
         // Geral Filters & Search
@@ -10568,7 +10580,7 @@
           const savedTheme = localStorage.getItem(THEME_KEY);
           if (savedTheme === 'dark') state.darkTheme = true;
         } catch (e) {}
-        document.getElementById('shiftSelect').value = String(state.shiftMinutes);
+        document.getElementById('shiftSelect').value = state.holidayWeek ? '570_feriado' : String(state.shiftMinutes);
 
         refreshBomDatalist();
         refreshMpDatalist();

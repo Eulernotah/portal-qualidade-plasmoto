@@ -83,7 +83,7 @@
     const selM = Store.machine(selMid) || Store.state.machines[0];
     const sh = Store.sheetByMachine(selM.id);
     const mold = Store.state.molds.find(function (x) { return String(x.molde) === String(selM.molde); });
-    const shiftMin = Number(Store.state.config.shiftMinutes) || 600;
+    const shiftMin = Number(Store.state.config.shiftMinutes) || 570;
     const stopMin = Store.downtime(selM);
     const cycleStd = (sh && sh.targetCycleSec) || (mold && mold.ciclo) || 35;
     const cav = (sh && sh.cavities) || (mold && mold.cavidades) || 1;

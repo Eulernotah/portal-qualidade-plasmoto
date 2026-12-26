@@ -126,6 +126,10 @@ window.Store = (function () {
     if (!merged.config.pinFerramentaria) merged.config.pinFerramentaria = '1212';
     if (!merged.config.pinBorras) merged.config.pinBorras = '1313';
     if (!merged.config.pinPassagem) merged.config.pinPassagem = '1414';
+    if (merged.config.holidayWeek === undefined) merged.config.holidayWeek = false;
+    if (!merged.config.shiftMinutes || Number(merged.config.shiftMinutes) === 600) {
+      merged.config.shiftMinutes = Store.autoShiftMinutes ? Store.autoShiftMinutes(Boolean(merged.config.holidayWeek)) : 570;
+    }
     if (!Array.isArray(merged.quality.actions5w2h)) {
       merged.quality.actions5w2h = Array.isArray(merged.quality.actions) ? merged.quality.actions : seed.quality.actions5w2h;
     }
@@ -305,8 +309,28 @@ window.Store = (function () {
       return (m.paradasTurno || []).reduce(function (s, p) { return s + (Number(p.minutos) || 0); }, 0);
     },
     availability: function (m) {
-      const base = Number(state.config.shiftMinutes) || 600;
+      const base = Number(state.config.shiftMinutes) || Store.autoShiftMinutes();
       return U.clamp(((base - Store.downtime(m)) / base) * 100, 0, 100);
+    },
+    autoShiftMinutes: function (holidayWeek, dateObj) {
+      const d = dateObj || new Date();
+      const dow = d.getDay(); // 0=Dom, 5=Sex, 6=Sáb
+      const isHoliday = holidayWeek !== undefined ? Boolean(holidayWeek) : Boolean(state && state.config && state.config.holidayWeek);
+      if (dow === 5 && !isHoliday) return 540; // Sexta normal: 07:30-16:30 / 12:00-21:00
+      return 570; // Seg-Qui ou Sexta com feriado no meio da semana: 07:30-17:00 / 12:00-21:30
+    },
+    shiftSchedule: function (holidayWeek, dateObj) {
+      const d = dateObj || new Date();
+      const dow = d.getDay();
+      const isHoliday = holidayWeek !== undefined ? Boolean(holidayWeek) : Boolean(state && state.config && state.config.holidayWeek);
+      const isFriNormal = (dow === 5 && !isHoliday);
+      return {
+        minutes: isFriNormal ? 540 : 570,
+        label: isFriNormal ? 'Sexta normal (sem feriado)' : (dow === 5 ? 'Sexta com feriado na semana' : 'Segunda a Quinta'),
+        matutino: isFriNormal ? '07:30 às 16:30' : '07:30 às 17:00',
+        vespertino: isFriNormal ? '12:00 às 21:00' : '12:00 às 21:30',
+        holidayWeek: isHoliday
+      };
     },
     progress: function (m) {
       const meta = Number(m.meta) || 0;

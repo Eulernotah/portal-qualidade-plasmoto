@@ -16,6 +16,7 @@
 
   V.render = function () {
     const s = Store.state, cfg = s.config, writeOn = Cloud.canWrite(), cs = Cloud.status;
+    const sched = Store.shiftSchedule ? Store.shiftSchedule(cfg.holidayWeek) : { minutes: 570, label: 'Segunda a Quinta', matutino: '07:30 às 17:00', vespertino: '12:00 às 21:30', holidayWeek: false };
     return '' +
       '<div class="page-head"><div><h1>Sistema, Nuvem &amp; Backup</h1><p class="lead">Controle o modo de teste seguro, sincronize os 4 backends oficiais (Google Sheets + Supabase), gerencie PINs e faça backups JSON.</p></div>' +
         '<div class="page-actions"><button class="btn" type="button" data-sys="sync-now">' + U.icon('refresh') + 'Sincronizar Tudo Agora</button><button class="btn btn-primary" type="button" data-sys="export">' + U.icon('download') + 'Baixar Backup JSON</button></div></div>' +
@@ -50,6 +51,32 @@
           '<div class="field"><label>Limite de refugo (%)</label><input class="input mono" id="sysRefugo" type="number" step="0.1" value="' + U.esc(cfg.refugoLimitPct) + '" /></div>' +
           '<div class="field"><label>Turno planejado (min)</label><input class="input mono" id="sysTurno" type="number" value="' + U.esc(cfg.shiftMinutes) + '" /></div>' +
           '<div class="field"><label>Empresa</label><input class="input" id="sysShop" value="' + U.esc(cfg.shop) + '" /></div>' +
+        '</div>' +
+        '<div class="card-soft mt-12">' +
+          '<div class="row between wrap gap-12">' +
+            '<div>' +
+              '<strong style="font-size:13px">Jornada dos Turnos — Matutino &amp; Vespertino</strong>' +
+              '<div class="small muted mt-4">' +
+                '<strong>Seg–Qui:</strong> Matutino <code>07:30–17:00</code> • Vespertino <code>12:00–21:30</code> (<strong>570 min</strong>)<br/>' +
+                '<strong>Sexta normal:</strong> Matutino <code>07:30–16:30</code> • Vespertino <code>12:00–21:00</code> (<strong>540 min</strong>)<br/>' +
+                '<strong>Sexta c/ feriado na semana:</strong> Matutino sai às <code>17:00</code> • Vespertino sai às <code>21:30</code> (<strong>570 min</strong>)' +
+              '</div>' +
+              '<div class="small mt-6"><span class="badge b-brand">Hoje: ' + U.esc(sched.label) + '</span> <span class="badge b-ok mono">' + sched.matutino + ' / ' + sched.vespertino + ' (' + sched.minutes + ' min)</span></div>' +
+            '</div>' +
+            '<div class="stack gap-8" style="min-width:240px">' +
+              '<label class="row gap-8" style="cursor:pointer;font-size:12.5px;font-weight:650">' +
+                '<input type="checkbox" id="sysHolidayWeek"' + (cfg.holidayWeek ? ' checked' : '') + ' style="width:16px;height:16px" />' +
+                '<span>Há feriado no meio desta semana</span>' +
+              '</label>' +
+              '<div class="row wrap gap-6">' +
+                '<button class="btn btn-sm" type="button" data-sys-shift="570">Seg–Qui (570m)</button>' +
+                '<button class="btn btn-sm" type="button" data-sys-shift="540">Sexta (540m)</button>' +
+                '<button class="btn btn-sm" type="button" data-sys-shift="570h">Sexta c/ feriado (570m)</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="form-grid cols-3f mt-12">' +
           '<div class="field"><label>PIN Qualidade &amp; Liderança (Irrestrito)</label><input class="input mono" id="sysPinQ" value="' + U.esc(cfg.pinQuality || '9999') + '" /></div>' +
           '<div class="field"><label>PIN Regulador &amp; Trocador de Molde</label><input class="input mono" id="sysPinR" value="' + U.esc(cfg.pinRegulador || '5555') + '" /></div>' +
           '<div class="field"><label>PIN Ferramentaria</label><input class="input mono" id="sysPinF" value="' + U.esc(cfg.pinFerramentaria || '1212') + '" /></div>' +
@@ -72,6 +99,17 @@
       r.readAsText(f, 'utf-8'); fileInp.value = '';
     });
     root.addEventListener('click', function (e) {
+      const shBtn = e.target.closest('[data-sys-shift]');
+      if (shBtn) {
+        const mode = shBtn.getAttribute('data-sys-shift');
+        const cfg = Store.state.config;
+        if (mode === '540') { cfg.shiftMinutes = 540; cfg.holidayWeek = false; }
+        else if (mode === '570h') { cfg.shiftMinutes = 570; cfg.holidayWeek = true; }
+        else { cfg.shiftMinutes = 570; cfg.holidayWeek = false; }
+        Store.commit();
+        U.toast('Turno atualizado para ' + cfg.shiftMinutes + ' min' + (cfg.holidayWeek ? ' (sexta c/ feriado na semana).' : '.'), 'ok');
+        return;
+      }
       const b = e.target.closest('[data-sys]'); if (!b) return;
       const act = b.getAttribute('data-sys');
       if (act === 'sync-now') Cloud.syncAll(false);
@@ -92,7 +130,9 @@
       } else if (act === 'save-config') {
         const cfg = Store.state.config;
         cfg.refugoLimitPct = U.num(root.querySelector('#sysRefugo').value);
-        cfg.shiftMinutes = Math.round(U.num(root.querySelector('#sysTurno').value));
+        cfg.shiftMinutes = Math.round(U.num(root.querySelector('#sysTurno').value)) || 570;
+        const holEl = root.querySelector('#sysHolidayWeek');
+        if (holEl) cfg.holidayWeek = Boolean(holEl.checked);
         cfg.shop = root.querySelector('#sysShop').value.trim() || cfg.shop;
         cfg.pinQuality = root.querySelector('#sysPinQ').value.trim() || '9999';
         cfg.pinLideranca = cfg.pinQuality;
