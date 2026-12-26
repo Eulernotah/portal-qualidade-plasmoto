@@ -569,6 +569,11 @@
     html.tv-mode body {
       background-color: #060b16 !important;
       color: #f1f5f9 !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
     }
     html.tv-mode header.glass-header,
     html.tv-mode footer,
@@ -583,17 +588,39 @@
     }
     html.tv-mode #tvModeTopBar {
       display: flex !important;
+      flex: 0 0 auto !important;
+      padding: 0.45rem 0.9rem !important;
     }
     html.tv-mode main {
       max-width: 100% !important;
-      padding: 0.75rem 1rem 1rem !important;
+      width: 100% !important;
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+      padding: 0.5rem 0.75rem 0.6rem !important;
+      margin: 0 !important;
+    }
+    html.tv-mode #viewGeral {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0 !important;
+      margin: 0 !important;
     }
     html.tv-mode #machinesGrid {
-      gap: 0.75rem !important;
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      height: 100% !important;
+      gap: 0.55rem !important;
+      align-content: stretch !important;
     }
     @media (min-width: 1024px) {
       html.tv-mode #machinesGrid {
         grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
       }
     }
     html.tv-mode .machine-card {
@@ -601,6 +628,18 @@
       border-color: #1e2d4a !important;
       color: #f8fafc !important;
       box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.45) !important;
+      min-height: 0 !important;
+      height: 100% !important;
+      padding: 0.6rem 0.75rem !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      gap: 0.3rem !important;
+    }
+    html.tv-mode .machine-card > * {
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
     }
     html.tv-mode .machine-card .bg-slate-50,
     html.tv-mode .machine-card .bg-slate-50\/90,

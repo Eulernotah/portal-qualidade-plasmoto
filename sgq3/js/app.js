@@ -330,24 +330,42 @@
     const prod = s.machines.reduce(function (a, m) { return a + (Number(m.prod) || 0); }, 0);
     const meta = s.machines.reduce(function (a, m) { return a + (Number(m.meta) || 0); }, 0);
     const ref = s.machines.reduce(function (a, m) { return a + (Number(m.refugo) || 0); }, 0);
+    const totalDown = s.machines.reduce(function (a, m) { return a + Store.downtime(m); }, 0);
+    const avgAvail = s.machines.length ? s.machines.reduce(function (a, m) { return a + Store.availability(m); }, 0) / s.machines.length : 100;
+    const activeCount = s.machines.filter(function (m) { return U.machineStatus(m).label === 'Em Produção'; }).length;
     const awaiting = s.machines.filter(function (m) { return Store.awaitingLaudo(m); }).length;
     const openR = s.rncs.filter(function (r) { return r.status !== 'Encerrada'; }).length;
-    box.innerHTML =
-      '<div class="tv-kpis">' +
-        '<div class="tv-kpi" style="--tone:' + TONES.brand + '"><span>Produção</span><strong>' + U.fmt(prod, 0) + ' <small>/ ' + U.fmt(meta, 0) + '</small></strong><em>' + U.fmt(meta ? prod / meta * 100 : 0, 1) + '% da meta</em></div>' +
-        '<div class="tv-kpi" style="--tone:' + TONES.ok + '"><span>Em Produção</span><strong>' + s.machines.filter(function (m) { return U.machineStatus(m).label === 'Em Produção'; }).length + ' <small>/ 11</small></strong><em>Injetoras ativas</em></div>' +
-        '<div class="tv-kpi" style="--tone:' + TONES.danger + '"><span>Refugo</span><strong>' + U.fmt(ref, 0) + ' <small>pçs</small></strong><em>Acumulado nas OPs</em></div>' +
-        '<div class="tv-kpi" style="--tone:' + TONES.warn + '"><span>RNCs Abertas</span><strong>' + openR + '</strong><em>Não conformidades</em></div>' +
-        '<div class="tv-kpi" style="--tone:' + TONES.sky + '"><span>Aguardando Laudo</span><strong>' + awaiting + '</strong><em>OPs finalizadas</em></div>' +
+
+    const cards = s.machines.map(function (m) {
+      const st = U.machineStatus(m), pct = Store.progress(m), sp = Store.scrapPct(m), dn = Store.downtime(m), av = Store.availability(m);
+      const isAlert = Store.isScrapAlert(m), hasRnc = Store.openRncs(m.id).length > 0;
+      const toneCls = (m.bloqueadaSgq || hasRnc) ? ' is-danger' : isAlert ? ' is-alert' : st.chipTone === 'ok' ? ' is-ok' : st.chipTone === 'info' ? ' is-info' : '';
+      const pillCls = st.chipTone === 'warn' ? ' warn' : st.chipTone === 'danger' ? ' danger' : st.chipTone === 'info' ? ' info' : st.chipTone === 'slate' ? ' slate' : '';
+      return '<div class="tv-mach' + toneCls + '">' +
+        '<div class="tv-mach-top"><div class="tv-mach-id"><b>' + m.id + '</b><span>' + U.esc(m.shortName) + '</span></div><span class="tv-pill' + pillCls + '">' + U.esc(st.label) + '</span></div>' +
+        '<div><div class="tv-op">OP ' + U.esc(m.op || '—') + ' • ' + U.esc(m.peca || '—') + (m.molde ? ' • Molde ' + U.esc(m.molde) : '') + '</div>' +
+        '<div class="tv-desc">' + U.esc(m.descricao || 'Sem produto ativo') + '</div></div>' +
+        '<div class="tv-mini-row">' +
+          '<div class="tv-mini' + (dn > 0 ? ' warn' : '') + '"><span>Paradas</span><b>' + U.fmtMin(dn) + '</b></div>' +
+          '<div class="tv-mini"><span>Disp.</span><b>' + U.fmt(av, 0) + '%</b></div>' +
+          '<div class="tv-mini' + (isAlert ? ' bad' : '') + '"><span>Refugo</span><b>' + U.fmt(m.refugo, 0) + ' (' + U.fmt(sp, 1) + '%)</b></div>' +
+        '</div>' +
+        '<div><div class="tv-nums"><span><b>' + U.fmt(m.prod, 0) + '</b> / ' + U.fmt(m.meta, 0) + ' pçs</span><b>' + U.fmt(pct, 0) + '%</b></div>' +
+        '<div class="tv-bar' + (pct >= 100 ? ' ok' : isAlert ? ' warn' : '') + '" style="margin-top:4px"><i style="width:' + U.clamp(pct, 0, 100).toFixed(1) + '%"></i></div></div>' +
+      '</div>';
+    }).join('');
+
+    const summaryCard = '<div class="tv-mach tv-summary">' +
+      '<div class="tv-mach-top"><div class="tv-mach-id"><b>SGQ</b><span>Resumo Geral do Turno</span></div><span class="tv-pill">' + activeCount + '/' + s.machines.length + ' Ativas</span></div>' +
+      '<div class="tv-sum-grid">' +
+        '<div class="tv-sum-box"><span>Produção Total</span><b>' + U.fmt(prod, 0) + '</b><small>' + U.fmt(meta ? prod / meta * 100 : 0, 1) + '% da meta (' + U.fmt(meta, 0) + ')</small></div>' +
+        '<div class="tv-sum-box"><span>Disponibilidade</span><b>' + U.fmt(avgAvail, 1) + '%</b><small>' + U.fmtMin(totalDown) + ' paradas</small></div>' +
+        '<div class="tv-sum-box"><span>Refugo Total</span><b style="color:' + (ref > 0 ? '#fbbf24' : '#34d399') + '">' + U.fmt(ref, 0) + '</b><small>pçs acumuladas</small></div>' +
+        '<div class="tv-sum-box"><span>Atenção SGQ</span><b style="color:' + (openR > 0 ? '#fb7185' : '#38bdf8') + '">' + openR + ' RNC</b><small>' + awaiting + ' aguard. laudo</small></div>' +
       '</div>' +
-      '<div class="tv-grid">' + s.machines.map(function (m) {
-        const st = U.machineStatus(m), pct = Store.progress(m);
-        const pillCls = st.chipTone === 'warn' ? ' warn' : st.chipTone === 'danger' ? ' danger' : st.chipTone === 'info' ? ' info' : '';
-        return '<div class="tv-mach"><div class="tv-mach-top"><div class="tv-mach-id"><b>' + m.id + '</b><span>' + U.esc(m.shortName) + '</span></div><span class="tv-pill' + pillCls + '">' + U.esc(st.label) + '</span></div>' +
-          '<div class="tv-op">OP ' + U.esc(m.op || '—') + ' • ' + U.esc(m.peca || '—') + ' • ' + U.esc((m.descricao || '').slice(0, 44)) + '</div>' +
-          '<div class="tv-nums"><span><b>' + U.fmt(m.prod, 0) + '</b> / ' + U.fmt(m.meta, 0) + '</span><span>' + U.fmt(pct, 0) + '%</span></div>' +
-          '<div class="tv-bar' + (pct >= 100 ? ' ok' : '') + '"><i style="width:' + U.clamp(pct, 0, 100).toFixed(1) + '%"></i></div></div>';
-      }).join('') + '</div>';
+    '</div>';
+
+    box.innerHTML = '<div class="tv-grid">' + cards + summaryCard + '</div>';
   }
   /* ---------- TELA CHEIA (MODO POSTO DE TRABALHO EM TABLET) ---------- */
   let opPseudoFs = false;
@@ -439,7 +457,7 @@
 
   function openTv() {
     const root = document.getElementById('tvRoot'); if (!root) return;
-    root.innerHTML = '<div class="tv"><div class="tv-head"><div class="tv-brand"><img src="assets/logo.jpg" alt="Plasmoto" /><div><h2>Plasmoto SGQ 3.0 — Gestão à Vista</h2><p>Acompanhamento em tempo real das 11 injetoras</p></div></div><div class="tv-clock"><strong id="tvClock">--:--:--</strong><span id="tvDate"></span></div></div><div id="tvData" style="display:flex;flex-direction:column;gap:18px;flex:1"></div><button class="btn tv-exit" type="button" data-tv-close style="background:#101a2f;border-color:rgba(148,163,184,.35);color:#eaf1ff">' + U.icon('x') + 'Sair do Modo TV</button></div>';
+    root.innerHTML = '<div class="tv"><div class="tv-head"><div class="tv-brand"><img src="assets/logo.jpg" alt="Plasmoto" /><div><h2>Gestão à Vista • Plasmoto SGQ 3.0</h2><p>Acompanhamento em tempo real das 11 injetoras • Atualiza a cada 30s</p></div></div><div class="tv-head-right"><div class="tv-clock"><strong id="tvClock">--:--:--</strong><span id="tvDate"></span></div><button class="btn btn-sm tv-exit" type="button" data-tv-close style="background:#101a2f;border-color:rgba(148,163,184,.35);color:#eaf1ff">' + U.icon('x', 'sm') + 'Sair da TV</button></div></div><div id="tvData" class="tv-data"></div></div>';
     tv.open = true; document.body.style.overflow = 'hidden';
     syncWakeLock();
     const tick = function () { const n = new Date(), c = document.getElementById('tvClock'); if (c) c.textContent = U.pad(n.getHours()) + ':' + U.pad(n.getMinutes()) + ':' + U.pad(n.getSeconds()); };
@@ -447,11 +465,15 @@
     tv.tClock = setInterval(tick, 1000); tv.tData = setInterval(function () { Cloud.syncAll(true); }, 30000);
     root.querySelector('[data-tv-close]').addEventListener('click', closeTv);
     tv.keyH = function (e) { if (e.key === 'Escape') closeTv(); }; document.addEventListener('keydown', tv.keyH);
+    const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+    if (req && !document.fullscreenElement) { try { Promise.resolve(req.call(document.documentElement)).catch(function () {}); } catch (e) {} }
   }
   function closeTv() {
     tv.open = false; clearInterval(tv.tClock); clearInterval(tv.tData);
     if (tv.keyH) document.removeEventListener('keydown', tv.keyH);
     document.getElementById('tvRoot').innerHTML = ''; document.body.style.overflow = '';
+    const ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if (document.fullscreenElement && ex) { try { Promise.resolve(ex.call(document)).catch(function () {}); } catch (e) {} }
     syncWakeLock();
   }
   App.openTv = openTv;
