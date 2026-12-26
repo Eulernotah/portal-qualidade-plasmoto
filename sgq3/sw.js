@@ -3,7 +3,7 @@
    Habilita instalação nativa como App em Tablets Android, Celulares e Desktop
    e mantém o portal rápido e resiliente no chão de fábrica.
    ========================================================================== */
-const CACHE_NAME = 'plasmoto-sgq3-prod-v6';
+const CACHE_NAME = 'plasmoto-sgq3-prod-v7';
 const APP_SHELL = [
   './',
   './index.html',

@@ -152,6 +152,10 @@
           <button class="icon-btn menu-btn" id="btnMenu" title="Abrir menu" aria-label="Abrir menu">
             <svg class="ico"><use href="#i-menu"/></svg>
           </button>
+          <button class="btn btn-sm top-back-btn" id="btnTopBack" type="button" title="Voltar à página anterior">
+            <svg class="ico sm"><use href="#i-arrow-left"/></svg>
+            <span id="btnTopBackLabel">Voltar</span>
+          </button>
           <div class="topbar-title">
             <span class="crumb" id="topCrumb">Operação</span>
             <h2 id="topTitle">Visão Geral</h2>
@@ -159,17 +163,9 @@
         </div>
         <div class="topbar-right">
           <div class="op-top-actions hidden" id="opTopActions">
-            <button class="btn btn-sm" id="btnOpBack" type="button">
-              <svg class="ico sm"><use href="#i-arrow-left"/></svg>
-              <span id="btnOpBackLabel">Voltar</span>
-            </button>
             <button class="btn btn-sm" id="btnOpFullscreen" type="button" title="Alternar modo tela cheia no tablet">
               <svg class="ico sm"><use href="#i-maximize"/></svg>
               <span>Tela Cheia</span>
-            </button>
-            <button class="btn btn-sm btn-danger" id="btnOpLogout" type="button">
-              <svg class="ico sm"><use href="#i-logout"/></svg>
-              <span>Deslogar</span>
             </button>
           </div>
           <button class="cloud-pill mode-test hidden" id="btnOfflineQueue" type="button" title="Registros salvos localmente aguardando conexão Wi-Fi — clique para tentar enviar agora">
@@ -182,11 +178,15 @@
           </button>
           <button class="btn btn-sm hidden" id="btnPinsDir" type="button" title="Ver tabela de todos os códigos PIN (Qualidade)">
             <svg class="ico sm"><use href="#i-lock"/></svg>
-            <span>PINs</span>
+            <span class="pins-label">PINs</span>
           </button>
-          <button class="session-pill" id="btnSession" type="button" title="Entrar ou trocar perfil por PIN">
-            <svg class="ico"><use href="#i-lock"/></svg>
+          <button class="session-pill" id="btnSession" type="button" title="Usuário ativo — clique para trocar de perfil por PIN">
+            <svg class="ico"><use href="#i-user"/></svg>
             <span id="topSessionText">Visitante • Entrar (PIN)</span>
+          </button>
+          <button class="btn btn-sm btn-danger top-logout-btn hidden" id="btnTopLogout" type="button" title="Encerrar sessão e voltar para Visitante">
+            <svg class="ico sm"><use href="#i-logout"/></svg>
+            <span class="logout-label">Deslogar</span>
           </button>
           <label class="machine-picker" id="machinePickerWrap" title="Filtrar contexto por máquina">
             <span class="mp-dot" id="mpDot"></span>

@@ -147,25 +147,39 @@
     const opActs = document.getElementById('opTopActions');
     if (opActs) {
       opActs.classList.toggle('hidden', !isOp);
-      const backLbl = document.getElementById('btnOpBackLabel');
-      if (backLbl && sess) {
-        backLbl.textContent = viewId === 'geral' ? ('Meu posto (' + sess.machineId + ')') : 'Voltar';
+    }
+
+    const backBtn = document.getElementById('btnTopBack');
+    const backLbl = document.getElementById('btnTopBackLabel');
+    if (backBtn) {
+      const showBack = viewId !== 'geral' || (isOp && sess && sess.machineId);
+      backBtn.classList.toggle('hidden', !showBack);
+      if (backLbl) {
+        backLbl.textContent = (isOp && viewId === 'geral' && sess && sess.machineId)
+          ? ('Posto ' + sess.machineId)
+          : 'Voltar';
       }
     }
 
     const btnS = document.getElementById('btnSession');
     const txtS = document.getElementById('topSessionText');
+    const btnLogout = document.getElementById('btnTopLogout');
     const sideBtn = document.getElementById('btnSideSession');
     const sideLbl = document.getElementById('sideSessionLabel');
     if (btnS) {
       btnS.classList.toggle('active-role', Boolean(sess));
-      btnS.classList.toggle('hidden', isOp);
+      btnS.classList.remove('hidden'); // Sempre mostra quem está ativo no momento
+      const sIco = btnS.querySelector('use');
+      if (sIco) sIco.setAttribute('href', sess ? '#i-user' : '#i-lock');
+    }
+    if (btnLogout) {
+      btnLogout.classList.toggle('hidden', !sess); // Sempre visível quando logado
     }
     if (txtS) txtS.textContent = sess ? sess.label : 'Visitante • Entrar (PIN)';
-    if (sideLbl) sideLbl.textContent = sess ? (sess.label + ' (Sair)') : 'Entrar com PIN';
+    if (sideLbl) sideLbl.textContent = sess ? (sess.label + ' • Deslogar') : 'Entrar com PIN';
     if (sideBtn) {
       const ico = sideBtn.querySelector('use');
-      if (ico) ico.setAttribute('href', sess ? '#i-unlock' : '#i-lock');
+      if (ico) ico.setAttribute('href', sess ? '#i-logout' : '#i-lock');
     }
     const pinsBtn = document.getElementById('btnPinsDir');
     if (pinsBtn) pinsBtn.classList.toggle('hidden', !isFull);
@@ -529,11 +543,20 @@
     document.getElementById('btnCommand').addEventListener('click', openPalette);
     document.getElementById('btnTvMode').addEventListener('click', openTv);
     document.getElementById('btnSession').addEventListener('click', function () { App.openLoginModal(); });
-    document.getElementById('btnSideSession').addEventListener('click', function () { closeSidebar(); App.openLoginModal(); });
+    document.getElementById('btnSideSession').addEventListener('click', function () {
+      closeSidebar();
+      if (Store.session) {
+        if (isFullscreenNow()) App.toggleFullscreen();
+        Store.logout();
+        U.toast('Você foi deslogado. Retornando à Visão Geral.', 'info');
+        App.go('#/geral');
+      } else {
+        App.openLoginModal();
+      }
+    });
     document.getElementById('btnSideCloud').addEventListener('click', function () { Cloud.syncAll(false); });
     document.getElementById('btnTopCloud').addEventListener('click', function () {
-      if (Store.isFullAccess()) App.go('#/sistema');
-      else Cloud.syncAll(false);
+      Cloud.syncAll(false);
     });
     const btnOff = document.getElementById('btnOfflineQueue');
     if (btnOff) btnOff.addEventListener('click', function () {
@@ -548,16 +571,21 @@
     if (btnInstall) btnInstall.addEventListener('click', function () { closeSidebar(); App.triggerInstallApp(); });
     initPwa();
     startAutoSync();
-    const btnOpBack = document.getElementById('btnOpBack');
-    if (btnOpBack) btnOpBack.addEventListener('click', function () {
+    const btnTopBack = document.getElementById('btnTopBack');
+    if (btnTopBack) btnTopBack.addEventListener('click', function () {
       const p = parseHash(), sess = Store.session;
-      if (p.viewId === 'geral' && sess && sess.machineId) App.go('#/fabrica/' + sess.machineId);
-      else App.go('#/geral');
+      if (Store.isOperatorKiosk() && p.viewId === 'geral' && sess && sess.machineId) {
+        App.go('#/fabrica/' + sess.machineId);
+      } else if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        App.go('#/geral');
+      }
     });
     const btnOpFs = document.getElementById('btnOpFullscreen');
     if (btnOpFs) btnOpFs.addEventListener('click', function () { App.toggleFullscreen(); });
-    const btnOpLogout = document.getElementById('btnOpLogout');
-    if (btnOpLogout) btnOpLogout.addEventListener('click', function () {
+    const btnTopLogout = document.getElementById('btnTopLogout');
+    if (btnTopLogout) btnTopLogout.addEventListener('click', function () {
       if (isFullscreenNow()) App.toggleFullscreen();
       Store.logout();
       U.toast('Você foi deslogado. Retornando à Visão Geral.', 'info');
