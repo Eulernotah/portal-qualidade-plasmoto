@@ -106,6 +106,7 @@ window.Store = (function () {
       borrasCloud: [],
       borraDraft: { polimero: 'PP (Polipropileno Industrial)', cor: 'Preto', tipo: 'Borra', local: 'Moinho' },
       customCatalog: {},
+      aiInsights: [],
       lastBackupInfo: null
     };
   }
@@ -131,6 +132,7 @@ window.Store = (function () {
     if (!Array.isArray(merged.quality.tally)) merged.quality.tally = seed.quality.tally;
     if (!Array.isArray(merged.quality.passagensTurno)) merged.quality.passagensTurno = [];
     if (!Array.isArray(merged.borrasCloud)) merged.borrasCloud = [];
+    if (!Array.isArray(merged.aiInsights)) merged.aiInsights = [];
     merged.machines.forEach(function (m) {
       if (!Array.isArray(m.paradasTurno)) m.paradasTurno = [];
       if (!Array.isArray(m.refugoLog)) m.refugoLog = [];
@@ -329,8 +331,13 @@ window.Store = (function () {
       if (m.opHistory.length > 50) m.opHistory.length = 50;
     },
     addEvent: function (evt) {
-      state.events.unshift(Object.assign({ id: U.uid('ev'), hora: U.nowHM(), ts: Date.now(), responsavel: session ? session.label : 'Portal SGQ' }, evt));
+      const saved = Object.assign({ id: U.uid('ev'), hora: U.nowHM(), ts: Date.now(), responsavel: session ? session.label : 'Portal SGQ' }, evt);
+      state.events.unshift(saved);
       if (state.events.length > 150) state.events.length = 150;
+      if (window.AiAnalyst && typeof window.AiAnalyst.onEvent === 'function') {
+        try { window.AiAnalyst.onEvent(saved); } catch (e) { console.error(e); }
+      }
+      return saved;
     },
     nextId: function (prefix, list, padLen) {
       let max = 0;

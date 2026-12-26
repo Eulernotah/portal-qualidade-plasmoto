@@ -15,6 +15,7 @@
   const M_COLORS = { maquina: C.blue, metodo: C.green, material: C.amber, maoDeObra: C.violet, medicao: C.sky, meioAmbiente: C.pink };
   const M_ICONS = { maquina: 'cpu', metodo: 'clipboard', material: 'flask', maoDeObra: 'user', medicao: 'scale', meioAmbiente: 'thermo' };
   const TOOLS = [
+    { key: 'analista', label: 'Analista IA', icon: 'sparkles', desc: 'Monitora cada apontamento e sugere alerta, ação prática e dica técnica.' },
     { key: 'oee', label: 'OEE', icon: 'gauge', desc: 'Cálculo ao vivo por injetora (setup, ciclo, cavidades, refugo) + diagnóstico de perdas.' },
     { key: 'ishikawa', label: 'Ishikawa 6Ms', icon: 'layers', desc: 'Espinha de peixe SVG ao vivo com 5 modelos prontos, causa raiz ★ e envio para 5 Porquês.' },
     { key: 'pareto', label: 'Pareto 80/20', icon: 'bar-chart', desc: 'Priorização 80/20 integrada à Folha de Refugo e RNCs abertas.' },
@@ -54,6 +55,7 @@
     const highFmea = (Q.fmea || []).filter(function (f) { return (f.s * f.o * f.d) >= 200; }).length;
     const topGut = (Q.gut || []).slice().sort(function (a, b) { return (b.g * b.u * b.t) - (a.g * a.u * a.t); })[0];
     const stats = {
+      analista: window.AiAnalyst ? (window.AiAnalyst.unreadCount() + ' nova(s)') : 'Ativo',
       oee: (Q.oeeHistory || []).length + ' turno(s)',
       ishikawa: (Q.ishikawaSaved || []).length + ' salva(s)',
       pareto: ((Q.pareto || {}).items || []).length + ' itens',
@@ -551,6 +553,7 @@
   V.render = function (sub) {
     const key = sub || '';
     if (!key) return centralHTML();
+    if (key === 'analista' && window.AiAnalyst) return window.AiAnalyst.renderView(tabs('analista'));
     if (key === 'oee') return oeeHTML();
     if (key === 'ishikawa') return ishHTML();
     if (key === 'pareto') return paretoHTML();
@@ -568,7 +571,8 @@
       if (e.target.closest('[data-sync-q]')) { Cloud.syncAll(false); }
     });
     const key = sub || '';
-    if (key === 'oee') oeeMount(root);
+    if (key === 'analista' && window.AiAnalyst) window.AiAnalyst.mountView(root);
+    else if (key === 'oee') oeeMount(root);
     else if (key === 'ishikawa') ishMount(root);
     else if (key === 'pareto') paretoMount(root);
     else if (key === 'whys') whysMount(root);

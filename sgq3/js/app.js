@@ -9,6 +9,7 @@
 
   const TONES = { brand: '#5b76ff', ok: '#34d399', warn: '#fbbf24', danger: '#fb7185', sky: '#38bdf8', violet: '#a78bfa' };
   const Q_TITLES = {
+    analista: 'Analista de Qualidade IA',
     oee: 'OEE — Injeção Plástica', ishikawa: 'Ishikawa — Causa e Efeito (6Ms)', pareto: 'Pareto — Priorização 80/20',
     whys: '5 Porquês & Plano 5W2H', cep: 'CEP + NBR 5426 + Folha Refugo', fmea: 'FMEA — Modos de Falha', gut: 'Matriz GUT', calc: 'Calculadoras de Processo'
   };
@@ -52,7 +53,8 @@
         badge: function () { return { n: Store.state.machines.filter(function (m) { return Store.awaitingLaudo(m); }).length }; } }
     ] },
     { label: 'Qualidade & Processo', items: [
-      { id: 'qualidade', view: 'qualidade', href: '#/qualidade', icon: 'activity', label: 'Central da Qualidade', active: function (v) { return v === 'qualidade'; } },
+      { id: 'qualidade', view: 'qualidade', href: '#/qualidade', icon: 'activity', label: 'Central da Qualidade', active: function (v) { return v === 'qualidade'; },
+        badge: function () { if (!window.AiAnalyst) return { n: 0 }; const n = window.AiAnalyst.criticalUnreadCount(); return { n: n, alert: n > 0 }; } },
       { id: 'ficha', view: 'ficha', href: '#/ficha', icon: 'sliders', label: 'Fichas Técnicas + IA', active: function (v) { return v === 'ficha'; } }
     ] },
     { label: 'Engenharia', items: [

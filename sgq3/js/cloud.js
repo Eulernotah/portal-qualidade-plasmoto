@@ -222,6 +222,28 @@ window.Cloud = (function () {
         });
       }
       if (data.lastBackup) s.lastBackupInfo = data.lastBackup;
+      if (data.aiConfig && typeof data.aiConfig === 'object' && s.config) {
+        s.config.aiAnalyst = Object.assign({
+          enabled: true, mode: 'quality_only', aiEnabled: true, telegramCritico: true, maxToasts: 3
+        }, s.config.aiAnalyst || {}, {
+          mode: data.aiConfig.mode === 'all_roles' ? 'all_roles' : 'quality_only',
+          aiEnabled: data.aiConfig.aiEnabled !== false,
+          telegramCritico: data.aiConfig.telegramCritico !== false
+        });
+      }
+      if (Array.isArray(data.aiInsights) && data.aiInsights.length) {
+        if (!Array.isArray(s.aiInsights)) s.aiInsights = [];
+        const sigSet = new Set(s.aiInsights.map(function (x) { return (x.data || '') + '|' + (x.hora || '') + '|' + (x.maquina || '') + '|' + (x.titulo || ''); }));
+        data.aiInsights.forEach(function (rem) {
+          const sig = (rem.data || '') + '|' + (rem.hora || '') + '|' + (rem.maquina || '') + '|' + (rem.titulo || '');
+          if (!sigSet.has(sig)) {
+            s.aiInsights.push(Object.assign({ lido: true, feito: false }, rem));
+            sigSet.add(sig);
+          }
+        });
+        s.aiInsights.sort(function (a, b) { return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
+        if (s.aiInsights.length > 120) s.aiInsights.length = 120;
+      }
       Store.syncMoldMountsFromMachines();
       status.portal = 'ok';
       return true;
@@ -400,6 +422,17 @@ window.Cloud = (function () {
     if (!canWrite()) return Promise.resolve(false);
     return postAppsScript(CFG.portalWebappUrl, { action: 'syncMoldesOs', osList: Store.state.moldOs || [] });
   }
+  function pushAiConfig(aiCfg) {
+    if (!aiCfg || !canWrite()) return Promise.resolve(false);
+    return postAppsScript(CFG.portalWebappUrl, {
+      action: 'saveAiConfig',
+      config: {
+        mode: aiCfg.mode === 'all_roles' ? 'all_roles' : 'quality_only',
+        aiEnabled: Boolean(aiCfg.aiEnabled),
+        telegramCritico: Boolean(aiCfg.telegramCritico)
+      }
+    });
+  }
   function pushMoldesMovs() {
     if (!canWrite()) return Promise.resolve(false);
     const movs = (Store.state.moldMovements || []).slice(0, 50).map(function (mv) {
@@ -523,7 +556,7 @@ window.Cloud = (function () {
     queueCount: function () { return getQueue().length; },
     syncAll: syncAll, pullPortal: pullPortal, pullFichas: pullFichas, pullCentral: pullCentral, pullBorras: pullBorras,
     pushMachine: pushMachine, pushLaudo: pushLaudo, pushRnc: pushRnc,
-    pushMoldesOs: pushMoldesOs, pushMoldesMovs: pushMoldesMovs,
+    pushMoldesOs: pushMoldesOs, pushMoldesMovs: pushMoldesMovs, pushAiConfig: pushAiConfig,
     pushFicha: pushFicha, deleteFicha: deleteFicha, pushFichaRun: pushFichaRun, deleteFichaRun: deleteFichaRun,
     pushCentral: pushCentral, pushBorra: pushBorra, closeBorrasCiclo: closeBorrasCiclo, deleteBorraCloud: deleteBorraCloud
   };
