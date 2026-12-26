@@ -20,6 +20,7 @@ window.Cloud = (function () {
     fichas: 'idle',
     central: 'idle',
     borras: 'idle',
+    portalMachinesCount: null, // null = ainda não lido | 0 = aba Estado_Maquinas vazia
     lastSyncAt: null,
     syncing: false
   };
@@ -53,30 +54,39 @@ window.Cloud = (function () {
       topBtn.classList.toggle('mode-test', !writeOn);
       topBtn.classList.toggle('mode-live', writeOn);
       topBtn.title = writeOn
-        ? (anyOk ? ('Nuvem Ativa — última leitura às ' + hora + ' (clique para sincronizar)') : 'Nuvem Ativa — clique para sincronizar')
-        : 'Modo Teste Seguro — clique para sincronizar';
+        ? (status.portal === 'ok' && status.portalMachinesCount === 0
+            ? 'Nuvem Ativa, mas Estado_Maquinas está vazia na planilha — abra Sistema e clique em "Subir estado deste PC para a nuvem"'
+            : (anyOk ? ('Nuvem Ativa — gravando na nuvem • última leitura às ' + hora + ' (clique para sincronizar)') : 'Nuvem Ativa — clique para sincronizar'))
+        : 'Gravação SOMENTE LOCAL (envio para a nuvem desativado) — ative em Sistema para sincronizar com outros aparelhos';
     }
-    const dotCls = status.syncing ? 'pulse-dot info' : (writeOn ? 'pulse-dot' : 'pulse-dot warn');
+    const dotCls = status.syncing
+      ? 'pulse-dot info'
+      : (writeOn ? (status.portal === 'ok' && status.portalMachinesCount === 0 ? 'pulse-dot warn' : 'pulse-dot') : 'pulse-dot warn');
     if (topDot) topDot.className = dotCls;
     if (sideDot) sideDot.className = dotCls;
 
     if (topTxt) {
       if (status.syncing) topTxt.textContent = 'Sincronizando…';
+      else if (writeOn && status.portal === 'ok' && status.portalMachinesCount === 0) topTxt.textContent = 'Nuvem vazia • ' + hora;
       else if (writeOn) topTxt.textContent = anyOk ? ('Nuvem Ativa • ' + hora) : 'Nuvem Ativa';
-      else topTxt.textContent = anyOk ? ('Teste • Nuvem ' + hora) : 'Teste • Salva Local';
+      else topTxt.textContent = anyOk ? ('Só Local • Lida ' + hora) : 'Só Local (Sem Envio)';
     }
     if (sideTitle) {
-      sideTitle.textContent = writeOn ? 'Sincronização Ativa (Produção)' : 'Modo Teste (Leitura Nuvem)';
+      sideTitle.textContent = writeOn
+        ? (status.portal === 'ok' && status.portalMachinesCount === 0 ? 'Nuvem Ativa (Aba vazia)' : 'Nuvem Ativa (Gravando)')
+        : 'Gravação Só Local (Nuvem OFF)';
     }
     if (sideSub) {
       sideSub.textContent = status.syncing
         ? 'Atualizando dados ao vivo…'
-        : (anyOk ? ('Nuvem lida às ' + hora + (writeOn ? ' • gravando' : ' • grava só local')) : 'Salvo localmente às ' + U.nowHM());
+        : (anyOk ? ('Nuvem lida às ' + hora + (writeOn ? (status.portalMachinesCount === 0 ? ' • planilha vazia' : ' • gravando') : ' • NÃO envia alterações')) : 'Salvo apenas neste navegador às ' + U.nowHM());
     }
     if (footNote) {
       footNote.textContent = writeOn
-        ? 'SGQ 3.0 Integrado · sincronização bidirecional ativa (Google Sheets + Supabase)'
-        : 'SGQ 3.0 Integrado (Teste) · lê nuvem ao vivo · alterações salvas apenas localmente';
+        ? (status.portal === 'ok' && status.portalMachinesCount === 0
+            ? 'SGQ 3.0 · Nuvem ativa, mas Estado_Maquinas está vazia — suba o estado deste PC em Sistema'
+            : 'SGQ 3.0 Integrado · sincronização bidirecional ativa (Google Sheets + Supabase)')
+        : 'SGQ 3.0 Integrado · ATENÇÃO: gravação na nuvem DESLIGADA (salva somente neste navegador)';
     }
   }
 
@@ -136,6 +146,7 @@ window.Cloud = (function () {
       const data = await resp.json();
       if (!data || data.ok !== true) throw new Error('Invalid summary');
       const s = Store.state;
+      status.portalMachinesCount = Array.isArray(data.estadoMaquinas) ? data.estadoMaquinas.length : 0;
 
       if (Array.isArray(data.estadoMaquinas) && data.estadoMaquinas.length) {
         data.estadoMaquinas.forEach(function (rec) {
@@ -551,10 +562,81 @@ window.Cloud = (function () {
     });
   }
 
+  async function pushAllLocalState(onProgress) {
+    if (!canWrite()) return { ok: false, reason: 'write_disabled', sent: 0, total: 0, cloudCount: status.portalMachinesCount };
+    const s = Store.state;
+    const machines = Array.isArray(s.machines) ? s.machines : [];
+    const laudos = Array.isArray(s.laudos) ? s.laudos.slice(0, 80) : [];
+    const rncs = Array.isArray(s.rncs) ? s.rncs.slice(0, 80) : [];
+    const hasOs = Array.isArray(s.moldOs) && s.moldOs.length > 0;
+    const hasMovs = Array.isArray(s.moldMovements) && s.moldMovements.length > 0;
+    const total = machines.length + laudos.length + rncs.length + (hasOs ? 1 : 0) + (hasMovs ? 1 : 0);
+    let sent = 0;
+    let done = 0;
+    const report = function (label) {
+      if (typeof onProgress === 'function') onProgress({ done: done, total: total, sent: sent, label: label });
+    };
+    const pause = function (ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); };
+
+    status.syncing = true;
+    updateUI();
+    try {
+      for (let i = 0; i < machines.length; i++) {
+        const m = machines[i];
+        report('Enviando máquina ' + m.id + ' (' + (i + 1) + '/' + machines.length + ')…');
+        if (await pushMachine(m)) sent++;
+        done++;
+        await pause(180);
+      }
+      for (let i = 0; i < laudos.length; i++) {
+        report('Enviando laudo ' + (i + 1) + '/' + laudos.length + '…');
+        if (await pushLaudo(laudos[i])) sent++;
+        done++;
+        await pause(120);
+      }
+      for (let i = 0; i < rncs.length; i++) {
+        report('Enviando RNC ' + (i + 1) + '/' + rncs.length + '…');
+        if (await pushRnc(rncs[i])) sent++;
+        done++;
+        await pause(120);
+      }
+      if (hasOs) {
+        report('Enviando OS de moldes…');
+        if (await pushMoldesOs()) sent++;
+        done++;
+        await pause(150);
+      }
+      if (hasMovs) {
+        report('Enviando movimentações de moldes…');
+        if (await pushMoldesMovs()) sent++;
+        done++;
+        await pause(150);
+      }
+      report('Confirmando leitura na nuvem…');
+      await pause(800);
+      await pullPortal();
+      status.lastSyncAt = Date.now();
+      return {
+        ok: true,
+        sent: sent,
+        total: total,
+        machines: machines.length,
+        laudos: laudos.length,
+        rncs: rncs.length,
+        cloudCount: status.portalMachinesCount
+      };
+    } finally {
+      status.syncing = false;
+      Store.commit();
+      updateUI();
+    }
+  }
+
   return {
     status: status, canWrite: canWrite, updateUI: updateUI, flushQueue: flushQueue,
     queueCount: function () { return getQueue().length; },
     syncAll: syncAll, pullPortal: pullPortal, pullFichas: pullFichas, pullCentral: pullCentral, pullBorras: pullBorras,
+    pushAllLocalState: pushAllLocalState,
     pushMachine: pushMachine, pushLaudo: pushLaudo, pushRnc: pushRnc,
     pushMoldesOs: pushMoldesOs, pushMoldesMovs: pushMoldesMovs, pushAiConfig: pushAiConfig,
     pushFicha: pushFicha, deleteFicha: deleteFicha, pushFichaRun: pushFichaRun, deleteFichaRun: deleteFichaRun,

@@ -20,13 +20,20 @@
     return '' +
       '<div class="page-head"><div><h1>Sistema, Nuvem &amp; Backup</h1><p class="lead">Controle o modo de teste seguro, sincronize os 4 backends oficiais (Google Sheets + Supabase), gerencie PINs e faça backups JSON.</p></div>' +
         '<div class="page-actions"><button class="btn" type="button" data-sys="sync-now">' + U.icon('refresh') + 'Sincronizar Tudo Agora</button><button class="btn btn-primary" type="button" data-sys="export">' + U.icon('download') + 'Baixar Backup JSON</button></div></div>' +
-      '<div class="card card-pad mb-16" style="border-color:' + (writeOn ? 'var(--ok)' : 'var(--warn)') + '">' +
+      '<div class="card card-pad mb-16" style="border-color:' + (writeOn ? (cs.portal === 'ok' && cs.portalMachinesCount === 0 ? 'var(--warn)' : 'var(--ok)') : 'var(--warn)') + '">' +
         '<div class="row between wrap gap-12">' +
-          '<div class="grow"><div class="row gap-8 mb-4"><span class="badge ' + (writeOn ? 'b-ok' : 'b-warn') + '">' + (writeOn ? 'PRODUÇÃO — GRAVAÇÃO NA NUVEM ATIVA' : 'MODO TESTE SEGURO — SOMENTE LEITURA NA NUVEM') + '</span></div>' +
-            '<strong>' + (writeOn ? 'Alterações são enviadas em tempo real para o Google Sheets e Supabase da Plasmoto.' : 'Você vê os dados reais ao vivo da fábrica, mas qualquer teste feito aqui fica salvo APENAS neste navegador.') + '</strong>' +
-            '<p class="small muted mt-4">Ative a gravação na nuvem somente quando decidir usar esta versão em produção.</p></div>' +
-          '<button class="btn ' + (writeOn ? 'btn-warn' : 'btn-ok') + '" type="button" data-sys="toggle-write">' + U.icon(writeOn ? 'lock' : 'cloud') + (writeOn ? 'Voltar para Modo Teste Seguro' : 'Ativar Gravação na Nuvem') + '</button>' +
+          '<div class="grow"><div class="row gap-8 wrap mb-4"><span class="badge ' + (writeOn ? 'b-ok' : 'b-warn') + '">' + (writeOn ? 'PRODUÇÃO — GRAVAÇÃO NA NUVEM ATIVA' : 'SOMENTE LOCAL — GRAVAÇÃO NA NUVEM DESLIGADA') + '</span>' +
+            (cs.portal === 'ok' && cs.portalMachinesCount === 0 ? '<span class="badge b-warn">PLANILHA VAZIA (0 MÁQUINAS)</span>' : (cs.portal === 'ok' && cs.portalMachinesCount > 0 ? '<span class="badge b-ok">' + cs.portalMachinesCount + ' MÁQUINAS NA NUVEM</span>' : '')) + '</div>' +
+            '<strong>' + (writeOn ? 'Alterações são enviadas em tempo real para o Google Sheets e Supabase da Plasmoto.' : 'ATENÇÃO: alterações feitas neste navegador NÃO estão sendo enviadas para o celular ou outros PCs.') + '</strong>' +
+            '<p class="small muted mt-4">' + (cs.portal === 'ok' && cs.portalMachinesCount === 0
+              ? 'A aba Estado_Maquinas na nuvem está vazia. Use o botão "Subir estado deste PC para a nuvem" abaixo para enviar todas as 11 máquinas, laudos, RNCs e moldes de uma vez.'
+              : 'Para sincronizar o estado real deste PC com a planilha e o celular, clique em "Subir estado deste PC para a nuvem".') + '</p></div>' +
+          '<div class="row wrap gap-8">' +
+            '<button class="btn btn-primary" type="button" id="btnSysPushAll" data-sys="push-all">' + U.icon('upload') + 'Subir estado deste PC para a nuvem</button>' +
+            '<button class="btn ' + (writeOn ? 'btn-warn' : 'btn-ok') + '" type="button" data-sys="toggle-write">' + U.icon(writeOn ? 'lock' : 'cloud') + (writeOn ? 'Pausar Gravação na Nuvem' : 'Ativar Gravação na Nuvem') + '</button>' +
+          '</div>' +
         '</div>' +
+        '<div id="sysPushProgress" class="small muted mt-8 hidden"></div>' +
       '</div>' +
       '<div class="grid cols-2 mb-16">' +
         '<div class="card"><div class="card-h"><div><h3 class="card-title">' + U.icon('cloud') + 'Conexão com os 4 Backends Oficiais</h3><p class="card-sub">Os mesmos endpoints do portal online já integrados.</p></div></div>' +
@@ -127,6 +134,42 @@
       const b = e.target.closest('[data-sys]'); if (!b) return;
       const act = b.getAttribute('data-sys');
       if (act === 'sync-now') Cloud.syncAll(false);
+      else if (act === 'push-all') {
+        const s = Store.state;
+        const nM = (s.machines || []).length;
+        const nL = Math.min((s.laudos || []).length, 80);
+        const nR = Math.min((s.rncs || []).length, 80);
+        const nO = (s.moldOs || []).length;
+        const nV = Math.min((s.moldMovements || []).length, 50);
+        const msg = 'Isso vai enviar o estado atual salvo neste PC para o Google Sheets oficial: ' +
+          nM + ' máquinas, ' + nL + ' laudos, ' + nR + ' RNCs, ' + nO + ' OS e ' + nV + ' movimentações de moldes.' +
+          (Cloud.canWrite() ? '' : ' A gravação na nuvem também será ativada automaticamente.');
+        U.confirm({ title: 'Subir estado deste PC para a nuvem?', text: msg, ok: 'Subir agora' }).then(function (ok) {
+          if (!ok) return;
+          if (!Cloud.canWrite()) {
+            Store.state.config.cloudWriteEnabled = true;
+            Store.commit();
+            Cloud.updateUI();
+          }
+          const btn = root.querySelector('#btnSysPushAll');
+          const prog = root.querySelector('#sysPushProgress');
+          if (btn) btn.disabled = true;
+          if (prog) { prog.classList.remove('hidden'); prog.textContent = 'Iniciando envio para a nuvem…'; }
+          Cloud.pushAllLocalState(function (p) {
+            const el = root.querySelector('#sysPushProgress');
+            if (el) { el.classList.remove('hidden'); el.textContent = p.label + ' (' + p.done + '/' + p.total + ')'; }
+          }).then(function (res) {
+            if (res && res.ok) {
+              const confirmTxt = res.cloudCount > 0
+                ? ('Nuvem confirmada com ' + res.cloudCount + ' máquina(s) em Estado_Maquinas!')
+                : ('Envio disparado (' + res.sent + '/' + res.total + '). Aguarde alguns segundos e clique em Sincronizar Tudo Agora para confirmar no celular.');
+              U.toast(confirmTxt, res.cloudCount > 0 ? 'ok' : 'info');
+            } else {
+              U.toast('Não foi possível subir o estado para a nuvem. Verifique a conexão e tente novamente.', 'err');
+            }
+          });
+        });
+      }
       else if (act === 'export') { U.download('plasmoto-sgq3-backup-' + U.todayISO() + '.json', Store.exportJSON(), 'application/json'); U.toast('Backup JSON gerado.', 'ok'); }
       else if (act === 'import') { if (fileInp) fileInp.click(); }
       else if (act === 'toggle-write') {
