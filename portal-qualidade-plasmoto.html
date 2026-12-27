@@ -2123,6 +2123,16 @@
                 <h3 class="mt-1 text-base font-extrabold text-slate-900">Registrar Regulagem, Ações Tomadas &amp; Refugo</h3>
                 <p class="text-xs text-slate-500">Soma o tempo de regulagem às paradas do turno, adiciona o refugo de regulagem à OP e libera a máquina para a vistoria da Qualidade.</p>
               </div>
+              <div id="regWaitBanner" class="hidden rounded-xl border p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                  <p id="regWaitTitle" class="font-extrabold">Tempo ocioso (Troca → Regulador)</p>
+                  <p id="regWaitSub" class="text-[11px] opacity-90">Iniciado automaticamente ao concluir a troca de molde.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span id="regWaitClock" class="font-mono font-extrabold text-base px-2.5 py-1 rounded-lg bg-slate-900/10">00:00:00</span>
+                  <button type="button" id="btnStartRegulagem" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold cursor-pointer">Iniciar Regulagem</button>
+                </div>
+              </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label for="inpRegMin" class="block text-xs font-bold text-slate-700 mb-1">Tempo de Regulagem (min) *</label>
@@ -3889,6 +3899,113 @@
         return stTxt;
       }
 
+      function isMachineWaitingReg(m) {
+        return Boolean(m && m.workflowStage === 'AGUARDANDO_REGULAGEM' && m.setupFimAt && !m.regulagemInicioAt);
+      }
+
+      function getMachineWaitRegSec(m) {
+        if (!m) return 0;
+        if (m.setupFimAt && !m.regulagemInicioAt && m.workflowStage === 'AGUARDANDO_REGULAGEM') {
+          const ms = Date.parse(m.setupFimAt);
+          if (!isNaN(ms)) return Math.max(0, Math.floor((Date.now() - ms) / 1000));
+        }
+        if (m.setupFimAt && m.regulagemInicioAt) {
+          const a = Date.parse(m.setupFimAt), b = Date.parse(m.regulagemInicioAt);
+          if (!isNaN(a) && !isNaN(b)) return Math.max(0, Math.floor((b - a) / 1000));
+        }
+        return Math.max(0, Math.round((Number(m.esperaRegMin) || 0) * 60));
+      }
+
+      function getMachineWaitRegMin(m) {
+        if (!m) return 0;
+        if (m.setupFimAt && !m.regulagemInicioAt && m.workflowStage === 'AGUARDANDO_REGULAGEM') {
+          return Math.floor(getMachineWaitRegSec(m) / 60);
+        }
+        if (Number(m.esperaRegMin) > 0) return Math.round(Number(m.esperaRegMin));
+        return Math.round(getMachineWaitRegSec(m) / 60);
+      }
+
+      function formatHMS(totalSec) {
+        const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+        const h = String(Math.floor(s / 3600)).padStart(2, '0');
+        const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+        const ss = String(s % 60).padStart(2, '0');
+        return `${h}:${mm}:${ss}`;
+      }
+
+      function closeMachineSetupWait(m, resp) {
+        if (!m || !m.setupFimAt || m.regulagemInicioAt) return 0;
+        const ms = Date.parse(m.setupFimAt);
+        m.regulagemInicioAt = new Date().toISOString();
+        const waitMin = !isNaN(ms) ? Math.max(0, Math.round((Date.now() - ms) / 60000)) : 0;
+        m.esperaRegMin = waitMin;
+        if (waitMin > 0) {
+          if (!Array.isArray(m.paradasTurno)) m.paradasTurno = [];
+          const exists = m.paradasTurno.some(p => p && p.origem === 'setup_reg_wait' && p.setupFimAt === m.setupFimAt);
+          if (!exists) {
+            m.paradasTurno.push({
+              id: 'WAIT-' + Date.now(),
+              hora: nowTimeStr(),
+              minutos: waitMin,
+              motivo: 'Espera por Regulagem (Troca → Regulador)',
+              responsavel: resp || 'Sistema',
+              obs: 'Tempo ocioso automático entre conclusão da troca de molde e início da regulagem',
+              auto: true,
+              origem: 'setup_reg_wait',
+              setupFimAt: m.setupFimAt
+            });
+          }
+        }
+        return waitMin;
+      }
+
+      function renderRegWaitBanner(m) {
+        const banner = document.getElementById('regWaitBanner');
+        const titleEl = document.getElementById('regWaitTitle');
+        const subEl = document.getElementById('regWaitSub');
+        const clockEl = document.getElementById('regWaitClock');
+        const startBtn = document.getElementById('btnStartRegulagem');
+        if (!banner || !clockEl) return;
+        const waitingLive = isMachineWaitingReg(m);
+        const savedMin = Number(m && m.esperaRegMin) || 0;
+        if (!waitingLive && savedMin <= 0) {
+          banner.classList.add('hidden');
+          return;
+        }
+        banner.classList.remove('hidden');
+        const sec = getMachineWaitRegSec(m);
+        const min = getMachineWaitRegMin(m);
+        clockEl.textContent = formatHMS(sec);
+        if (waitingLive) {
+          const cls = min >= 10
+            ? 'bg-rose-50 border-rose-300 text-rose-900'
+            : min >= 5
+              ? 'bg-amber-50 border-amber-300 text-amber-900'
+              : 'bg-purple-50 border-purple-200 text-purple-900';
+          banner.className = `rounded-xl border p-3 flex flex-wrap items-center justify-between gap-2 text-xs ${cls}`;
+          if (titleEl) titleEl.textContent = 'Tempo ocioso rodando (Troca → Regulador)';
+          if (subEl) subEl.textContent = 'Clique em "Iniciar Regulagem" ao chegar na máquina para encerrar e gravar no laudo da OP.';
+          if (startBtn) startBtn.classList.remove('hidden');
+        } else {
+          banner.className = 'rounded-xl border p-3 flex flex-wrap items-center justify-between gap-2 text-xs bg-emerald-50 border-emerald-200 text-emerald-900';
+          if (titleEl) titleEl.textContent = 'Espera Troca → Regulador registrada';
+          if (subEl) subEl.textContent = `Tempo ocioso de ${savedMin} min salvo nas paradas do turno e no laudo da OP.`;
+          if (startBtn) startBtn.classList.add('hidden');
+        }
+      }
+
+      if (!window._plasmotoWaitInterval) {
+        window._plasmotoWaitInterval = setInterval(() => {
+          if (state && state.activeTab === 'fabrica' && state.wsMode === 'regulagem') {
+            const curM = getMachine(state.selectedMachineId);
+            if (isMachineWaitingReg(curM)) {
+              const clk = document.getElementById('regWaitClock');
+              if (clk) clk.textContent = formatHMS(getMachineWaitRegSec(curM));
+            }
+          }
+        }, 1000);
+      }
+
       function getWorkflowStageMeta(m) {
         const stage = (m && m.workflowStage) ? String(m.workflowStage) : 'LIBERADA';
         if (m && m.bloqueadaSgq) {
@@ -3904,7 +4021,14 @@
           return { label: m.status, badgeCls: 'bg-fuchsia-600 text-white', barCls: 'bg-fuchsia-50 border-fuchsia-300 text-fuchsia-900' };
         }
         if (stage === 'AGUARDANDO_REGULAGEM') {
-          return { label: 'Aguardando Regulador', badgeCls: 'bg-purple-600 text-white', barCls: 'bg-purple-50 border-purple-200 text-purple-900' };
+          const wMin = isMachineWaitingReg(m) ? getMachineWaitRegMin(m) : 0;
+          const waitSuffix = isMachineWaitingReg(m) ? ` • Espera: ${wMin} min` : '';
+          const barTone = wMin >= 10
+            ? 'bg-rose-50 border-rose-300 text-rose-900'
+            : wMin >= 5
+              ? 'bg-amber-50 border-amber-300 text-amber-900'
+              : 'bg-purple-50 border-purple-200 text-purple-900';
+          return { label: `Aguardando Regulador${waitSuffix}`, badgeCls: 'bg-purple-600 text-white', barCls: barTone };
         }
         if (stage === 'AGUARDANDO_QUALIDADE') {
           return { label: 'Aguardando Liberação da Qualidade', badgeCls: 'bg-indigo-600 text-white', barCls: 'bg-indigo-50 border-indigo-200 text-indigo-900' };
@@ -4587,7 +4711,10 @@
           paradasTurno: m.paradasTurno || [],
           opHistory: (m.opHistory || []).slice(0, 50),
           molde: m.molde || '',
-          prodEstimadaDia: Number(m.prodEstimadaDia || 0)
+          prodEstimadaDia: Number(m.prodEstimadaDia || 0),
+          setupFimAt: m.setupFimAt || '',
+          regulagemInicioAt: m.regulagemInicioAt || '',
+          esperaRegMin: Number(m.esperaRegMin || 0)
         });
       }
 
@@ -4643,6 +4770,11 @@
         if (rec.lastUpdate) m.lastUpdate = String(rec.lastUpdate);
         if (rec.popVideoChoice) m.popVideoChoice = String(rec.popVideoChoice).trim();
         if (rec.popDisplayMode) m.popDisplayMode = String(rec.popDisplayMode).trim();
+        if (rec.setupFimAt !== undefined) m.setupFimAt = String(rec.setupFimAt || '');
+        if (rec.regulagemInicioAt !== undefined) m.regulagemInicioAt = String(rec.regulagemInicioAt || '');
+        if (rec.esperaRegMin !== undefined && rec.esperaRegMin !== null && !isNaN(Number(rec.esperaRegMin))) {
+          m.esperaRegMin = Number(rec.esperaRegMin);
+        }
         return true;
       }
 
@@ -6432,6 +6564,7 @@
         document.getElementById('panelWsRegulagem').classList.toggle('hidden', state.wsMode !== 'regulagem');
         if (state.wsMode === 'regulagem') {
           ensureFichaTecnicaLoaded(true);
+          renderRegWaitBanner(m);
         }
         document.getElementById('panelWsMoinho').classList.toggle('hidden', state.wsMode !== 'moinho');
         document.getElementById('panelWsAdmin').classList.toggle('hidden', state.wsMode !== 'admin');
@@ -6919,6 +7052,7 @@
           refugo: m.refugo || 0,
           scrapPct: Number(getMachineScrapPct(m).toFixed(2)),
           paradasMin: getMachineDowntimeMin(m),
+          esperaRegMin: Number(m.esperaRegMin) || getMachineWaitRegMin(m) || 0,
           paradasLista: JSON.parse(JSON.stringify(m.paradasTurno || [])),
           historicoAcoes: JSON.parse(JSON.stringify(getActiveOpHistory(m))),
           emitidoPor: state.session ? (state.session.operatorName || state.session.label) : 'Qualidade'
@@ -6981,6 +7115,7 @@
                 <div><strong>Refugo / Taxa:</strong> ${formatNum(laudo.refugo)} pçs (${laudo.scrapPct}% vs &lt; ${formatScrapLimitBR()})</div>
                 <div><strong>MP Boas / MP Refugo:</strong> ${mpBoasKg} kg / ${mpRefKg} kg</div>
                 <div><strong>Paradas Somadas:</strong> ${formatNum(laudo.paradasMin)} min</div>
+                <div><strong>Espera Troca → Regulador:</strong> ${formatNum(Number(laudo.esperaRegMin) || 0)} min</div>
               </div>
 
               <div>
@@ -7116,7 +7251,11 @@
           if (isAlert) alertStrips.push(`<div class="tv3-alert-strip warn">Alerta Refugo: ${formatNum(m.refugo)} (${sp.toFixed(1)}%) • Qualidade atuar</div>`);
           if (hasRnc) alertStrips.push(`<div class="tv3-alert-strip danger">RNC Aberta: ${esc(rncs.map(r => r.id).join(', '))}</div>`);
           if (wg === 'AGUARDANDO_SETUP') alertStrips.push('<div class="tv3-alert-strip warn">Aguardando Trocador de Molde</div>');
-          else if (wg === 'AGUARDANDO_REGULAGEM') alertStrips.push('<div class="tv3-alert-strip violet">Aguardando Regulador</div>');
+          else if (wg === 'AGUARDANDO_REGULAGEM') {
+            const wMin = isMachineWaitingReg(m) ? getMachineWaitRegMin(m) : 0;
+            const wCls = wMin >= 10 ? 'danger' : (wMin >= 5 ? 'warn' : 'violet');
+            alertStrips.push(`<div class="tv3-alert-strip ${wCls}">Aguardando Regulador${isMachineWaitingReg(m) ? ' • Espera: ' + wMin + ' min' : ''}</div>`);
+          }
           else if (wg === 'AGUARDANDO_QUALIDADE') alertStrips.push('<div class="tv3-alert-strip info">Aguardando 1ª Peça (Qualidade)</div>');
           else if (wg === 'AGUARDANDO_LAUDO' || m.status === 'Produção Finalizada') alertStrips.push('<div class="tv3-alert-strip info">OP Finalizada • Emitir Laudo A4</div>');
           const alertsHtml = alertStrips.length ? `<div class="tv3-alerts">${alertStrips.slice(0, 2).join('')}</div>` : '';
@@ -9806,6 +9945,9 @@
           m.motivoBloqueio = '';
           m.workflowStage = 'AGUARDANDO_REGULAGEM';
           m.aguardandoLiberacao = true;
+          m.setupFimAt = new Date().toISOString();
+          m.regulagemInicioAt = '';
+          m.esperaRegMin = 0;
           m.status = isTryout ? 'Try-out • Aguardando Regulador' : 'Aguardando Regulador';
           m.lastUpdate = `${nowDateStr().slice(0, 5)} ${nowTimeStr()}`;
           if (!Array.isArray(m.paradasTurno)) m.paradasTurno = [];
@@ -9904,11 +10046,46 @@
           showToast(`Troca de molde registrada em ${m.id} (Peça ${pecaCode}${moldeTag} • +${mins} min). Aguardando Regulador!`, 'warning');
         });
 
+        // Botão Iniciar Regulagem (encerra tempo ocioso Troca -> Regulador automaticamente)
+        const btnStartRegEl = document.getElementById('btnStartRegulagem');
+        if (btnStartRegEl) {
+          btnStartRegEl.addEventListener('click', () => {
+            const m = getMachine(state.selectedMachineId);
+            if (!m || !isMachineWaitingReg(m)) return;
+            const respName = state.session ? (state.session.operatorName || state.session.label) : 'Regulador de Processo';
+            const waitMin = closeMachineSetupWait(m, respName);
+            m.lastUpdate = `${nowDateStr().slice(0, 5)} ${nowTimeStr()}`;
+            addOpAction(m, 'ESPERA REG.', `Regulador iniciou atendimento (tempo ocioso: ${waitMin} min)`, respName);
+            state.events.unshift({
+              hora: nowTimeStr(),
+              tipo: 'PARADA',
+              maquina: m.id,
+              op: m.op || 'NOVA',
+              peca: m.peca || '',
+              detalhes: `Espera Troca → Regulador encerrada: ${waitMin} min`,
+              responsavel: respName
+            });
+            markLocalMutation();
+            savePersistedState();
+            renderRegWaitBanner(m);
+            renderAll();
+            enqueueCloudWrite(async () => {
+              await syncMachineStateToCloud(m);
+            });
+            showToast(`Regulagem iniciada em ${m.id}! Tempo ocioso registrado: ${waitMin} min.`, 'success');
+          });
+        }
+
         // Form Regulagem Submit (Ações Tomadas opcional + trava anti-duplicidade + fila sincronizada)
         document.getElementById('formRegulagem').addEventListener('submit', (e) => {
           e.preventDefault();
           const unlockRegBtn = lockSubmitBtn(e.target, 'Salvando regulagem...');
           const m = getMachine(state.selectedMachineId);
+          const respNameEarly = state.session ? (state.session.operatorName || state.session.label) : 'Regulador de Processo';
+          const autoWaitMin = closeMachineSetupWait(m, respNameEarly);
+          if (autoWaitMin > 0) {
+            addOpAction(m, 'ESPERA REG.', `Tempo ocioso automático Troca → Regulador: ${autoWaitMin} min`, respNameEarly);
+          }
           const mins = Math.max(1, Number(document.getElementById('inpRegMin').value) || 0);
           const refReg = Number(document.getElementById('inpRegRefugo').value) || 0;
           const motivo = document.getElementById('inpRegMotivo').value.trim();
@@ -10227,6 +10404,9 @@
           m.refugo = 0;
           m.paradasTurno = [];
           m.opHistory = [];
+          m.setupFimAt = '';
+          m.regulagemInicioAt = '';
+          m.esperaRegMin = 0;
           m.bloqueadaSgq = false;
           m.motivoBloqueio = '';
           m.lastOperator = '';

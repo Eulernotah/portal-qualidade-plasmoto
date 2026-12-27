@@ -357,7 +357,8 @@
       if (wg === 'AGUARDANDO_SETUP') {
         alertStrips.push('<div class="tv-alert-strip warn">Aguardando Trocador de Molde</div>');
       } else if (wg === 'AGUARDANDO_REGULAGEM') {
-        alertStrips.push('<div class="tv-alert-strip violet">Aguardando Regulador</div>');
+        const wMin = Store.waitRegMinutes(m);
+        alertStrips.push('<div class="tv-alert-strip ' + (wMin >= 10 ? 'danger' : wMin >= 5 ? 'warn' : 'violet') + '">Aguardando Regulador' + (m.setupFimAt && !m.regulagemInicioAt ? ' • Espera: ' + wMin + ' min' : '') + '</div>');
       } else if (wg === 'AGUARDANDO_QUALIDADE') {
         alertStrips.push('<div class="tv-alert-strip info">Aguardando 1ª Peça (Qualidade)</div>');
       } else if (Store.awaitingLaudo(m)) {

@@ -65,7 +65,7 @@
       const tr = e.target.closest('tr[data-laudo]'); if (tr) { openLaudo(tr.getAttribute('data-laudo')); return; }
       const b = e.target.closest('[data-act]'); if (!b) return;
       if (b.getAttribute('data-act') === 'novo-laudo') App.openLaudoModal();
-      else if (b.getAttribute('data-act') === 'export-csv') U.csv('plasmoto-laudos-' + U.todayISO() + '.csv', ['Laudo', 'Data', 'Máquina', 'OP', 'Peça', 'Produzido', 'Refugo', 'Taxa%', 'Parecer'], Store.state.laudos.map(function (l) { return [l.id, l.data, l.machineId, l.op, l.peca, l.produzido, l.refugo, l.taxaRefugo, l.status]; }));
+      else if (b.getAttribute('data-act') === 'export-csv') U.csv('plasmoto-laudos-' + U.todayISO() + '.csv', ['Laudo', 'Data', 'Máquina', 'OP', 'Peça', 'Produzido', 'Refugo', 'Taxa%', 'Paradas(min)', 'EsperaReg(min)', 'Parecer'], Store.state.laudos.map(function (l) { return [l.id, l.data, l.machineId, l.op, l.peca, l.produzido, l.refugo, l.taxaRefugo, Number(l.paradasMin) || 0, Number(l.esperaRegMin) || 0, l.status]; }));
     });
     const inp = root.querySelector('#ldSearch');
     if (inp) inp.addEventListener('input', U.debounce(function () { q = inp.value; App.refresh(); }, 240));

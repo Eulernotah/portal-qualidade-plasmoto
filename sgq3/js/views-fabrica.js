@@ -13,6 +13,7 @@
   let filter = 'todas';
   let search = '';
   let swInterval = null;
+  let waitInterval = null;
   let popInlineTimer = null;
   let popInlineIdx = 0;
   let popInlineAuto = true;
@@ -25,6 +26,7 @@
 
   const V = { id: 'fabrica', label: 'Fábrica', crumb: 'Operação', title: 'Fábrica', icon: 'factory' };
   function clearSw() { if (swInterval) { clearInterval(swInterval); swInterval = null; } }
+  function clearWaitTimer() { if (waitInterval) { clearInterval(waitInterval); waitInterval = null; } }
   function clearPopTimer() { if (popInlineTimer) { clearInterval(popInlineTimer); popInlineTimer = null; } }
   function nowLabel() { return U.isoBR(U.todayISO()) + ' ' + U.nowHM(); }
   function swMs(t) { return (Number(t.elapsedMs) || 0) + (t.running ? Date.now() - (Number(t.startedAt) || Date.now()) : 0); }
@@ -32,6 +34,7 @@
 
   function renderGuestPrompt() {
     clearSw();
+    clearWaitTimer();
     clearPopTimer();
     return '' +
       '<div class="page-head"><div><h1>Fábrica &amp; Acessos por PIN</h1><p class="lead">Escolha sua função ou posto de máquina para autenticar com seu PIN.</p></div></div>' +
@@ -59,6 +62,9 @@
   function machineCard(m) {
     const st = U.machineStatus(m), prog = Store.progress(m), sp = Store.scrapPct(m), down = Store.downtime(m);
     const rncs = Store.openRncs(m.id).length;
+    const isWaitReg = Store.isWaitingReg(m);
+    const waitMin = isWaitReg ? Store.waitRegMinutes(m) : 0;
+    const waitCls = waitMin >= 10 ? 'b-danger' : waitMin >= 5 ? 'b-warn' : 'b-violet';
     const tone = prog >= 100 ? 't-green' : prog >= 60 ? 't-blue' : 't-amber';
     const isEmpty = m.workflowStage === 'AGUARDANDO_SETUP';
     return '<div class="mcard t-' + (st.tone === 'red' ? 'red' : st.tone === 'sky' ? 'sky' : st.tone === 'violet' ? 'violet' : st.tone === 'amber' ? 'amber' : st.tone === 'green' ? 'green' : 'slate') + '" data-open="' + m.id + '" tabindex="0" role="link">' +
@@ -73,6 +79,7 @@
       '</div>' +
       '<div class="mcard-foot">' +
         '<div class="mcard-tags">' +
+          (isWaitReg ? '<span class="badge ' + waitCls + '">' + U.icon('clock') + 'Espera Reg.: ' + waitMin + ' min</span>' : '') +
           (down > 0 ? '<span class="badge b-warn">' + U.icon('pause') + U.fmtMin(down) + '</span>' : '') +
           (rncs > 0 ? '<span class="badge b-danger">' + U.icon('alert') + rncs + ' RNC</span>' : '') +
           (m.lastOperator ? '<span class="badge b-slate">' + U.icon('user') + U.esc(m.lastOperator) + '</span>' : '') +
@@ -170,8 +177,15 @@
     if (wg === 'AGUARDANDO_SETUP') {
       alerts += '<div class="alert warn mb-12">' + U.icon('wrench') + '<div class="grow"><strong>Etapa 1/3 — Aguardando Trocador de Molde.</strong><div class="small">Monte o molde na injetora, informe os dados da nova OP e conclua o setup para liberar ao Regulador.</div></div></div>';
     } else if (wg === 'AGUARDANDO_REGULAGEM') {
-      alerts += '<div class="alert violet mb-12">' + U.icon('sliders') + '<div class="grow"><strong>Etapa 2/3 — Aguardando Regulador de Processo.</strong><div class="small">Ajuste o painel CLP (ou consulte a Ficha Técnica) e conclua a regulagem para chamar a Qualidade.</div></div>' +
-        (isReg ? '<div class="alert-actions"><button class="btn btn-sm btn-violet" type="button" data-act="tryout">Modo Try-Out</button><button class="btn btn-sm btn-primary" type="button" data-act="finish-regulagem">Concluir Regulagem → Qualidade</button></div>' : '') + '</div>';
+      const waitSec = Store.waitRegSeconds(m);
+      const waitMin = Store.waitRegMinutes(m);
+      const waitingLive = Store.isWaitingReg(m);
+      const waitAlertTone = waitingLive ? (waitMin >= 10 ? 'danger' : waitMin >= 5 ? 'warn' : 'violet') : 'violet';
+      const waitText = waitingLive
+        ? ' • Tempo ocioso aguardando Regulador: <strong class="mono" id="waitRegDisplay">' + U.duration(waitSec) + '</strong>'
+        : (Number(m.esperaRegMin) > 0 ? ' • Espera registrada: <strong class="mono">' + U.fmtMin(m.esperaRegMin) + '</strong> (Regulagem iniciada)' : '');
+      alerts += '<div class="alert ' + waitAlertTone + ' mb-12">' + U.icon(waitingLive ? 'clock' : 'sliders') + '<div class="grow"><strong>Etapa 2/3 — ' + (waitingLive ? 'Aguardando Regulador de Processo.' : 'Regulagem em andamento.') + '</strong><div class="small">Ajuste o painel CLP (ou consulte a Ficha Técnica) e conclua a regulagem para chamar a Qualidade.' + waitText + '</div></div>' +
+        (isReg ? '<div class="alert-actions">' + (waitingLive ? '<button class="btn btn-sm btn-ok" type="button" data-act="start-regulagem">' + U.icon('play') + 'Iniciar Regulagem</button>' : '') + '<button class="btn btn-sm btn-violet" type="button" data-act="tryout">Modo Try-Out</button><button class="btn btn-sm btn-primary" type="button" data-act="finish-regulagem">Concluir Regulagem → Qualidade</button></div>' : '') + '</div>';
     } else if (wg === 'AGUARDANDO_QUALIDADE') {
       alerts += '<div class="alert info mb-12">' + U.icon('shield') + '<div class="grow"><strong>Etapa 3/3 — Aguardando Liberação da Qualidade (1ª Peça).</strong><div class="small">Regulagem concluída. A Qualidade deve validar a primeira peça para liberar apontamentos do Operador.</div></div>' +
         (isFull ? '<div class="alert-actions"><button class="btn btn-sm btn-ok" type="button" data-act="liberar-qualidade">' + U.icon('check') + 'Aprovar 1ª Peça e Liberar</button></div>' : '') + '</div>';
@@ -199,9 +213,21 @@
       : '';
 
     /* ----- Bloco de Regulagem (Etapa 2/3) ----- */
+    const waitLiveCard = Store.isWaitingReg(m);
+    const waitCardMin = Store.waitRegMinutes(m);
+    const waitCardHtml = (waitLiveCard || Number(m.esperaRegMin) > 0)
+      ? '<div class="alert ' + (waitLiveCard ? (waitCardMin >= 10 ? 'danger' : waitCardMin >= 5 ? 'warn' : 'info') : 'ok') + ' mb-12">' +
+          U.icon('clock') +
+          '<div class="grow"><strong>' + (waitLiveCard ? 'Tempo ocioso (Troca → Regulador) rodando:' : 'Espera Troca → Regulador registrada:') + '</strong> ' +
+          '<span class="mono strong" ' + (waitLiveCard ? 'id="waitRegCardDisplay"' : '') + '>' + U.duration(Store.waitRegSeconds(m)) + '</span>' +
+          (waitLiveCard ? '<div class="small">Clique em <b>Iniciar Regulagem</b> ao chegar na máquina para encerrar o tempo ocioso automaticamente.</div>' : '<div class="small">Total gravado nas paradas do turno e no laudo da OP: <b>' + U.fmtMin(m.esperaRegMin) + '</b>.</div>') +
+          '</div>' +
+          (waitLiveCard ? '<div class="alert-actions"><button class="btn btn-sm btn-ok" type="button" data-act="start-regulagem">' + U.icon('play') + 'Iniciar Regulagem</button></div>' : '') +
+        '</div>'
+      : '';
     const reguladorCard = isReg
       ? '<div class="card"><div class="card-h"><div><h3 class="card-title">' + U.icon('sliders') + 'Regulagem de Processo (Etapa 2/3)</h3><p class="card-sub">Registre tempo de regulagem, peças de partida/try-out, consulte a Ficha Técnica e acione a Qualidade.</p></div><span class="badge b-violet">Regulador</span></div>' +
-        '<div class="card-b"><div class="form-grid cols-2f">' +
+        '<div class="card-b">' + waitCardHtml + '<div class="form-grid cols-2f">' +
           '<div class="field"><label for="regMin">Tempo de regulagem (min)</label><input class="input mono" id="regMin" type="number" min="0" value="' + Math.max(0, Math.round(swMs(m.timer || {}) / 60000)) + '" /></div>' +
           '<div class="field"><label for="regRef">Refugo de regulagem / purga (pçs)</label><input class="input mono" id="regRef" type="number" min="0" value="0" /></div>' +
           '<div class="field full"><label for="regObs">Ações técnicas aplicadas no CLP</label><input class="input" id="regObs" placeholder="Ex.: carregada receita Padrão Ouro, estabilizado colchão 5,5 mm…" /></div>' +
@@ -482,6 +508,7 @@
     const m = Store.machine(targetId);
     if (!m) return;
     clearSw();
+    clearWaitTimer();
     clearPopTimer();
     const curPop = D.popCatalog[popKey(m)];
     const curSlides = (curPop && curPop.slides) ? curPop.slides : [];
@@ -544,6 +571,16 @@
         el.textContent = U.duration(Math.floor(swMs(m.timer) / 1000));
       }, 250);
     }
+    if (Store.isWaitingReg(m)) {
+      waitInterval = setInterval(function () {
+        const el1 = document.querySelector('#waitRegDisplay');
+        const el2 = document.querySelector('#waitRegCardDisplay');
+        if (!el1 && !el2) { clearWaitTimer(); return; }
+        const txt = U.duration(Store.waitRegSeconds(m));
+        if (el1) el1.textContent = txt;
+        if (el2) el2.textContent = txt;
+      }, 1000);
+    }
 
     const stPeca = root.querySelector('#stPeca');
     if (stPeca) stPeca.addEventListener('change', function () {
@@ -570,6 +607,9 @@
       m.pesoG = info.pesoG || m.pesoG || 0;
       m.meta = meta; m.prod = 0; m.refugo = 0; m.refugoLog = [];
       m.status = 'Aguardando Regulagem'; m.workflowStage = 'AGUARDANDO_REGULAGEM'; m.bloqueadaSgq = false;
+      m.setupFimAt = new Date().toISOString();
+      m.regulagemInicioAt = '';
+      m.esperaRegMin = 0;
       m.timer = { running: false, elapsedMs: 0, startedAt: null }; m.lastUpdate = nowLabel();
       if (min > 0) {
         m.paradasTurno = m.paradasTurno || [];
@@ -639,15 +679,27 @@
       else if (act === 'laudo') App.openLaudoModal(m.id);
       else if (act === 'add-stop') openStopModal(m);
       else if (act === 'new-op') openNewOpModal(m);
-      else if (act === 'tryout') {
+      else if (act === 'start-regulagem') {
+        const wMin = Store.closeSetupWait(m, Store.session.label);
+        m.timer = { running: true, elapsedMs: 0, startedAt: Date.now() };
+        m.lastUpdate = nowLabel();
+        Store.addOpHistory(m, 'ESPERA REG.', 'Regulador iniciou atendimento (espera ociosa: ' + wMin + ' min)', Store.session.label);
+        Store.addEvent({ tipo: 'PARADA', maquina: m.id, op: m.op, peca: m.peca, detalhes: 'Espera Troca → Regulador encerrada: ' + wMin + ' min' });
+        Cloud.pushMachine(m); Store.commit();
+        U.toast('Regulagem iniciada! Espera registrada: ' + wMin + ' min.', 'ok');
+      } else if (act === 'tryout') {
         m.status = 'Em Try-Out'; m.lastUpdate = nowLabel();
         Store.addOpHistory(m, 'TRY-OUT', 'Máquina colocada em Try-Out / Teste de Molde', Store.session.label);
         Cloud.pushMachine(m); Store.commit();
         U.toast(m.id + ' em modo Try-Out.', 'info');
       } else if (act === 'finish-regulagem') {
+        const autoWaitMin = Store.closeSetupWait(m, Store.session.label);
         const min = Math.round(U.num((root.querySelector('#regMin') || {}).value));
         const ref = Math.round(U.num((root.querySelector('#regRef') || {}).value));
         const obs = ((root.querySelector('#regObs') || {}).value || '').trim();
+        if (autoWaitMin > 0) {
+          Store.addOpHistory(m, 'ESPERA REG.', 'Tempo ocioso automático Troca → Regulador: ' + autoWaitMin + ' min', Store.session.label);
+        }
         if (min > 0) { m.paradasTurno = m.paradasTurno || []; m.paradasTurno.push({ id: U.uid('P'), hora: U.nowHM(), minutos: min, motivo: 'Regulagem de processo', responsavel: Store.session.label, obs: obs }); }
         if (ref > 0) { m.refugo = (Number(m.refugo) || 0) + ref; m.refugoLog = m.refugoLog || []; m.refugoLog.push({ id: U.uid('rl'), hora: U.nowHM(), tipo: 'Regulagem de início de turno / processo', qtd: ref, responsavel: Store.session.label }); }
         m.status = 'Aguardando Liberação'; m.workflowStage = 'AGUARDANDO_QUALIDADE';

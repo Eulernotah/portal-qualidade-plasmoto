@@ -34,6 +34,9 @@ window.Store = (function () {
         refugoLog: log,
         opHistory: Array.isArray(m.opHistory) ? m.opHistory : [],
         timer: { running: false, elapsedMs: 0, startedAt: null },
+        setupFimAt: '',
+        regulagemInicioAt: '',
+        esperaRegMin: 0,
         obs: '',
         loadedAt: Date.now()
       });
@@ -142,6 +145,9 @@ window.Store = (function () {
       if (!Array.isArray(m.refugoLog)) m.refugoLog = [];
       if (!Array.isArray(m.opHistory)) m.opHistory = [];
       if (!m.timer || typeof m.timer !== 'object') m.timer = { running: false, elapsedMs: 0, startedAt: null };
+      if (m.setupFimAt === undefined) m.setupFimAt = '';
+      if (m.regulagemInicioAt === undefined) m.regulagemInicioAt = '';
+      if (m.esperaRegMin === undefined || isNaN(Number(m.esperaRegMin))) m.esperaRegMin = 0;
       if (m.bloqueadaSgq === undefined) m.bloqueadaSgq = false;
       if (!m.workflowStage) m.workflowStage = m.status === 'Produção Finalizada' ? 'AGUARDANDO_LAUDO' : 'LIBERADA';
     });
@@ -341,6 +347,60 @@ window.Store = (function () {
     },
     awaitingLaudo: function (m) {
       return m.workflowStage === 'AGUARDANDO_LAUDO' || (m.status === 'Produção Finalizada' && m.workflowStage !== 'LIBERADA' && m.workflowStage !== 'AGUARDANDO_SETUP');
+    },
+    isWaitingReg: function (m) {
+      return Boolean(m && m.workflowStage === 'AGUARDANDO_REGULAGEM' && m.setupFimAt && !m.regulagemInicioAt);
+    },
+    waitRegSeconds: function (m) {
+      if (!m) return 0;
+      if (m.setupFimAt && !m.regulagemInicioAt && m.workflowStage === 'AGUARDANDO_REGULAGEM') {
+        const startMs = Date.parse(m.setupFimAt);
+        if (!isNaN(startMs)) return Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+      }
+      if (m.setupFimAt && m.regulagemInicioAt) {
+        const a = Date.parse(m.setupFimAt), b = Date.parse(m.regulagemInicioAt);
+        if (!isNaN(a) && !isNaN(b)) return Math.max(0, Math.floor((b - a) / 1000));
+      }
+      return Math.max(0, Math.round((Number(m.esperaRegMin) || 0) * 60));
+    },
+    waitRegMinutes: function (m) {
+      if (!m) return 0;
+      if (m.setupFimAt && !m.regulagemInicioAt && m.workflowStage === 'AGUARDANDO_REGULAGEM') {
+        return Math.floor(Store.waitRegSeconds(m) / 60);
+      }
+      if (Number(m.esperaRegMin) > 0) return Math.round(Number(m.esperaRegMin));
+      return Math.round(Store.waitRegSeconds(m) / 60);
+    },
+    waitRegTone: function (min) {
+      if (min >= 10) return 'danger';
+      if (min >= 5) return 'warn';
+      return 'ok';
+    },
+    closeSetupWait: function (m, resp) {
+      if (!m || !m.setupFimAt || m.regulagemInicioAt) return 0;
+      const startMs = Date.parse(m.setupFimAt);
+      const nowIso = new Date().toISOString();
+      m.regulagemInicioAt = nowIso;
+      const waitMin = !isNaN(startMs) ? Math.max(0, Math.round((Date.now() - startMs) / 60000)) : 0;
+      m.esperaRegMin = waitMin;
+      if (waitMin > 0) {
+        m.paradasTurno = m.paradasTurno || [];
+        const already = m.paradasTurno.some(function (p) { return p && p.origem === 'setup_reg_wait' && p.setupFimAt === m.setupFimAt; });
+        if (!already) {
+          m.paradasTurno.push({
+            id: U.uid('PW'),
+            hora: U.nowHM(),
+            minutos: waitMin,
+            motivo: 'Espera por Regulagem (Troca → Regulador)',
+            responsavel: resp || (session ? session.label : 'Sistema'),
+            obs: 'Tempo ocioso automático entre fim da troca de molde e início da regulagem',
+            auto: true,
+            origem: 'setup_reg_wait',
+            setupFimAt: m.setupFimAt
+          });
+        }
+      }
+      return waitMin;
     },
     addOpHistory: function (m, tipo, acao, resp) {
       if (!m) return;

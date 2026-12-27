@@ -65,12 +65,17 @@ function ensureSheet_(ss, name, headers) {
 }
 
 function ensureAllTabs_(ss) {
-  ensureSheet_(ss, TAB_ESTADO, [
+  var shEst = ensureSheet_(ss, TAB_ESTADO, [
     'MaquinaID','OP','Peca','Descricao','Meta','Prod','Refugo','MP','PesoG',
     'Beneficiamento','Status','WorkflowStage','BloqueadaSGQ','MotivoBloqueio',
     'UltimoOperador','Moinho','ParadasJSON','OpHistoryJSON','AtualizadoEm',
-    'PopVideoChoice','PopDisplayMode','Molde','ProdEstimadaDia'
+    'PopVideoChoice','PopDisplayMode','Molde','ProdEstimadaDia',
+    'SetupFimAt','RegulagemInicioAt','EsperaRegMin'
   ]);
+  // Garante compatibilidade com planilhas antigas de 23 colunas sem mover dados
+  if (shEst && shEst.getLastColumn() < 26) {
+    shEst.getRange(1, 24, 1, 3).setValues([['SetupFimAt','RegulagemInicioAt','EsperaRegMin']]);
+  }
   ensureSheet_(ss, TAB_LAUDOS, [
     'LaudoID','Data','Hora','MaquinaID','MaquinaNome','OP','Peca','Descricao',
     'Meta','Prod','Refugo','RefugoPct','ParadasMin','MP','PesoG','Beneficiamento',
@@ -130,7 +135,10 @@ function buildSummaryPayload_() {
       moinho: String(r[15] || ''), paradasTurno: paradas, opHistory: hist,
       lastUpdate: String(r[18] || ''), popVideoChoice: String(r[19] || ''),
       popDisplayMode: String(r[20] || ''), molde: String(r[21] || ''),
-      prodEstimadaDia: Number(r[22] || 0)
+      prodEstimadaDia: Number(r[22] || 0),
+      setupFimAt: String(r[23] || ''),
+      regulagemInicioAt: String(r[24] || ''),
+      esperaRegMin: Number(r[25] || 0)
     });
   }
 
@@ -319,7 +327,10 @@ function doPost(e) {
         JSON.stringify(data.paradasTurno || []), JSON.stringify(data.opHistory || []),
         new Date().toISOString(), String(data.popVideoChoice || ''),
         String(data.popDisplayMode || ''), String(data.molde || ''),
-        Number(data.prodEstimadaDia || 0)
+        Number(data.prodEstimadaDia || 0),
+        String(data.setupFimAt || ''),
+        String(data.regulagemInicioAt || ''),
+        Number(data.esperaRegMin || 0)
       ];
       upsertByCol1_(shEst, String(data.id), rowEst);
       return jsonOut_({ ok: true, action: action, id: data.id });

@@ -188,6 +188,9 @@ window.Cloud = (function () {
           if (rec.lastUpdate) m.lastUpdate = String(rec.lastUpdate);
           if (rec.popVideoChoice) m.popVideoChoice = String(rec.popVideoChoice);
           if (rec.popDisplayMode) m.popDisplayMode = String(rec.popDisplayMode);
+          if (rec.setupFimAt !== undefined) m.setupFimAt = String(rec.setupFimAt || '');
+          if (rec.regulagemInicioAt !== undefined) m.regulagemInicioAt = String(rec.regulagemInicioAt || '');
+          if (rec.esperaRegMin !== undefined && !isNaN(Number(rec.esperaRegMin))) m.esperaRegMin = Number(rec.esperaRegMin);
         });
       }
       if (data.moinhos && typeof data.moinhos === 'object') {
@@ -425,7 +428,10 @@ window.Cloud = (function () {
       bloqueadaSgq: Boolean(m.bloqueadaSgq), motivoBloqueio: m.motivoBloqueio || '',
       lastOperator: m.lastOperator || '', moinho: m.moinho || '',
       paradasTurno: m.paradasTurno || [], opHistory: (m.opHistory || []).slice(0, 50),
-      molde: m.molde || '', prodEstimadaDia: Number(m.prodEstimadaDia || 0)
+      molde: m.molde || '', prodEstimadaDia: Number(m.prodEstimadaDia || 0),
+      setupFimAt: m.setupFimAt || '',
+      regulagemInicioAt: m.regulagemInicioAt || '',
+      esperaRegMin: Number(m.esperaRegMin || 0)
     });
   }
   function pushLaudo(l) {

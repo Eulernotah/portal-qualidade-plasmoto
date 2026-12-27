@@ -475,11 +475,13 @@
           const taxa = calcTaxa(meta, prod, ref);
           const id = Store.nextId('LD-' + new Date().getFullYear() + '-', s.laudos, 3);
           const resetForSetup = Boolean($('#ldResetForSetup').checked);
+          const esperaMin = Number(m.esperaRegMin) || Store.waitRegMinutes(m) || 0;
           const laudo = {
             id: id, machineId: m.id, maquinaNome: m.shortName, op: $('#ldOp').value.trim(), peca: $('#ldPeca').value.trim(),
             descricao: $('#ldDesc').value.trim(), molde: m.molde || '', mp: m.mp || '',
             data: U.isoBR(dataISO), dataIso: dataISO, hora: U.nowHM(), turno: $('#ldTurno').value,
             meta: meta, produzido: prod, refugo: ref, paradasMin: Store.downtime(m),
+            esperaRegMin: esperaMin,
             taxaRefugo: taxa, status: parecer, inspetor: $('#ldInsp').value.trim() || 'Qualidade / SGQ',
             obs: $('#ldObs').value.trim(), createdAt: Date.now()
           };
@@ -488,6 +490,7 @@
           if (resetForSetup) {
             m.op = ''; m.peca = ''; m.descricao = ''; m.mp = ''; m.meta = 0; m.prod = 0; m.refugo = 0;
             m.molde = ''; m.paradasTurno = []; m.refugoLog = []; m.opHistory = []; m.prodEstimadaDia = 0;
+            m.setupFimAt = ''; m.regulagemInicioAt = ''; m.esperaRegMin = 0;
             m.status = 'Aguardando Trocador'; m.workflowStage = 'AGUARDANDO_SETUP'; m.bloqueadaSgq = false;
             Store.syncMoldMountsFromMachines();
           } else {
@@ -526,6 +529,8 @@
       '<h2>2. Resultado da produção</h2>' +
       '<table><thead><tr><th>Meta da OP (pçs)</th><th>Produzido (pçs)</th><th>Refugo (pçs)</th><th>Taxa de refugo</th><th>Saldo vs. meta</th></tr></thead>' +
       '<tbody><tr><td>' + U.fmt(l.meta, 0) + '</td><td>' + U.fmt(l.produzido, 0) + '</td><td>' + U.fmt(l.refugo, 0) + '</td><td>' + U.fmt(l.taxaRefugo, 2) + '%</td><td>' + (Number(l.produzido) - Number(l.meta) >= 0 ? '+' : '') + U.fmt(Number(l.produzido) - Number(l.meta), 0) + ' pçs</td></tr></tbody></table>' +
+      '<table><thead><tr><th>Paradas totais da OP</th><th>Espera Troca → Regulador (ocioso)</th></tr></thead>' +
+      '<tbody><tr><td>' + U.fmtMin(Number(l.paradasMin) || 0) + '</td><td><b>' + U.fmtMin(Number(l.esperaRegMin) || 0) + '</b></td></tr></tbody></table>' +
       '<h2>3. Parecer da Qualidade</h2>' +
       '<div class="a4-result"><span>Resultado do encerramento:</span><strong style="color:' + parecerCls + '">' + U.esc(String(l.status || '').toUpperCase()) + '</strong><span>Refugo de ' + U.fmt(l.refugo, 0) + ' pçs (' + U.fmt(l.taxaRefugo, 2) + '%)</span></div>' +
       '<h2>4. Observações técnicas</h2>' +
