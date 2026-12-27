@@ -90,7 +90,7 @@
               '<span class="nav-lock" title="Requer PIN">' + U.icon('lock', 'sm') + '</span></button>';
           }
           const act = it.active && it.active(viewId, sub);
-          return '<a class="nav-item' + (act ? ' active' : '') + '" href="' + U.esc(it.href) + '">' +
+          return '<a class="nav-item' + (act ? ' active' : '') + '"' + (act ? ' aria-current="page"' : '') + ' href="' + U.esc(it.href) + '">' +
             U.icon(it.icon) + '<span class="nav-label">' + U.esc(it.label) + '</span></a>';
         }).join('');
       }).join('');
@@ -101,7 +101,7 @@
         return '<div class="nav-group-label">' + U.esc(grp.label) + '</div>' + visibleItems.map(function (it) {
           const bi = badgeInfo(it), n = Number(bi.n) || 0;
           const act = it.active(viewId, sub);
-          return '<a class="nav-item' + (act ? ' active' : '') + '" href="' + U.esc(it.href) + '">' +
+          return '<a class="nav-item' + (act ? ' active' : '') + '"' + (act ? ' aria-current="page"' : '') + ' href="' + U.esc(it.href) + '">' +
             U.icon(it.icon) + '<span class="nav-label">' + U.esc(it.label) + '</span>' +
             (n > 0 ? '<span class="nav-badge' + (bi.alert ? ' alert' : '') + '">' + (n > 99 ? '99+' : n) + '</span>' : '') + '</a>';
         }).join('');
@@ -134,7 +134,7 @@
         if (b.loginTarget) {
           return '<button type="button" data-nav-login="' + U.esc(b.loginTarget) + '" data-nav-next="' + U.esc(b.nextRoute || '') + '">' + U.icon(b.icon) + '<span>' + b.label + '</span></button>';
         }
-        return '<button type="button" data-bnav-href="' + b.href + '" class="' + (viewId === b.k ? 'active' : '') + '">' + U.icon(b.icon) + '<span>' + b.label + '</span></button>';
+        return '<button type="button" data-bnav-href="' + b.href + '" class="' + (viewId === b.k ? 'active' : '') + '"' + (viewId === b.k ? ' aria-current="page"' : '') + '>' + U.icon(b.icon) + '<span>' + b.label + '</span></button>';
       }).join('');
     }
   }

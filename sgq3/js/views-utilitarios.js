@@ -121,7 +121,7 @@
         '<div class="card"><div class="card-b"><div class="tbl-wrap flush"><table class="tbl compact"><thead><tr><th>Data</th><th>Tipo</th><th>Polímero</th><th>Cor</th><th class="num">Peso</th><th>Ciclo</th><th></th></tr></thead><tbody>' +
           (filtered.length ? filtered.map(function (r) {
             return '<tr><td class="mono">' + U.esc(U.isoBR(r.data_pesagem)) + '</td><td><span class="badge b-brand">' + U.esc(r.tipo || 'Borra') + '</span></td><td>' + U.esc(r.polimero) + '</td><td>' + U.esc(r.cor) + '</td><td class="num mono"><b>' + U.fmt(r.peso_kg, 2) + ' kg</b></td><td><span class="badge ' + (r.status === 'ABERTO' ? 'b-ok' : 'b-slate') + '">' + U.esc(r.status === 'ABERTO' ? 'Novo Ciclo' : (r.ciclo_nome || 'Fechado')) + '</span></td>' +
-              '<td class="right"><button class="icon-btn sm danger" type="button" data-del-bcloud="' + U.esc(r.id) + '">' + U.icon('trash') + '</button></td></tr>';
+              '<td class="right"><button class="icon-btn sm danger" type="button" data-del-bcloud="' + U.esc(r.id) + '" title="Excluir registro de borra" aria-label="Excluir registro de borra">' + U.icon('trash') + '</button></td></tr>';
           }).join('') : '<tr><td colspan="7">' + U.empty('drop', 'Nenhum registro para este filtro', '') + '</td></tr>') +
         '</tbody></table></div></div></div>';
     }
@@ -340,7 +340,7 @@
                   '<button class="btn btn-sm" type="button" data-pt-load="' + U.esc(h.id) + '">' + U.icon('edit') + 'Carregar p/ Editar</button>' +
                   '<button class="btn btn-sm" type="button" data-pt-wa="' + U.esc(h.id) + '">' + U.icon('copy') + 'WhatsApp</button>' +
                   '<button class="btn btn-sm btn-primary" type="button" data-pt-print="' + U.esc(h.id) + '">' + U.icon('printer') + 'A4</button>' +
-                  (Store.isFullAccess() ? '<button class="icon-btn sm danger" type="button" data-pt-del="' + U.esc(h.id) + '">' + U.icon('trash') + '</button>' : '') +
+                  (Store.isFullAccess() ? '<button class="icon-btn sm danger" type="button" data-pt-del="' + U.esc(h.id) + '" title="Excluir passagem de turno" aria-label="Excluir passagem de turno">' + U.icon('trash') + '</button>' : '') +
                 '</div></div></div>';
             }).join('') + '</div>'
           : '<div class="card card-pad">' + U.empty('history', 'Nenhuma passagem salva ainda', 'Preencha ou revise o espelho das 11 injetoras e clique em "Salvar Passagem".', '<button class="btn btn-primary btn-sm mt-8" type="button" data-psub="espelho">Ir para Espelho das Injetoras</button>') + '</div>');
@@ -383,7 +383,7 @@
               '<td style="min-width:118px"><input class="input sm mono" data-pt-row="' + idx + '" data-pt-field="refugoParada" value="' + U.esc(r.refugoParada || '') + '" /></td>' +
               '<td style="min-width:135px"><input class="input sm" data-pt-row="' + idx + '" data-pt-field="operadorMoinho" value="' + U.esc(r.operadorMoinho || '') + '" /></td>' +
               '<td style="min-width:185px"><input class="input sm" data-pt-row="' + idx + '" data-pt-field="obs" value="' + U.esc(r.obs || '') + '" placeholder="Pendência ou recado…" /></td>' +
-              '<td class="right"><button class="icon-btn sm" type="button" data-pt-reset-row="' + idx + '" title="Restaurar dados ao vivo desta máquina">' + U.icon('refresh') + '</button></td>' +
+              '<td class="right"><button class="icon-btn sm" type="button" data-pt-reset-row="' + idx + '" title="Restaurar dados ao vivo desta máquina" aria-label="Restaurar dados ao vivo desta máquina">' + U.icon('refresh') + '</button></td>' +
             '</tr>';
           }).join('') +
         '</tbody></table></div></div>' +

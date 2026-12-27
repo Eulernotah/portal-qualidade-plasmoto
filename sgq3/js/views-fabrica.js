@@ -13,6 +13,10 @@
   let filter = 'todas';
   let search = '';
   let swInterval = null;
+  let popInlineTimer = null;
+  let popInlineIdx = 0;
+  let popInlineAuto = true;
+  let popInlineKey = '';
   let quickLockUntil = 0;
 
   const STOP_REASONS = ['Setup / troca de molde', 'Regulagem de processo', 'Limpeza de máquina', 'Falta de matéria-prima / estufa', 'Manutenção corretiva', 'Troca de cor / purga', 'Ajuste de moinho', 'Refeição / intervalo', 'Outros'];
@@ -21,12 +25,14 @@
 
   const V = { id: 'fabrica', label: 'Fábrica', crumb: 'Operação', title: 'Fábrica', icon: 'factory' };
   function clearSw() { if (swInterval) { clearInterval(swInterval); swInterval = null; } }
+  function clearPopTimer() { if (popInlineTimer) { clearInterval(popInlineTimer); popInlineTimer = null; } }
   function nowLabel() { return U.isoBR(U.todayISO()) + ' ' + U.nowHM(); }
   function swMs(t) { return (Number(t.elapsedMs) || 0) + (t.running ? Date.now() - (Number(t.startedAt) || Date.now()) : 0); }
   function popKey(m) { return D.popCatalog[m.beneficiamento] ? m.beneficiamento : 'Produto Final'; }
 
   function renderGuestPrompt() {
     clearSw();
+    clearPopTimer();
     return '' +
       '<div class="page-head"><div><h1>Fábrica &amp; Acessos por PIN</h1><p class="lead">Escolha sua função ou posto de máquina para autenticar com seu PIN.</p></div></div>' +
       '<div class="grid cols-3 mb-16">' +
@@ -255,7 +261,7 @@
           ? '<div class="tbl-wrap flush"><table class="tbl compact"><thead><tr><th>Hora</th><th>Motivo</th><th class="num">Min</th><th>Responsável</th><th>Obs.</th>' + (isFull ? '<th></th>' : '') + '</tr></thead><tbody>' +
               paradas.map(function (p, i) {
                 return '<tr><td class="mono">' + U.esc(p.hora || '—') + '</td><td>' + U.esc(p.motivo) + '</td><td class="num mono">' + U.fmt(p.minutos, 0) + '</td><td>' + U.esc(p.responsavel || '—') + '</td><td class="small muted">' + U.esc(p.obs || '—') + '</td>' +
-                  (isFull ? '<td class="right"><button class="icon-btn sm danger" type="button" data-del-stop="' + U.esc(p.id || i) + '">' + U.icon('trash') + '</button></td>' : '') + '</tr>';
+                  (isFull ? '<td class="right"><button class="icon-btn sm danger" type="button" data-del-stop="' + U.esc(p.id || i) + '" title="Excluir parada" aria-label="Excluir parada">' + U.icon('trash') + '</button></td>' : '') + '</tr>';
               }).join('') + '</tbody></table></div>'
           : U.empty('clock', 'Sem paradas neste turno', 'Registre qualquer parada para atualizar a disponibilidade e o OEE.')) +
       '</div></div>';
@@ -301,14 +307,29 @@
       : '';
 
     const slidesN = pop && pop.slides ? pop.slides.length : 0;
+    if (popInlineKey !== benef) { popInlineKey = benef; popInlineIdx = 0; popInlineAuto = true; }
+    if (slidesN > 0 && popInlineIdx >= slidesN) popInlineIdx = 0;
+    const curSlide = slidesN ? pop.slides[popInlineIdx] : null;
     const popCard =
       '<div class="card"><div class="card-h"><div><h3 class="card-title">' + U.icon('image') + 'POP &amp; Beneficiamento</h3><p class="card-sub">' + U.esc(pop ? pop.code : '—') + '</p></div>' +
-        '<span class="badge ' + (pop && !pop.pending ? 'b-brand' : 'b-warn') + '">' + (slidesN ? slidesN + ' slides' : 'Ativo') + '</span></div>' +
+        '<span class="badge ' + (pop && !pop.pending ? 'b-brand' : 'b-warn') + '">' + (slidesN ? (popInlineAuto ? 'Auto • ' : '') + slidesN + ' slides' : 'Ativo') + '</span></div>' +
       '<div class="card-b">' +
         '<div class="pop-flow mb-12"><span class="pop-step done">' + U.icon('check') + 'Injeção</span>' + U.icon('chev-right', 'sm') + '<span class="pop-step active">' + U.esc(m.beneficiamento || 'Produto Final') + '</span>' + U.icon('chev-right', 'sm') + '<span class="pop-step">Estoque</span></div>' +
-        (slidesN ? '<div class="slide-stage" style="min-height:0;margin-bottom:10px"><img src="' + U.esc(pop.slides[0].img) + '" alt="Capa do POP" style="max-height:150px;object-fit:cover;width:100%" /></div>' : '') +
+        (slidesN
+          ? '<div class="slides mb-12">' +
+              '<div class="slide-stage" style="min-height:180px;background:#05080f">' +
+                '<img id="inlinePopImg" src="' + U.esc(curSlide.img) + '" alt="' + U.esc(curSlide.title || ('Slide ' + (popInlineIdx + 1))) + '" style="max-height:260px;object-fit:contain;width:100%" />' +
+                (slidesN > 1 ? '<button class="slide-nav prev" type="button" id="inlinePopPrev" title="Slide anterior" aria-label="Slide anterior">' + U.icon('chev-left') + '</button>' +
+                '<button class="slide-nav next" type="button" id="inlinePopNext" title="Próximo slide" aria-label="Próximo slide">' + U.icon('chev-right') + '</button>' : '') +
+              '</div>' +
+              '<div class="slide-cap"><span id="inlinePopTitle" class="strong clip">' + U.esc(curSlide.title || '') + '</span><span class="mono nowrap" id="inlinePopCount">' + (popInlineIdx + 1) + ' / ' + slidesN + '</span></div>' +
+            '</div>'
+          : '') +
         '<div class="stack gap-6">' +
-          '<button class="btn btn-sm btn-primary w-100" type="button" data-act="pop">' + U.icon('eye') + 'Abrir Slides POP</button>' +
+          '<div class="row gap-6">' +
+            (slidesN > 1 ? '<button class="btn btn-sm ' + (popInlineAuto ? 'btn-ok' : '') + '" type="button" id="inlinePopAuto" title="Alternar troca automática de slides" aria-label="' + (popInlineAuto ? 'Pausar slides automáticos' : 'Retomar slides automáticos') + '">' + U.icon(popInlineAuto ? 'pause' : 'play') + (popInlineAuto ? 'Auto ON' : 'Pausado') + '</button>' : '') +
+            '<button class="btn btn-sm btn-primary grow" type="button" data-act="pop">' + U.icon('eye') + (slidesN ? 'Tela Cheia POP' : 'Abrir POP') + '</button>' +
+          '</div>' +
           '<div class="row gap-6"><button class="btn btn-sm grow" type="button" data-play-vid="metalizacao">' + U.icon('video') + 'Vídeo Metal.</button>' +
           '<button class="btn btn-sm grow" type="button" data-play-vid="pintura">' + U.icon('video') + 'Vídeo Pintura</button></div>' +
         '</div>' +
@@ -461,6 +482,61 @@
     const m = Store.machine(targetId);
     if (!m) return;
     clearSw();
+    clearPopTimer();
+    const curPop = D.popCatalog[popKey(m)];
+    const curSlides = (curPop && curPop.slides) ? curPop.slides : [];
+    if (curSlides.length > 0) {
+      function showInlineSlide(n) {
+        const imgEl = root.querySelector('#inlinePopImg');
+        if (!imgEl) { clearPopTimer(); return; }
+        popInlineIdx = (n + curSlides.length) % curSlides.length;
+        const sl = curSlides[popInlineIdx];
+        imgEl.src = sl.img;
+        imgEl.alt = sl.title || ('Slide ' + (popInlineIdx + 1));
+        const tEl = root.querySelector('#inlinePopTitle');
+        if (tEl) tEl.textContent = sl.title || '';
+        const cEl = root.querySelector('#inlinePopCount');
+        if (cEl) cEl.textContent = (popInlineIdx + 1) + ' / ' + curSlides.length;
+      }
+      function startInlineAuto() {
+        clearPopTimer();
+        if (!popInlineAuto || curSlides.length <= 1) return;
+        popInlineTimer = setInterval(function () {
+          if (!document.body.contains(root) || !root.querySelector('#inlinePopImg')) { clearPopTimer(); return; }
+          showInlineSlide(popInlineIdx + 1);
+        }, 6000);
+      }
+      const prevBtn = root.querySelector('#inlinePopPrev');
+      const nextBtn = root.querySelector('#inlinePopNext');
+      const autoBtn = root.querySelector('#inlinePopAuto');
+      if (prevBtn) prevBtn.addEventListener('click', function () { showInlineSlide(popInlineIdx - 1); startInlineAuto(); });
+      if (nextBtn) nextBtn.addEventListener('click', function () { showInlineSlide(popInlineIdx + 1); startInlineAuto(); });
+      if (autoBtn) autoBtn.addEventListener('click', function () {
+        popInlineAuto = !popInlineAuto;
+        autoBtn.classList.toggle('btn-ok', popInlineAuto);
+        autoBtn.setAttribute('aria-label', popInlineAuto ? 'Pausar slides automáticos' : 'Retomar slides automáticos');
+        autoBtn.innerHTML = U.icon(popInlineAuto ? 'pause' : 'play') + (popInlineAuto ? 'Auto ON' : 'Pausado');
+        startInlineAuto();
+      });
+      startInlineAuto();
+    }
+    const cfgBenefEl = root.querySelector('#cfgBenef');
+    if (cfgBenefEl) cfgBenefEl.addEventListener('change', function () {
+      const nextBenef = cfgBenefEl.value;
+      if (nextBenef === m.beneficiamento) return;
+      m.beneficiamento = nextBenef;
+      m.lastUpdate = nowLabel();
+      popInlineKey = nextBenef;
+      popInlineIdx = 0;
+      popInlineAuto = true;
+      Cloud.pushMachine(m);
+      Store.commit();
+      if (D.popCatalog[nextBenef] && (D.popCatalog[nextBenef].slides || []).length) {
+        U.toast('POP "' + nextBenef + '" exibindo slides automaticamente.', 'ok');
+      } else {
+        U.toast('Beneficiamento atualizado para "' + nextBenef + '".', 'info');
+      }
+    });
     if (m.timer && m.timer.running) {
       swInterval = setInterval(function () {
         const el = document.querySelector('#swDisplay');

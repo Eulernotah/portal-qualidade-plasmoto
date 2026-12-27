@@ -12,6 +12,7 @@
 }
 .mcard::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--tone, var(--brand)); }
 .mcard:hover { transform: translateY(-2px); border-color: var(--line-2); }
+.mcard:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-color: var(--brand); }
 .mcard-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .mcard-id { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .mcard-code { font-family: var(--mono); font-weight: 800; font-size: 15px; letter-spacing: -.02em; padding: 3px 8px; border-radius: 8px; background: var(--surface-3); border: 1px solid var(--line); flex: none; }

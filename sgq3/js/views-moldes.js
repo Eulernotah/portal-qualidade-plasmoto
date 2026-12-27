@@ -162,7 +162,7 @@
         '<td><span class="badge b-slate mono">' + U.esc(x.locacao || '—') + '</span></td>' +
         '<td class="num mono">' + (x.cavidades || 1) + '</td><td class="num mono">' + U.fmt(x.ciclo, 1) + '</td><td class="num mono">' + U.fmt(x.prodHora, 0) + '</td>' +
         '<td><span class="badge ' + st.badgeClass + '"><span class="dot"></span>' + U.esc(st.label) + '</span></td>' +
-        '<td class="right nowrap"><button class="icon-btn sm" type="button" data-etq-mold="' + U.esc(x.id) + '" title="Imprimir Etiqueta">' + U.icon('tag') + '</button></td></tr>';
+        '<td class="right nowrap"><button class="icon-btn sm" type="button" data-etq-mold="' + U.esc(x.id) + '" title="Imprimir Etiqueta" aria-label="Imprimir etiqueta do molde ' + U.esc(x.id) + '">' + U.icon('tag') + '</button></td></tr>';
     }).join('');
     return tabs('') +
       '<div class="page-head"><div><h1>Catálogo de Moldes (' + all.length + ')</h1><p class="lead">Localização física, etiquetas imprimíveis, vínculo ao vivo com máquinas/OPs e manutenção.</p></div>' +
@@ -258,7 +258,7 @@
           '<td>' + U.esc(o.descricao) + '<div class="cell-sub">' + U.esc(o.oficina) + '</div></td>' +
           '<td class="small">' + U.esc(o.responsavel || '—') + '</td>' +
           '<td><span class="badge ' + osStatusTone(o.status) + '">' + U.esc(o.status) + '</span></td>' +
-          '<td class="right">' + (canManage ? '<button class="icon-btn sm danger" type="button" data-os-del="' + U.esc(o.id) + '">' + U.icon('trash') + '</button>' : '') + '</td></tr>';
+          '<td class="right">' + (canManage ? '<button class="icon-btn sm danger" type="button" data-os-del="' + U.esc(o.id) + '" title="Excluir OS" aria-label="Excluir OS ' + U.esc(o.id) + '">' + U.icon('trash') + '</button>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div></div></div>';
   }
 

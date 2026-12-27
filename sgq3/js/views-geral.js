@@ -9,6 +9,7 @@
 (function () {
   'use strict';
   const V = { id: 'geral', label: 'Painel Geral', crumb: 'Operação', title: 'Visão Geral', icon: 'grid' };
+  let pinsRevealed = false;
 
   function dashboardData() {
     const s = Store.state;
@@ -222,15 +223,20 @@
       '<div class="card card-pad mb-16 pin-strip">' +
         '<div class="row between wrap gap-8">' +
           '<div class="row wrap gap-8">' +
-            '<strong class="small" style="display:inline-flex;align-items:center;gap:6px">' + U.icon('lock', 'sm') + 'Códigos PIN ativos (visível só para Qualidade/Liderança):</strong>' +
-            '<span class="badge b-ok mono">Qualidade/Lid.: ' + U.esc(cfg.pinQuality || '9999') + '</span>' +
-            '<span class="badge b-amber b-warn mono">Reg./Troc.: ' + U.esc(cfg.pinRegulador || '5555') + '</span>' +
-            '<span class="badge b-info mono">Ferram.: ' + U.esc(cfg.pinFerramentaria || '1212') + '</span>' +
-            '<span class="badge b-violet mono">Borras: ' + U.esc(cfg.pinBorras || '1313') + '</span>' +
-            '<span class="badge b-brand mono">Pass. Turno: ' + U.esc(cfg.pinPassagem || '1414') + '</span>' +
-            '<span class="badge b-slate mono">M01–M11: ' + U.esc((s.machines[0] || {}).pin || '1001') + '–' + U.esc((s.machines[s.machines.length - 1] || {}).pin || '1011') + '</span>' +
+            '<strong class="small" style="display:inline-flex;align-items:center;gap:6px">' + U.icon('lock', 'sm') + 'Códigos PIN ativos (Qualidade/Liderança):</strong>' +
+            (pinsRevealed
+              ? '<span class="badge b-ok mono">Qualidade/Lid.: ' + U.esc(cfg.pinQuality || '9999') + '</span>' +
+                '<span class="badge b-warn mono">Reg./Troc.: ' + U.esc(cfg.pinRegulador || '5555') + '</span>' +
+                '<span class="badge b-info mono">Ferram.: ' + U.esc(cfg.pinFerramentaria || '1212') + '</span>' +
+                '<span class="badge b-violet mono">Borras: ' + U.esc(cfg.pinBorras || '1313') + '</span>' +
+                '<span class="badge b-brand mono">Pass. Turno: ' + U.esc(cfg.pinPassagem || '1414') + '</span>' +
+                '<span class="badge b-slate mono">M01–M11: ' + U.esc((s.machines[0] || {}).pin || '1001') + '–' + U.esc((s.machines[s.machines.length - 1] || {}).pin || '1011') + '</span>'
+              : '<span class="badge b-slate mono">•••• ocultos para privacidade em tela compartilhada</span>') +
           '</div>' +
-          '<button class="btn btn-xs" type="button" data-act="open-pins">' + U.icon('eye') + 'Lista completa M01–M11</button>' +
+          '<div class="row gap-6">' +
+            '<button class="btn btn-xs" type="button" data-act="toggle-pins" aria-pressed="' + (pinsRevealed ? 'true' : 'false') + '">' + U.icon(pinsRevealed ? 'lock' : 'eye') + (pinsRevealed ? 'Ocultar PINs' : 'Mostrar PINs') + '</button>' +
+            '<button class="btn btn-xs" type="button" data-act="open-pins">' + U.icon('list') + 'Lista completa M01–M11</button>' +
+          '</div>' +
         '</div>' +
       '</div>' +
       (ctx ? '<div class="alert info mb-16">' + U.icon('filter') + '<div class="grow"><strong>Contexto filtrado:</strong> os indicadores e alertas consideram apenas a ' + ctx.id + ' — ' + U.esc(ctx.shortName) + '.</div><button class="btn btn-sm" type="button" data-act="ctx-all">Ver todas as injetoras</button></div>' : '') +
@@ -298,14 +304,24 @@
   V.mount = function (root) {
     const tbody = root.querySelector('#dashMachines');
     if (tbody) {
-      tbody.addEventListener('click', function (e) {
-        const tr = e.target.closest('tr[data-mid]');
-        if (!tr) return;
+      function openMachineRow(tr) {
         const mid = tr.getAttribute('data-mid');
         if (!Store.session) App.openLoginModal(mid);
         else if (Store.session.role === 'OPERADOR') App.go('#/fabrica/' + Store.session.machineId);
         else if (Store.canAccess('fabrica')) App.go('#/fabrica/' + mid);
         else App.openLoginModal(mid);
+      }
+      tbody.addEventListener('click', function (e) {
+        const tr = e.target.closest('tr[data-mid]');
+        if (!tr) return;
+        openMachineRow(tr);
+      });
+      tbody.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const tr = e.target.closest('tr[data-mid]');
+        if (!tr) return;
+        e.preventDefault();
+        openMachineRow(tr);
       });
     }
     root.addEventListener('click', function (e) {
@@ -318,6 +334,7 @@
       const act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
       if (act === 'laudo') App.openLaudoModal(id);
       else if (act === 'open-pins') App.openPinsDirectoryModal();
+      else if (act === 'toggle-pins') { pinsRevealed = !pinsRevealed; App.refresh(); }
       else if (act === 'print-summary') printShiftSummaryA4();
       else if (act === 'goto-machine') App.go('#/fabrica/' + id);
       else if (act === 'goto-rnc') App.go('#/rnc');
@@ -329,7 +346,14 @@
       else if (act === 'tv') App.openTv();
       else if (act === 'install-app') App.triggerInstallApp();
       else if (act === 'login') App.openLoginModal();
-      else if (act === 'sync') Cloud.syncAll(false);
+      else if (act === 'sync') {
+        b.setAttribute('aria-busy', 'true');
+        b.disabled = true;
+        Promise.resolve(Cloud.syncAll(false)).finally(function () {
+          b.setAttribute('aria-busy', 'false');
+          b.disabled = false;
+        });
+      }
       else if (act === 'ctx-all') { Store.state.ctxMachineId = 'all'; Store.commit(); }
     });
   };

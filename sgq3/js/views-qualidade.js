@@ -103,7 +103,7 @@
       return '<tr><td><div class="cell-main">' + U.esc(h.date || '—') + '</div><div class="cell-sub">' + U.esc(h.machine || '') + '</div></td>' +
         '<td class="num mono">' + U.fmt(h.disp, 1) + '%</td><td class="num mono">' + U.fmt(h.perf, 1) + '%</td><td class="num mono">' + U.fmt(h.qual, 1) + '%</td>' +
         '<td class="num"><span class="badge ' + (v >= 85 ? 'b-ok' : v >= 70 ? 'b-warn' : 'b-danger') + '">' + U.fmt(v, 1) + '%</span></td>' +
-        '<td class="right"><button class="icon-btn sm danger" type="button" data-del-oee="' + i + '">' + U.icon('trash') + '</button></td></tr>';
+        '<td class="right"><button class="icon-btn sm danger" type="button" data-del-oee="' + i + '" title="Excluir registro OEE" aria-label="Excluir registro OEE">' + U.icon('trash') + '</button></td></tr>';
     }).join('');
     const machineOpts = Store.state.machines.map(function (m) { return '<option value="' + m.id + '"' + (m.id === selM.id ? ' selected' : '') + '>' + m.id + ' — ' + U.esc(m.shortName) + '</option>'; }).join('');
 
@@ -202,7 +202,7 @@
         (list.length ? list.map(function (c, i) {
           return '<div class="iso-cause' + (c.priority ? ' prio' : '') + '"><button class="star-btn" type="button" data-prio-cause="' + m.key + '|' + i + '">' + (c.priority ? '★' : '☆') + '</button><span class="cause-txt" contenteditable="true" data-cause-text="' + m.key + '|' + i + '">' + U.esc(c.text) + '</span><button class="x-btn" type="button" data-del-cause="' + m.key + '|' + i + '">' + U.icon('x', 'sm') + '</button></div>';
         }).join('') : '<div class="small faint">Nenhuma causa neste M.</div>') +
-        '<div class="iso-add"><input class="input grow" type="text" placeholder="Adicionar causa…" data-add-input="' + m.key + '" /><button class="icon-btn sm" type="button" data-add-cause="' + m.key + '">' + U.icon('plus') + '</button></div></div>';
+        '<div class="iso-add"><input class="input grow" type="text" placeholder="Adicionar causa…" data-add-input="' + m.key + '" /><button class="icon-btn sm" type="button" data-add-cause="' + m.key + '" title="Adicionar causa" aria-label="Adicionar causa em ' + U.esc(m.label || m.key) + '">' + U.icon('plus') + '</button></div></div>';
     }).join('');
     const tplOpts = Object.keys(D.ishikawaTemplates || {}).map(function (k) { return '<option value="' + k + '">' + U.esc(k === 'vazio' ? 'Modelo vazio' : 'Modelo: ' + k.replace(/_/g, ' ')) + '</option>'; }).join('');
     return tabs('ishikawa') +
@@ -214,7 +214,7 @@
       '<div class="ishikawa-cols mb-16">' + cols + '</div>' +
       '<div class="card"><div class="card-h"><div><h3 class="card-title">' + U.icon('book') + 'Análises salvas (' + saved.length + ')</h3></div></div><div class="card-b"><div class="list">' +
       (saved.length ? saved.map(function (s) {
-        return '<div class="list-row"><div class="list-main"><div class="list-title">' + U.esc(s.effect) + '</div><div class="list-sub">' + U.esc(s.date) + '</div></div><button class="btn btn-sm" type="button" data-load-ish="' + U.esc(s.id) + '">Carregar</button><button class="icon-btn sm danger" type="button" data-del-ish="' + U.esc(s.id) + '">' + U.icon('trash') + '</button></div>';
+        return '<div class="list-row"><div class="list-main"><div class="list-title">' + U.esc(s.effect) + '</div><div class="list-sub">' + U.esc(s.date) + '</div></div><button class="btn btn-sm" type="button" data-load-ish="' + U.esc(s.id) + '">Carregar</button><button class="icon-btn sm danger" type="button" data-del-ish="' + U.esc(s.id) + '" title="Excluir análise Ishikawa" aria-label="Excluir análise Ishikawa">' + U.icon('trash') + '</button></div>';
       }).join('') : U.empty('book', 'Sem análises salvas', '')) + '</div></div></div>';
   }
   function ishMount(root) {
@@ -271,7 +271,7 @@
   function paretoHTML() {
     const p = q().pareto || { title: '', items: [] }, sorted = paretoSorted();
     const rows = (p.items || []).map(function (it, i) {
-      return '<tr><td><input class="input" data-par-name="' + i + '" value="' + U.esc(it.name) + '" /></td><td style="width:120px"><input class="input mono" type="number" min="0" data-par-qty="' + i + '" value="' + U.esc(it.qty) + '" /></td><td class="right"><button class="icon-btn sm danger" type="button" data-del-pareto="' + i + '">' + U.icon('trash') + '</button></td></tr>';
+      return '<tr><td><input class="input" data-par-name="' + i + '" value="' + U.esc(it.name) + '" /></td><td style="width:120px"><input class="input mono" type="number" min="0" data-par-qty="' + i + '" value="' + U.esc(it.qty) + '" /></td><td class="right"><button class="icon-btn sm danger" type="button" data-del-pareto="' + i + '" title="Remover item do Pareto" aria-label="Remover item do Pareto">' + U.icon('trash') + '</button></td></tr>';
     }).join('');
     return tabs('pareto') +
       '<div class="page-head"><div><h1>Pareto — Priorização 80/20</h1><p class="lead">Concentre os esforços nos defeitos vitais. Puxe dados de RNCs ou da Folha de Refugo.</p></div>' +
@@ -359,7 +359,7 @@
                 '<td><div class="cell-main">' + U.esc(a.who || '—') + '</div><div class="cell-sub">' + U.esc(a.where || '—') + '</div></td>' +
                 '<td class="mono">' + U.esc(U.isoBR(a.when)) + '</td><td class="small muted">' + U.esc(a.howMuch || '—') + '</td>' +
                 '<td><select class="select sm" data-act-st="' + U.esc(a.id) + '">' + ['Pendente', 'Em andamento', 'Concluído'].map(function (s) { return '<option' + (a.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></td>' +
-                '<td class="right"><button class="icon-btn sm danger" type="button" data-del-act="' + U.esc(a.id) + '">' + U.icon('trash') + '</button></td></tr>';
+                '<td class="right"><button class="icon-btn sm danger" type="button" data-del-act="' + U.esc(a.id) + '" title="Excluir ação 5W2H" aria-label="Excluir ação 5W2H">' + U.icon('trash') + '</button></td></tr>';
             }).join('') + '</tbody></table></div>'
           : U.empty('clipboard', 'Sem ações para este filtro', 'Adicione ações corretivas no formulário acima.')) + '</div></div>';
   }
@@ -474,7 +474,7 @@
         const npr = fmNpr(f);
         const inp = function (k) { return '<input class="input sm" data-fm="' + i + '" data-fm-field="' + k + '" value="' + U.esc(f[k] || '') + '" />'; };
         const num = function (k) { return '<input class="input sm mono" style="width:46px;text-align:center" type="number" min="1" max="10" data-fm="' + i + '" data-fm-field="' + k + '" value="' + (f[k] || 5) + '" />'; };
-        return '<tr><td>' + inp('step') + '</td><td>' + inp('mode') + '</td><td>' + inp('effect') + '</td><td>' + inp('cause') + '</td><td>' + inp('control') + '</td><td>' + inp('action') + '</td><td>' + num('s') + '</td><td>' + num('o') + '</td><td>' + num('d') + '</td><td><span class="badge ' + (npr >= 200 ? 'b-danger' : npr >= 100 ? 'b-warn' : 'b-ok') + '">' + npr + '</span></td><td><button class="icon-btn sm danger" type="button" data-del-fmea="' + i + '">' + U.icon('trash') + '</button></td></tr>';
+        return '<tr><td>' + inp('step') + '</td><td>' + inp('mode') + '</td><td>' + inp('effect') + '</td><td>' + inp('cause') + '</td><td>' + inp('control') + '</td><td>' + inp('action') + '</td><td>' + num('s') + '</td><td>' + num('o') + '</td><td>' + num('d') + '</td><td><span class="badge ' + (npr >= 200 ? 'b-danger' : npr >= 100 ? 'b-warn' : 'b-ok') + '">' + npr + '</span></td><td><button class="icon-btn sm danger" type="button" data-del-fmea="' + i + '" title="Excluir linha FMEA" aria-label="Excluir linha FMEA">' + U.icon('trash') + '</button></td></tr>';
       }).join('') + '</tbody></table></div></div></div>';
   }
   function fmeaMount(root) {
@@ -500,7 +500,7 @@
       rows.map(function (x, i) {
         const sc = gutScore(x);
         const num = function (k) { return '<input class="input sm mono" style="width:52px;text-align:center" type="number" min="1" max="5" data-gut="' + U.esc(x.id) + '" data-gut-field="' + k + '" value="' + x[k] + '" />'; };
-        return '<tr><td class="mono">' + (i + 1) + 'º</td><td><input class="input sm" data-gut="' + U.esc(x.id) + '" data-gut-field="problem" value="' + U.esc(x.problem) + '" /></td><td>' + num('g') + '</td><td>' + num('u') + '</td><td>' + num('t') + '</td><td><span class="badge ' + (sc >= 80 ? 'b-danger' : sc >= 40 ? 'b-warn' : 'b-ok') + '">' + sc + '</span></td><td><button class="icon-btn sm danger" type="button" data-del-gut="' + U.esc(x.id) + '">' + U.icon('trash') + '</button></td></tr>';
+        return '<tr><td class="mono">' + (i + 1) + 'º</td><td><input class="input sm" data-gut="' + U.esc(x.id) + '" data-gut-field="problem" value="' + U.esc(x.problem) + '" /></td><td>' + num('g') + '</td><td>' + num('u') + '</td><td>' + num('t') + '</td><td><span class="badge ' + (sc >= 80 ? 'b-danger' : sc >= 40 ? 'b-warn' : 'b-ok') + '">' + sc + '</span></td><td><button class="icon-btn sm danger" type="button" data-del-gut="' + U.esc(x.id) + '" title="Excluir item GUT" aria-label="Excluir item GUT">' + U.icon('trash') + '</button></td></tr>';
       }).join('') + '</tbody></table></div></div></div>';
   }
   function gutMount(root) {

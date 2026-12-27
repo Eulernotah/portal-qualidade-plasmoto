@@ -35,6 +35,7 @@ window.Cloud = (function () {
     const hora = status.lastSyncAt ? new Date(status.lastSyncAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
 
     const topBtn = document.getElementById('btnTopCloud');
+    const sideBtn = document.getElementById('btnSideCloud');
     const topDot = document.getElementById('topCloudDot');
     const topTxt = document.getElementById('topCloudText');
     const offBtn = document.getElementById('btnOfflineQueue');
@@ -53,11 +54,19 @@ window.Cloud = (function () {
     if (topBtn) {
       topBtn.classList.toggle('mode-test', !writeOn);
       topBtn.classList.toggle('mode-live', writeOn);
-      topBtn.title = writeOn
-        ? (status.portal === 'ok' && status.portalMachinesCount === 0
-            ? 'Nuvem Ativa, mas Estado_Maquinas está vazia na planilha — abra Sistema e clique em "Subir estado deste PC para a nuvem"'
-            : (anyOk ? ('Nuvem Ativa — gravando na nuvem • última leitura às ' + hora + ' (clique para sincronizar)') : 'Nuvem Ativa — clique para sincronizar'))
-        : 'Gravação SOMENTE LOCAL (envio para a nuvem desativado) — ative em Sistema para sincronizar com outros aparelhos';
+      topBtn.setAttribute('aria-busy', status.syncing ? 'true' : 'false');
+      topBtn.disabled = Boolean(status.syncing);
+      topBtn.title = isOffline
+        ? 'Sem conexão com a internet — alterações ficam salvas localmente até reconectar'
+        : (writeOn
+            ? (status.portal === 'ok' && status.portalMachinesCount === 0
+                ? 'Nuvem Ativa, mas Estado_Maquinas está vazia na planilha — abra Sistema e clique em "Subir estado deste PC para a nuvem"'
+                : (anyOk ? ('Nuvem Ativa — gravando na nuvem • última leitura às ' + hora + ' (clique para sincronizar)') : 'Nuvem Ativa — clique para sincronizar'))
+            : 'Gravação SOMENTE LOCAL (envio para a nuvem desativado) — ative em Sistema para sincronizar com outros aparelhos');
+    }
+    if (sideBtn) {
+      sideBtn.setAttribute('aria-busy', status.syncing ? 'true' : 'false');
+      sideBtn.disabled = Boolean(status.syncing);
     }
     const dotCls = status.syncing
       ? 'pulse-dot info'
@@ -67,6 +76,7 @@ window.Cloud = (function () {
 
     if (topTxt) {
       if (status.syncing) topTxt.textContent = 'Sincronizando…';
+      else if (isOffline) topTxt.textContent = 'Offline (Local)';
       else if (writeOn && status.portal === 'ok' && status.portalMachinesCount === 0) topTxt.textContent = 'Nuvem vazia • ' + hora;
       else if (writeOn) topTxt.textContent = anyOk ? ('Nuvem Ativa • ' + hora) : 'Nuvem Ativa';
       else topTxt.textContent = anyOk ? ('Só Local • Lida ' + hora) : 'Só Local (Sem Envio)';

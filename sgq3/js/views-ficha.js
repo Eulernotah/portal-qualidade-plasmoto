@@ -674,7 +674,7 @@
                   '<td class="num mono">' + f(r.actualCycleSec, 1) + 's <span class="delta-pill ' + (Math.abs(dC) <= tol ? 'good' : 'bad') + '">' + U.signed(dC, 1) + '</span></td>' +
                   '<td class="num mono">' + f(r.actualWeightG, 1) + 'g</td><td class="num mono">' + f(r.scrapPct, 2) + '%</td>' +
                   '<td class="small muted">' + U.esc(r.cause || '—') + ' • ' + U.esc(r.defect || '—') + '</td>' +
-                  '<td class="right"><button class="icon-btn sm danger" type="button" data-del-run="' + U.esc(r.id) + '">' + U.icon('trash') + '</button></td></tr>';
+                  '<td class="right"><button class="icon-btn sm danger" type="button" data-del-run="' + U.esc(r.id) + '" title="Excluir registro de OP" aria-label="Excluir registro de OP">' + U.icon('trash') + '</button></td></tr>';
               }).join('') + '</tbody></table></div>'
             : U.empty('history', 'Sem rodadas registradas', 'Registre uma rodada de OP para acompanhar gargalos e desvios.')) + '</div></div>' +
         '<div class="stack gap-16">' +

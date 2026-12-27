@@ -52,7 +52,7 @@
           return '<tr data-laudo="' + U.esc(l.id) + '"><td class="mono">' + U.esc(l.id) + '<div class="cell-sub">' + U.esc(l.data) + ' ' + U.esc(l.hora || '') + '</div></td><td class="mono">' + U.esc(l.machineId) + '</td>' +
             '<td><b class="mono">' + U.esc(l.op) + '</b><div class="cell-sub">' + U.esc(l.peca) + '</div></td><td class="num mono">' + U.fmt(l.produzido, 0) + '</td><td class="num mono">' + U.fmt(l.refugo, 0) + ' (' + U.fmt(l.taxaRefugo, 1) + '%)</td>' +
             '<td><span class="badge ' + (STATUS_TONE[l.status] || 'b-slate') + '">' + U.esc(l.status) + '</span></td>' +
-            '<td class="right"><button class="icon-btn sm" type="button" data-print-laudo="' + U.esc(l.id) + '">' + U.icon('printer') + '</button></td></tr>';
+            '<td class="right"><button class="icon-btn sm" type="button" data-print-laudo="' + U.esc(l.id) + '" title="Imprimir laudo" aria-label="Imprimir laudo ' + U.esc(l.id) + '">' + U.icon('printer') + '</button></td></tr>';
         }).join('') : '<tr><td colspan="7">' + U.empty('file', 'Nenhum laudo encontrado', '') + '</td></tr>') +
       '</tbody></table></div></div></div>';
   };
