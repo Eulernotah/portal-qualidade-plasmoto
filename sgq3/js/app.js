@@ -23,21 +23,10 @@
     'moldes/mov': { crumb: 'Engenharia', title: 'Movimentações de Moldes' }
   };
 
-  // Menu inicial exibido quando sem PIN (visitante): traz todas as funções com acesso por PIN
+  // Menu inicial exibido no modo Visitante (sem PIN): super limpo, apenas Visão Geral
   const GUEST_NAV = [
-    { label: 'Início', items: [
+    { label: 'Visão Pública', items: [
       { id: 'geral', href: '#/geral', icon: 'grid', label: 'Visão Geral (Resumo)', active: function (v) { return v === 'geral'; } }
-    ] },
-    { label: 'Acessos por PIN', items: [
-      { id: 'g-op', loginTarget: 'M01', icon: 'factory', label: 'Operadores (M01–M11)', lock: true },
-      { id: 'g-reg', loginTarget: 'REGULADOR', nextRoute: '#/fabrica', icon: 'sliders', label: 'Regulagem & Troca Molde', lock: true },
-      { id: 'g-ferr', loginTarget: 'FERRAMENTARIA', nextRoute: '#/moldes', icon: 'box', label: 'Ferramentaria & Moldes', lock: true },
-      { id: 'g-bor', loginTarget: 'BORRAS', nextRoute: '#/utilitarios/borras', icon: 'drop', label: 'Controle de Borras', lock: true },
-      { id: 'g-pass', loginTarget: 'PASSAGEM_TURNO', nextRoute: '#/utilitarios/passagem', icon: 'calendar', label: 'Passagem de Turno', lock: true },
-      { id: 'g-qual', loginTarget: 'QUALIDADE', nextRoute: '#/geral', icon: 'shield', label: 'Qualidade & Liderança', lock: true }
-    ] },
-    { label: 'Consulta Aberta', items: [
-      { id: 'pops', href: '#/utilitarios/pops', icon: 'image', label: 'POPs Ilustrados', active: function (v, sub) { return v === 'utilitarios' && sub === 'pops'; } }
     ] }
   ];
 
@@ -115,23 +104,22 @@
     // Bottom nav mobile espelhando exatamente as permissões do perfil
     const bn = document.getElementById('bottomNav');
     if (bn) {
-      const btns = [{ k: 'geral', href: '#/geral', icon: 'grid', label: 'Resumo' }];
+      const btns = [];
       if (role === 'VISITANTE') {
-        btns.push({ k: 'fabrica', loginTarget: 'M01', icon: 'factory', label: 'Operador' });
-        btns.push({ k: 'moldes', loginTarget: 'FERRAMENTARIA', nextRoute: '#/moldes', icon: 'box', label: 'Moldes' });
-        btns.push({ k: 'borras', loginTarget: 'BORRAS', nextRoute: '#/utilitarios/borras', icon: 'drop', label: 'Borras' });
-        btns.push({ k: 'qual', loginTarget: 'QUALIDADE', nextRoute: '#/geral', icon: 'shield', label: 'Qualidade' });
+        btns.push({ k: 'geral', href: '#/geral', icon: 'grid', label: 'Resumo' });
+        btns.push({ k: 'login', loginTarget: '', icon: 'lock', label: 'Entrar (PIN)' });
       } else {
+        if (Store.canAccess('geral')) btns.push({ k: 'geral', href: '#/geral', icon: 'grid', label: 'Resumo' });
         if (Store.canAccess('fabrica')) btns.push({ k: 'fabrica', href: '#/fabrica', icon: 'factory', label: 'Fábrica' });
         if (Store.canAccess('qualidade')) btns.push({ k: 'qualidade', href: '#/qualidade', icon: 'activity', label: 'Qualidade' });
         if (Store.canAccess('moldes')) btns.push({ k: 'moldes', href: '#/moldes', icon: 'box', label: 'Moldes' });
         if (Store.canAccess('ficha') && !Store.canAccess('qualidade')) btns.push({ k: 'ficha', href: '#/ficha', icon: 'sliders', label: 'Fichas' });
         if (Store.canAccess('utilitarios', 'borras')) btns.push({ k: 'utilitarios', href: '#/utilitarios/borras', icon: 'drop', label: 'Borras' });
         if (Store.canAccess('utilitarios', 'passagem') && !Store.canAccess('qualidade')) btns.push({ k: 'utilitarios', href: '#/utilitarios/passagem', icon: 'calendar', label: 'Turno' });
-        if (Store.canAccess('sistema')) btns.push({ k: 'sistema', href: '#/sistema', icon: 'cloud', label: 'Nuvem' });
+        if (Store.canAccess('sistema')) btns.push({ k: 'sistema', href: '#/sistema', icon: 'cloud', label: 'Sistema' });
       }
       bn.innerHTML = btns.slice(0, 5).map(function (b) {
-        if (b.loginTarget) {
+        if (b.loginTarget !== undefined) {
           return '<button type="button" data-nav-login="' + U.esc(b.loginTarget) + '" data-nav-next="' + U.esc(b.nextRoute || '') + '">' + U.icon(b.icon) + '<span>' + b.label + '</span></button>';
         }
         return '<button type="button" data-bnav-href="' + b.href + '" class="' + (viewId === b.k ? 'active' : '') + '"' + (viewId === b.k ? ' aria-current="page"' : '') + '>' + U.icon(b.icon) + '<span>' + b.label + '</span></button>';
@@ -141,8 +129,12 @@
 
   function updateSessionAndChrome(viewId) {
     const sess = Store.session, isFull = Store.isFullAccess(), isOp = Store.isOperatorKiosk();
+    const isGuestCompact = !sess && viewId === 'geral';
     const appEl = document.getElementById('app');
-    if (appEl) appEl.classList.toggle('operator-kiosk', isOp);
+    if (appEl) {
+      appEl.classList.toggle('operator-kiosk', isOp);
+      appEl.classList.toggle('guest-compact', isGuestCompact);
+    }
 
     const opActs = document.getElementById('opTopActions');
     if (opActs) {
@@ -152,13 +144,11 @@
     const backBtn = document.getElementById('btnTopBack');
     const backLbl = document.getElementById('btnTopBackLabel');
     if (backBtn) {
-      const showBack = viewId !== 'geral' || (isOp && sess && sess.machineId);
+      const defHash = Store.defaultRoute().replace(/^#\/?/, '');
+      const curHash = String(location.hash || '').replace(/^#\/?/, '') || 'geral';
+      const showBack = !isOp && curHash !== defHash && viewId !== 'geral';
       backBtn.classList.toggle('hidden', !showBack);
-      if (backLbl) {
-        backLbl.textContent = (isOp && viewId === 'geral' && sess && sess.machineId)
-          ? ('Posto ' + sess.machineId)
-          : 'Voltar';
-      }
+      if (backLbl) backLbl.textContent = 'Voltar';
     }
 
     const btnS = document.getElementById('btnSession');
@@ -168,24 +158,22 @@
     const sideLbl = document.getElementById('sideSessionLabel');
     if (btnS) {
       btnS.classList.toggle('active-role', Boolean(sess));
-      btnS.classList.remove('hidden'); // Sempre mostra quem está ativo no momento
+      btnS.classList.remove('hidden');
       const sIco = btnS.querySelector('use');
       if (sIco) sIco.setAttribute('href', sess ? '#i-user' : '#i-lock');
     }
     if (btnLogout) {
-      btnLogout.classList.toggle('hidden', !sess); // Sempre visível quando logado
+      btnLogout.classList.toggle('hidden', !sess);
     }
-    if (txtS) txtS.textContent = sess ? sess.label : 'Visitante • Entrar (PIN)';
+    if (txtS) txtS.textContent = sess ? sess.label : 'Entrar com PIN';
     if (sideLbl) sideLbl.textContent = sess ? (sess.label + ' • Deslogar') : 'Entrar com PIN';
     if (sideBtn) {
+      sideBtn.classList.toggle('side-pin-btn', !sess);
       const ico = sideBtn.querySelector('use');
       if (ico) ico.setAttribute('href', sess ? '#i-logout' : '#i-lock');
     }
     const pinsBtn = document.getElementById('btnPinsDir');
     if (pinsBtn) pinsBtn.classList.toggle('hidden', !isFull);
-
-    const cloudBtn = document.getElementById('btnTopCloud');
-    if (cloudBtn) cloudBtn.classList.toggle('hidden', isOp);
 
     const tvBtn = document.getElementById('btnTvMode');
     if (tvBtn) tvBtn.classList.toggle('hidden', isOp);
@@ -247,9 +235,13 @@
     let p = parseHash();
     // Bloqueia acesso a rotas restritas para perfis sem permissão
     if (!Store.canAccess(p.viewId, p.sub)) {
-      U.toast('Acesso restrito a esta função. Informe o PIN correspondente para abrir.', 'warn');
-      p = { viewId: 'geral', sub: '' };
-      try { history.replaceState(null, '', '#/geral'); } catch (e) {}
+      const fallbackHash = Store.defaultRoute();
+      if (Store.role() === 'VISITANTE') {
+        U.toast('Informe o PIN da sua função para acessar esta área.', 'warn');
+      }
+      const segs = fallbackHash.replace(/^#\/?/, '').split('/').filter(Boolean);
+      p = { viewId: segs[0] || 'geral', sub: segs.slice(1).join('/') };
+      try { history.replaceState(null, '', fallbackHash); } catch (e) {}
     }
     const view = App.views[p.viewId];
     const root = document.getElementById('viewRoot'); if (!root) return;
@@ -607,10 +599,10 @@
         App.openLoginModal();
       }
     });
-    document.getElementById('btnSideCloud').addEventListener('click', function () { Cloud.syncAll(false); });
-    document.getElementById('btnTopCloud').addEventListener('click', function () {
-      Cloud.syncAll(false);
-    });
+    const btnSideCloud = document.getElementById('btnSideCloud');
+    if (btnSideCloud) btnSideCloud.addEventListener('click', function () { Cloud.syncAll(false); });
+    const btnTopCloud = document.getElementById('btnTopCloud');
+    if (btnTopCloud) btnTopCloud.addEventListener('click', function () { Cloud.syncAll(false); });
     const btnOff = document.getElementById('btnOfflineQueue');
     if (btnOff) btnOff.addEventListener('click', function () {
       Cloud.flushQueue().then(function (sent) {
@@ -626,13 +618,11 @@
     startAutoSync();
     const btnTopBack = document.getElementById('btnTopBack');
     if (btnTopBack) btnTopBack.addEventListener('click', function () {
-      const p = parseHash(), sess = Store.session;
-      if (Store.isOperatorKiosk() && p.viewId === 'geral' && sess && sess.machineId) {
-        App.go('#/fabrica/' + sess.machineId);
-      } else if (window.history.length > 1) {
+      const defRoute = Store.defaultRoute();
+      if (window.history.length > 1) {
         window.history.back();
       } else {
-        App.go('#/geral');
+        App.go(defRoute);
       }
     });
     const btnOpFs = document.getElementById('btnOpFullscreen');

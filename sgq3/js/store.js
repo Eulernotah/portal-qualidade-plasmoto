@@ -204,35 +204,39 @@ window.Store = (function () {
       listeners.forEach(function (fn) { try { fn(state); } catch (e) { console.error(e); } });
     },
 
-    /* ---------- Permissões por Perfil ----------
-       Visitante (sem PIN): inicia sempre na Visão Geral (resumo público), vê menu inicial com todas as funções + POPs
-       Operador (1001–1011): tela focada da sua máquina (sidebar oculta) + botão Voltar (Resumo) e Deslogar
-       Trocador de Molde (5555): Resumo + Fábrica (Setup 1/3) + Moldes (pode abrir OS para Ferramentaria!) + POPs
-       Regulador (5555): Resumo + Fábrica (Regulagem 2/3) + Fichas Técnicas + IA + Moldes (pode abrir OS) + POPs
-       Ferramentaria (1212): Resumo + Moldes & Ferramentaria (acesso total: cadastro, etiquetas, mapa, OS, movs) + Fábrica + POPs
-       Borras (1313): Resumo + Controle de Borras & Novo Ciclo + POPs
-       Passagem de Turno (1414): Resumo + Passagem de Turno + Links + POPs
-       Qualidade & Liderança (9999): Acesso IRRESTRITO a TODAS as abas, funções e painel com todos os códigos PIN!
+    /* ---------- Permissões por Perfil (controle estrito por função) ----------
+       Visitante (sem PIN): inicia sempre na Visão Geral (resumo público limpo), sem exibir menus de PIN
+       Operador (1001–1011): tela focada exclusivamente no seu posto de trabalho (sua máquina M01–M11)
+       Trocador de Molde (5555): Fábrica (Setup / Troca de Molde) + Gestão de Ferramentaria e Moldes
+       Regulador (5555): Fábrica (Regulagem / Troca de Molde) + Fichas Técnicas + Gestão de Ferramentaria e Moldes
+       Ferramentaria (1212): Gestão de Ferramentaria e Moldes (cadastro, etiquetas, prateleiras, OS e movs)
+       Borras (1313): Controle de Borras & Novo Ciclo
+       Passagem de Turno (1414): Passagem de Turno
+       Qualidade & Liderança (9999): Acesso IRRESTRITO a TODO o conteúdo, abas e códigos PIN!
     */
     role: function () { return session && session.role ? session.role : 'VISITANTE'; },
     isFullAccess: function () { const r = Store.role(); return r === 'QUALIDADE' || r === 'LIDERANCA'; },
     isOperatorKiosk: function () { return Store.role() === 'OPERADOR'; },
+    defaultRoute: function () {
+      const r = Store.role();
+      if (r === 'OPERADOR' && session && session.machineId) return '#/fabrica/' + session.machineId;
+      if (r === 'REGULADOR' || r === 'TROCADOR') return '#/fabrica';
+      if (r === 'FERRAMENTARIA') return '#/moldes';
+      if (r === 'BORRAS') return '#/utilitarios/borras';
+      if (r === 'PASSAGEM_TURNO') return '#/utilitarios/passagem';
+      return '#/geral';
+    },
     canAccess: function (viewId, sub) {
       const r = Store.role();
       if (r === 'QUALIDADE' || r === 'LIDERANCA') return true;
-      if (viewId === 'geral') return true;
-      if (viewId === 'fabrica') return r === 'VISITANTE' || r === 'OPERADOR' || r === 'TROCADOR' || r === 'REGULADOR' || r === 'FERRAMENTARIA';
-      if (viewId === 'moldes') return r === 'FERRAMENTARIA' || r === 'TROCADOR' || r === 'REGULADOR';
-      if (viewId === 'ficha') return r === 'REGULADOR';
-      if (viewId === 'utilitarios') {
-        const sKey = sub || 'borras';
-        if (sKey === 'pops') return true;
-        if (sKey === 'borras') return r === 'BORRAS';
-        if (sKey === 'passagem') return r === 'PASSAGEM_TURNO';
-        if (sKey === 'links') return r === 'PASSAGEM_TURNO' || r === 'BORRAS';
-        return false;
-      }
-      return false; // rnc, laudos, qualidade, sistema -> exclusivo Qualidade e Liderança (9999)
+      if (r === 'VISITANTE') return viewId === 'geral';
+      if (r === 'OPERADOR') return viewId === 'fabrica';
+      if (r === 'REGULADOR') return viewId === 'fabrica' || viewId === 'moldes' || viewId === 'ficha';
+      if (r === 'TROCADOR') return viewId === 'fabrica' || viewId === 'moldes';
+      if (r === 'FERRAMENTARIA') return viewId === 'moldes';
+      if (r === 'BORRAS') return viewId === 'utilitarios' && (!sub || sub === 'borras');
+      if (r === 'PASSAGEM_TURNO') return viewId === 'utilitarios' && sub === 'passagem';
+      return false;
     },
     canEditMolds: function () {
       const r = Store.role();

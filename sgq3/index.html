@@ -123,15 +123,7 @@
       </div>
       <nav id="sideNav" class="side-nav"></nav>
       <div class="side-foot">
-        <button class="side-status" id="btnSideCloud" type="button" title="Sincronizar dados reais da nuvem agora">
-          <span class="pulse-dot warn" id="sideCloudDot"></span>
-          <div class="grow" style="min-width:0">
-            <strong id="sideCloudTitle">Conectando à Nuvem…</strong>
-            <span id="sideSavedAt">Verificando…</span>
-          </div>
-          <svg class="ico sm"><use href="#i-refresh"/></svg>
-        </button>
-        <button class="side-data-btn" id="btnSideSession" type="button">
+        <button class="side-data-btn side-pin-btn" id="btnSideSession" type="button">
           <svg class="ico"><use href="#i-lock"/></svg>
           <span id="sideSessionLabel">Entrar com PIN</span>
         </button>
@@ -139,10 +131,6 @@
           <svg class="ico"><use href="#i-download"/></svg>
           <span>Instalar como App</span>
         </button>
-        <a class="side-data-btn" href="../portal-qualidade-plasmoto.html" title="Alternar para o Portal Clássico SGQ 2.0">
-          <svg class="ico"><use href="#i-rotate"/></svg>
-          <span>Versão Clássica (SGQ 2.0)</span>
-        </a>
       </div>
     </aside>
     <div class="side-overlay" id="sideOverlay"></div>
@@ -172,10 +160,6 @@
           <button class="cloud-pill mode-test hidden" id="btnOfflineQueue" type="button" title="Registros salvos localmente aguardando conexão Wi-Fi — clique para tentar enviar agora">
             <span class="pulse-dot warn"></span>
             <span id="offlineQueueText">0 em cache</span>
-          </button>
-          <button class="cloud-pill mode-test" id="btnTopCloud" type="button" title="Status da sincronização com a nuvem — clique para sincronizar">
-            <span class="pulse-dot warn" id="topCloudDot"></span>
-            <span id="topCloudText">Conectando…</span>
           </button>
           <button class="btn btn-sm hidden" id="btnPinsDir" type="button" title="Ver tabela de todos os códigos PIN (Qualidade)">
             <svg class="ico sm"><use href="#i-lock"/></svg>
@@ -213,7 +197,7 @@
 
       <footer class="app-footer">
         <span>Plasmoto Indústria e Comércio · Qualidade e inovação é a nossa marca</span>
-        <span class="foot-right" id="footerCloudNote">SGQ 3.0 Integrado · verificando conexão com a nuvem…</span>
+        <span class="foot-right">SGQ 3.0 Integrado</span>
       </footer>
     </div>
 

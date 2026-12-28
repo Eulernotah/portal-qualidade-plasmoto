@@ -57,11 +57,21 @@
     return out;
   }
 
-  function machineRows(d, isFull) {
+  function machineRows(d, isFull, compact) {
     return d.scoped.map(function (m) {
       const st = U.machineStatus(m), prog = Store.progress(m), sp = Store.scrapPct(m), alerta = Store.isScrapAlert(m);
       const tone = prog >= 100 ? 't-green' : prog >= 60 ? 't-blue' : 't-amber';
       const emptySetup = m.workflowStage === 'AGUARDANDO_SETUP';
+      if (compact) {
+        const opTxt = emptySetup ? '—' : U.esc(m.op || '—');
+        const pieceTxt = emptySetup ? 'Aguardando troca de molde' : U.esc((m.peca || '—') + (m.molde ? ' • M-' + m.molde : ''));
+        return '<tr data-mid="' + m.id + '" tabindex="0" role="link" aria-label="Abrir ' + m.id + '">' +
+          '<td><div class="fit-cell-inline"><strong class="mono">' + m.id + '</strong><span class="fit-sub clip">' + U.esc(m.shortName) + (m.lastOperator ? ' • ' + U.esc(m.lastOperator) : '') + '</span></div></td>' +
+          '<td><div class="fit-cell-inline"><strong class="mono">' + opTxt + '</strong><span class="fit-sub clip">' + pieceTxt + '</span></div></td>' +
+          '<td style="min-width:190px"><div class="prog-line"><div class="prog sm ' + tone + '"><i style="width:' + U.clamp(prog, 0, 100).toFixed(1) + '%"></i></div><b>' + U.fmt(prog, 0) + '%</b><span class="fit-pcs">' + U.fmt(m.prod, 0) + '/' + U.fmt(m.meta, 0) + '</span></div></td>' +
+          '<td><span class="badge ' + st.badgeClass + '"><span class="dot"></span>' + U.esc(st.label) + '</span></td>' +
+          '</tr>';
+      }
       return '<tr data-mid="' + m.id + '" tabindex="0" role="link" aria-label="Abrir ' + m.id + '">' +
         '<td><div class="cell-main mono">' + m.id + '</div><div class="cell-sub">' + U.esc(m.shortName) + (m.lastOperator ? ' • ' + U.esc(m.lastOperator) : '') + '</div></td>' +
         '<td><div class="cell-main mono">' + (emptySetup ? '—' : U.esc(m.op || '—')) + '</div><div class="cell-sub">' + (emptySetup ? 'Aguardando troca de molde' : U.esc((m.peca || '—') + (m.molde ? ' • Molde ' + m.molde : ''))) + '</div></td>' +
@@ -101,51 +111,43 @@
     }).join('') + '</div>';
   }
 
-  /* ---------- VISÃO RESUMO (Visitante / Operador / Trocador / Regulador) ---------- */
+  /* ---------- VISÃO RESUMO PÚBLICA (Visitante — limpa e sem rolagem) ---------- */
   function renderPublicSummary(d) {
     const s = d.s, cfg = s.config, sess = Store.session;
     const dateStr = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const alerts = alertItems(d);
+    const publicAlertsHtml = alerts.length
+      ? '<div class="stack gap-6 alerts-public-list">' + alerts.slice(0, 5).map(function (a) {
+          return '<div class="alert alert-compact ' + a.tone + '">' + U.icon(a.icon) + '<div class="grow"><strong>' + U.esc(a.title) + '</strong><div class="small muted" style="color:inherit;opacity:.85">' + U.esc(a.sub) + '</div></div></div>';
+        }).join('') + '</div>'
+      : '<div class="alert alert-compact ok">' + U.icon('check-circle') + '<div><strong>Nenhuma pendência crítica.</strong><div class="small muted" style="color:inherit;opacity:.85">Sem alertas de refugo, laudos aguardando ou OS abertas.</div></div></div>';
     return '' +
-      '<div class="page-head">' +
-        '<div><h1>Resumo da Produção — M01 a M11</h1><p class="lead" style="text-transform:capitalize">' + U.esc(dateStr) + ' • ' + U.esc(cfg.shop) + ' • acompanhamento em tempo real das 11 injetoras</p></div>' +
+      '<div class="page-head page-head-compact">' +
+        '<div><h1>Resumo da Produção — M01 a M11</h1><p class="lead" style="text-transform:capitalize">' + U.esc(dateStr) + ' • ' + U.esc(cfg.shop) + '</p></div>' +
         '<div class="page-actions">' +
-          '<a class="btn" href="../portal-qualidade-plasmoto.html">' + U.icon('rotate') + 'Versão Clássica (2.0)</a>' +
-          '<button class="btn" type="button" data-act="install-app">' + U.icon('download') + 'Instalar App</button>' +
-          '<button class="btn" type="button" data-act="tv">' + U.icon('tv') + 'Modo TV</button>' +
+          '<button class="btn btn-sm" type="button" data-act="install-app">' + U.icon('download') + 'Instalar App</button>' +
+          '<button class="btn btn-sm" type="button" data-act="tv">' + U.icon('tv') + 'Modo TV</button>' +
           (sess
-            ? '<button class="btn btn-primary" type="button" data-act="goto-fabrica">' + U.icon('factory') + 'Ir para meu posto</button>'
-            : '<button class="btn btn-primary" type="button" data-act="login">' + U.icon('lock') + 'Entrar com PIN</button>') +
+            ? '<button class="btn btn-sm btn-primary" type="button" data-act="goto-fabrica">' + U.icon('factory') + 'Ir para minha função</button>'
+            : '<button class="btn btn-sm btn-primary" type="button" data-act="login">' + U.icon('lock') + 'Entrar com PIN</button>') +
         '</div>' +
       '</div>' +
-      (!sess
-        ? '<div class="alert info mb-16">' + U.icon('shield') + '<div class="grow"><strong>Visão Geral pública (sem PIN):</strong> visualize o resumo das 11 injetoras abaixo ou escolha sua função no menu inicial para entrar com seu PIN.</div><button class="btn btn-sm btn-primary" type="button" data-act="login">' + U.icon('unlock') + 'Entrar com PIN</button></div>'
-        : '') +
-      '<div class="kpi-row mb-16" style="--n:4">' +
+      '<div class="kpi-row kpi-compact mb-12" style="--n:4">' +
         '<div class="kpi t-green"><div class="kpi-head"><div class="kpi-ico">' + U.icon('factory') + '</div><div class="kpi-label">Em produção</div></div><div class="kpi-value">' + d.emProd + ' <small>de ' + s.machines.length + '</small></div><div class="kpi-sub">Injetoras rodando normalmente</div></div>' +
         '<div class="kpi t-blue"><div class="kpi-head"><div class="kpi-ico">' + U.icon('package') + '</div><div class="kpi-label">Avanço geral</div></div><div class="kpi-value">' + U.fmt(d.progress, 1) + '<small>%</small></div><div class="kpi-sub">' + U.fmt(d.prod, 0) + ' de ' + U.fmt(d.meta, 0) + ' peças</div></div>' +
         '<div class="kpi t-amber"><div class="kpi-head"><div class="kpi-ico">' + U.icon('wrench') + '</div><div class="kpi-label">Setup / Regulagem</div></div><div class="kpi-value">' + d.emSetup + '</div><div class="kpi-sub">Troca de molde, regulagem ou liberação</div></div>' +
         '<div class="kpi t-sky"><div class="kpi-head"><div class="kpi-ico">' + U.icon('file') + '</div><div class="kpi-label">OPs finalizadas</div></div><div class="kpi-value">' + d.awaiting.length + '</div><div class="kpi-sub">Aguardando laudo da Qualidade</div></div>' +
       '</div>' +
-      '<div class="grid g-3-2">' +
+      '<div class="grid g-public-fit">' +
         '<div class="card">' +
-          '<div class="card-h"><div><h3 class="card-title">' + U.icon('factory') + 'Status das 11 Injetoras</h3><p class="card-sub">Resumo de OP, peça, progresso e situação atual.</p></div>' +
+          '<div class="card-h card-h-compact"><div><h3 class="card-title">' + U.icon('factory') + 'Status das 11 Injetoras</h3></div>' +
             '<span class="badge b-brand">' + s.machines.length + ' máquinas</span></div>' +
-          '<div class="card-b"><div class="tbl-wrap flush"><table class="tbl tbl-click" id="dashMachines"><thead><tr><th>Máquina</th><th>OP / Peça</th><th>Avanço da OP</th><th>Status</th></tr></thead><tbody>' + machineRows(d, false) + '</tbody></table></div></div>' +
+          '<div class="card-b card-b-compact"><div class="tbl-wrap flush"><table class="tbl tbl-click tbl-fit" id="dashMachines"><thead><tr><th>Máquina</th><th>OP / Peça</th><th>Avanço da OP</th><th>Status</th></tr></thead><tbody>' + machineRows(d, false, true) + '</tbody></table></div></div>' +
         '</div>' +
-        '<div class="stack gap-16">' +
-          '<div class="card"><div class="card-h"><div><h3 class="card-title">' + U.icon('pie-chart') + 'Situação do parque</h3><p class="card-sub">Distribuição das injetoras agora.</p></div></div><div class="card-b">' + statusDonut(d) + '</div></div>' +
-          '<div class="card card-pad"><h3 class="mb-8">' + U.icon('lock') + ' Menu de Funções (Acesso por PIN)</h3><div class="stack gap-8">' +
-            '<button class="btn w-100" type="button" data-login-target="M01">' + U.icon('factory') + 'Operador (M01–M11)</button>' +
-            '<div class="row gap-6">' +
-              '<button class="btn grow" type="button" data-login-target="REGULADOR" data-login-next="#/fabrica">' + U.icon('sliders') + 'Regulador</button>' +
-              '<button class="btn grow" type="button" data-login-target="TROCADOR" data-login-next="#/fabrica">' + U.icon('wrench') + 'Trocador Molde</button>' +
-            '</div>' +
-            '<button class="btn w-100" type="button" data-login-target="FERRAMENTARIA" data-login-next="#/moldes">' + U.icon('box') + 'Ferramentaria &amp; Moldes</button>' +
-            '<button class="btn w-100" type="button" data-login-target="BORRAS" data-login-next="#/utilitarios/borras">' + U.icon('drop') + 'Controle de Borras</button>' +
-            '<button class="btn w-100" type="button" data-login-target="PASSAGEM_TURNO" data-login-next="#/utilitarios/passagem">' + U.icon('calendar') + 'Passagem de Turno</button>' +
-            '<button class="btn btn-primary w-100" type="button" data-login-target="QUALIDADE" data-login-next="#/geral">' + U.icon('shield') + 'Qualidade &amp; Liderança (Acesso Total)</button>' +
-            '<a class="btn btn-ghost w-100" href="#/utilitarios/pops">' + U.icon('image') + 'POPs Ilustrados (Consulta Aberta)</a>' +
-          '</div></div>' +
+        '<div class="stack gap-12">' +
+          '<div class="card"><div class="card-h card-h-compact"><div><h3 class="card-title">' + U.icon('zap') + 'Alertas &amp; pendências</h3><p class="card-sub">Somente visualização — entre com PIN para atuar.</p></div>' + (alerts.length ? '<span class="badge b-danger">' + alerts.length + '</span>' : '') + '</div>' +
+            '<div class="card-b card-b-compact">' + publicAlertsHtml + '</div></div>' +
+          '<div class="card park-fit-card"><div class="card-h card-h-compact"><div><h3 class="card-title">' + U.icon('pie-chart') + 'Situação do parque</h3></div></div><div class="card-b card-b-compact">' + statusDonut(d) + '</div></div>' +
         '</div>' +
       '</div>';
   }
@@ -212,7 +214,6 @@
       '<div class="page-head">' +
         '<div><h1>Visão geral da operação <span class="badge b-ok">' + U.esc(Store.session ? Store.session.role : '') + '</span></h1><p class="lead" style="text-transform:capitalize">' + U.esc(dateStr) + ' • ' + U.esc(cfg.shop) + ' • ' + (ctx ? 'contexto filtrado em <strong>' + ctx.id + ' — ' + U.esc(ctx.shortName) + '</strong>' : 'acompanhando as ' + s.machines.length + ' injetoras M01–M11') + '</p></div>' +
         '<div class="page-actions">' +
-          '<a class="btn" href="../portal-qualidade-plasmoto.html">' + U.icon('rotate') + 'Versão Clássica (2.0)</a>' +
           '<button class="btn" type="button" data-act="open-pins">' + U.icon('lock') + 'Ver Todos os PINs</button>' +
           '<button class="btn" type="button" data-act="print-summary">' + U.icon('printer') + 'Resumo A4</button>' +
           '<button class="btn" type="button" data-act="sync">' + U.icon('refresh') + 'Sincronizar Nuvem</button>' +

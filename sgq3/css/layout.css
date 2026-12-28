@@ -66,6 +66,45 @@ body.op-fs-active .view-root { padding-top: 10px; padding-bottom: 14px; max-widt
 }
 .side-data-btn:hover { background: var(--surface-2); color: var(--text); }
 .side-data-btn .ico { width: 16px; height: 16px; }
+.side-data-btn.side-pin-btn {
+  background: linear-gradient(135deg, var(--brand) 0%, #3d57e8 100%);
+  border: 1px solid transparent;
+  color: #fff;
+  box-shadow: 0 8px 20px -10px rgba(72, 98, 240, .9);
+}
+.side-data-btn.side-pin-btn:hover { filter: brightness(1.08); background: linear-gradient(135deg, var(--brand) 0%, #3d57e8 100%); color: #fff; }
+
+/* Modo Visitante limpo e compacto — todas as 11 injetoras cabem em tela sem barra de rolagem */
+.app.guest-compact .topbar { padding: 8px 18px; }
+.app.guest-compact .view-root { padding: 12px 20px 14px; }
+.app.guest-compact .app-footer { padding: 8px 20px 10px; }
+.page-head-compact { margin-bottom: 10px; align-items: center; }
+.page-head-compact h1 { font-size: 20px; }
+.page-head-compact .lead { margin-top: 2px; font-size: 12px; }
+.kpi-row.kpi-compact { gap: 10px; }
+.kpi-row.kpi-compact .kpi { padding: 10px 14px 10px 16px; }
+.kpi-row.kpi-compact .kpi-head { margin-bottom: 4px; gap: 8px; }
+.kpi-row.kpi-compact .kpi-ico { width: 26px; height: 26px; border-radius: 8px; }
+.kpi-row.kpi-compact .kpi-ico .ico { width: 14px; height: 14px; }
+.kpi-row.kpi-compact .kpi-value { font-size: 22px; }
+.kpi-row.kpi-compact .kpi-sub { margin-top: 3px; font-size: 11px; }
+.g-public-fit { grid-template-columns: minmax(0, 2.25fr) minmax(260px, 0.85fr); gap: 14px; align-items: start; }
+.card-h-compact { padding: 11px 16px 0; }
+.card-b-compact { padding: 8px 14px 10px; }
+.tbl.tbl-fit th { padding: 7px 10px; font-size: 10px; }
+.tbl.tbl-fit td { padding: 6px 10px; font-size: 12.5px; line-height: 1.25; }
+.fit-cell-inline { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+.fit-cell-inline strong { flex: none; font-size: 12.5px; }
+.fit-sub { font-size: 11.5px; color: var(--muted); min-width: 0; }
+.fit-pcs { font-size: 11px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 74px; text-align: right; }
+.park-fit-card .donut-legend { gap: 6px; }
+.alerts-public-list { max-height: 295px; overflow-y: auto; }
+.alert.alert-compact { padding: 8px 10px; font-size: 12px; gap: 8px; border-radius: 10px; line-height: 1.35; }
+.alert.alert-compact > .ico { width: 15px; height: 15px; margin-top: 1px; }
+.alert.alert-compact .small { font-size: 11px; }
+@media (max-width: 1160px) {
+  .g-public-fit { grid-template-columns: minmax(0, 1fr); }
+}
 .side-overlay { display: none; }
 
 .main-wrap { display: flex; flex-direction: column; min-width: 0; min-height: 100vh; }
